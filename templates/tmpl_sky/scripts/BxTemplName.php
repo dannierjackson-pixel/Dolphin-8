@@ -9,5 +9,5 @@
     $sTemplName = 'Sky';
     $sTemplVer = $GLOBALS['site']['ver'] . '.' . $GLOBALS['site']['build'];
     $sTemplVendor = 'Dolphin 8';
-    $sTemplPreview = '';
+    $sTemplPreview = 'preview.png';
     $sTemplDesc = 'White page with a baby blue header.';
