@@ -146,122 +146,17 @@ class BxBaseBrowse extends BxDolBrowse
     function getBlockCode_SettingsBlock()
     {
         // lang keys ;
-        $sSexCaption      = _t( '_By Sex' );
         $sAgeCaption      = _t( '_By Age' );
         $sCountryCaption  = _t( '_By Country' );
 
         // init some variables ;
 
-        $sSexSection      = '';
         $sAgeSection      = '';
         $sCountrySection  = '';
 
         $sCurrentKey = ( $this -> sKeyName ) ? $this -> sKeyName : 'public';
 
         // ** INTERNAL FUNCTIONS ;
-
-        /**
-         * Function will generate sex block ;
-         *
-         * @param        : $rObject (resource) - link on created object;
-         * @param        : $sCurrentKey (string) - key name, need for search into cacje file;
-         * @return       : Html presentation data;
-        */
-        function _genSexSection( &$oObject, $sCurrentKey )
-        {
-            global $aPreValues;
-
-            // init some variables ;
-            $sSexSection    = '';
-            $aCurrentArray  = '';
-            $sExtendedCss   = '';
-
-            $aUsedTemplates = array
-            (
-                'browse_settings_section.html'
-            );
-
-            $iIndex  = 0; // ** need for dividers ;
-
-            if ( isset($oObject -> aMembersInfo[$sCurrentKey]['sex']) ) {
-                $aCurrentArray    = &$oObject -> aMembersInfo[$sCurrentKey]['sex'];
-            } elseif ( $oObject -> aParameters['sex'] ) {
-                // ** if param `Sex` was selected ;
-                // ** load data again ;
-
-                $aCurrentArray = $oObject -> _getGlobalStatistics
-                (
-                    null,
-                    $oObject -> aParameters['age'],
-                    $oObject -> aParameters['country'],
-                    $oObject -> aAdditionalParameters['photos_only'],
-                    $oObject -> aAdditionalParameters['online_only'],
-                    'sex'
-                );
-            }
-
-            // hide selected block ;
-
-            if ( $oObject -> aParameters['sex'] ) {
-                $aCurrentArray['all'] = _t( '_All' );
-                $sExtendedCss = 'hidden_block';
-            }
-
-            $iArrayCount = count($aCurrentArray);
-
-            if ( is_array($aCurrentArray) and !empty($aCurrentArray) )
-                foreach( $aCurrentArray AS $sKey => $sValue ) {
-                    $iDivider   = $iIndex % 2;
-
-                    if ( $sKey != 'all' )
-                        $sValue = ( $oObject -> aParameters['sex'] ) ? 0 : $sValue;
-
-                    switch ($sKey) {
-                        case 'male'   :
-                            $sSexSection .= $oObject  -> genBrowseLink( _t( '_By Male' ), $sValue, $oObject -> genLinkLocation( 'sex', 'male'), 'male.png');
-                            break;
-                        case 'female' :
-                            $sSexSection .= $oObject  -> genBrowseLink( _t( '_By Female' ), $sValue, $oObject -> genLinkLocation( 'sex', 'female'), 'female.png');
-                            break;
-                        case 'all' :
-                            $sSexSection .= $oObject  -> genBrowseLink( $sValue, null, $oObject -> genLinkLocation( 'sex', $sKey), 'post_featured.png');
-                            break;
-                        default :
-                            $sSexSection .= $oObject  -> genBrowseLink( _t($aPreValues['Sex'][$sKey]['LKey']), $sValue, $oObject -> genLinkLocation( 'sex', $sKey), 'tux.png');
-                            break;
-                    }
-
-                    if ( $iDivider )
-                        $sSexSection  .=
-                        '
-                            <div class="clear_both"></div>
-                        ';
-
-                    $iIndex++;
-
-                    if ( $iDivider and $iIndex >= 2 and $iArrayCount > 2 and ($iIndex <= $iArrayCount - 1) )
-                        $sSexSection  .=
-                        '
-                            <div class="devider"></div>
-                        ';
-                }
-
-            if ( !$sSexSection )
-                $sSexSection = MsgBox(_t( '_Empty' ));
-
-            // fill array with template's keys ;
-            $aTemplateKeys = array
-            (
-                'section_id'     => 'sex_section',
-                'extended_css'   => $sExtendedCss,
-                'section_data'   => $sSexSection,
-            );
-
-            $sSexSection = $GLOBALS['oSysTemplate'] -> parseHtmlByName( $aUsedTemplates[0], $aTemplateKeys );
-
-            // return builded template ;
-            return $sSexSection;
-        }
 
         /**
          * Function will generate the `Age` block ;
@@ -502,17 +397,6 @@ class BxBaseBrowse extends BxDolBrowse
             return $sOutputHtml;
         }
 
-        // gen sex section ;
-        $sSexSection  = _genSexSection( $this, $sCurrentKey );
-        if ( $sSexSection ) {
-            $sVisibleParam = ( $this -> aParameters['sex'] ) ? false : true;
-
-            $sSexSection  =  _genSubDesignBox(
-                _genJsControlBox($sSexCaption, 'sex_section', $sVisibleParam) ,
-                $sSexSection
-             );
-        }
-
         // gen Age section ;
         $sAgeSection  = _genAgeSection( $this, $sCurrentKey );
         if ( $sAgeSection ) {
@@ -546,7 +430,6 @@ class BxBaseBrowse extends BxDolBrowse
         '
             <div class="main_settings bx-def-bc-margin">
                 <div class="devider"></div>
-                ' . $sSexSection . '
                 ' . $sAgeSection . '
                 ' . $sCountrySection . '
             </div>

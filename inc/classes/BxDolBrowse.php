@@ -65,9 +65,10 @@
 
             $this -> iMemberOnlineTime = (int)getParam( "member_online_time" );
 
-            // fill sex array ;
-            ksort($aPreValues['Sex'], SORT_STRING);
-            foreach( $aPreValues['Sex'] AS $sKey => $aItems ) {
+            // fill sex array (only if the Sex values still exist) ;
+            $aSexValues = (isset($aPreValues['Sex']) && is_array($aPreValues['Sex'])) ? $aPreValues['Sex'] : array();
+            ksort($aSexValues, SORT_STRING);
+            foreach( $aSexValues AS $sKey => $aItems ) {
                 $this -> aSexRange[$sKey] = 0;
             }
 

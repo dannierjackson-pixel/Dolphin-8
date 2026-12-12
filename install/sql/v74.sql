@@ -2124,9 +2124,6 @@ INSERT INTO `sys_pre_values` VALUES
 ('Country', 'ZM', 245, '__Zambia', '', '', '', '', ''),
 ('Country', 'ZW', 246, '__Zimbabwe', '', '', '', '', '');
 
-INSERT INTO `sys_pre_values` VALUES('Sex', 'male', 1, '_Male', '_LookinMale', '', '', '', '');
-INSERT INTO `sys_pre_values` VALUES('Sex', 'female', 2, '_Female', '_LookinFemale', '', '', '', '');
-INSERT INTO `sys_pre_values` VALUES('Sex', 'intersex', 3, '_Intersex', '_LookinIntersex', '', '', '', '');
 INSERT INTO `sys_pre_values` VALUES('Height', '1', 1, '__4''7" (140cm) or below', '', '', '', '', '');
 INSERT INTO `sys_pre_values` VALUES('Height', '2', 2, '__4''8" - 4''11" (141-150cm)', '', '', '', '', '');
 INSERT INTO `sys_pre_values` VALUES('Height', '3', 3, '__5''0" - 5''3" (151-160cm)', '', '', '', '', '');
