@@ -18,6 +18,8 @@ if (!defined('BX_BLOGS_IMAGES_URL')) {
     define('BX_BLOGS_IMAGES_URL', BX_DOL_URL_ROOT . "media/images/blog/");
 }
 
+require_once(dirname(__FILE__) . '/BxBlogsStream.php');
+
 class BxBlogsSearchUnit extends BxTemplSearchResultText
 {
     var $sHomePath;
@@ -32,7 +34,7 @@ class BxBlogsSearchUnit extends BxTemplSearchResultText
         'name' => 'blogposts',
         'title' => '_bx_blog_Blogs',
         'table' => 'bx_blogs_posts',
-        'ownFields' => array('PostID', 'PostCaption', 'PostUri', 'PostDate', 'PostText', 'Tags', 'PostPhoto','PostStatus', 'Rate', 'RateCount', 'CommentsCount', 'Categories', 'Views'),
+        'ownFields' => array('PostID', 'PostCaption', 'PostUri', 'PostDate', 'PostText', 'LiveStream', 'Tags', 'PostPhoto','PostStatus', 'Rate', 'RateCount', 'CommentsCount', 'Categories', 'Views'),
         'searchFields' => array('PostCaption', 'PostText', 'Tags'),
         'join' => array(
             'profile' => array(
@@ -293,6 +295,10 @@ EOF;
         $sPostText = $aResSQL['bodyText'];
         $bOwner = ($iVisitorID==$aResSQL['ownerId']) ? true : false;
 
+        $sLiveStream = '';
+        if (3 == $this->iPostViewType && !empty($aResSQL['liveStream']))
+            $sLiveStream = BxBlogsStream::getPlayerCode($aResSQL['liveStream'], $oMain->_oTemplate);
+
         $sOwnerThumb = $sPostPicture = $sPreviewPicture = '';
         if($aResSQL['PostPhoto'] && in_array($this->iPostViewType, array(1, 3, 4, 5))) {
         	$oMain->_oTemplate->addJs('plugins/fancybox/|jquery.fancybox.js');
@@ -333,6 +339,7 @@ EOF;
             'post_uthumb' => $sOwnerThumb,
             'post_picture2' => $sPostPicture,
             'preview_picture' => $sPreviewPicture,
+            'live_stream' => $sLiveStream,
             'post_description' => $sPostText,
             'post_vote' => $sVotePostRating,
             'post_mode' => $sPostMode,
@@ -462,6 +469,7 @@ EOF;
             'ownerId' => 'OwnerID',
             'ownerName' => 'NickName',
             'bodyText' => 'PostText',
+            'liveStream' => 'LiveStream',
             'countComment' => 'cmt_id',
             'tag' => 'Tags'
      );

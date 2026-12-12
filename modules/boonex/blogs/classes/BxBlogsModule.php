@@ -19,6 +19,7 @@ bx_import('BxDolModule');
 bx_import('BxDolPageView');
 
 require_once('BxBlogsPrivacy.php');
+require_once(dirname(__FILE__) . '/BxBlogsStream.php');
 
 if (!defined('BX_BLOGS_IMAGES_PATH')) {
     define('BX_BLOGS_IMAGES_PATH', BX_DIRECTORY_PATH_ROOT . "media/images/blog/");
@@ -2058,6 +2059,21 @@ EOF;
                     ),
                     'db'       => array(
                         'pass' => 'XssHtml',
+                    ),
+                ),
+                'LiveStream'      => array(
+                    'type'     => 'text',
+                    'name'     => 'LiveStream',
+                    'caption'  => _t('_bx_blog_Live_stream'),
+                    'info'     => _t('_bx_blog_Live_stream_info'),
+                    'required' => false,
+                    'checker'  => array(
+                        'func'   => 'preg',
+                        'params' => array(BxBlogsStream::getCheckerPattern()),
+                        'error'  => _t('_bx_blog_Live_stream_error'),
+                    ),
+                    'db'       => array(
+                        'pass' => 'Xss',
                     ),
                 ),
                 'Categories'      => $oCategories->getGroupChooser('bx_blogs', $this->_iVisitorID, true),

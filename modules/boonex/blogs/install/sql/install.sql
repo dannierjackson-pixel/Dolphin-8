@@ -4,6 +4,7 @@ CREATE TABLE `[db_prefix]_posts` (
   `PostCaption` varchar(255) NOT NULL default '',
   `PostUri` varchar(255) NOT NULL default '',
   `PostText` text NOT NULL,
+  `LiveStream` varchar(255) NOT NULL default '',
   `PostDate` int(11) unsigned default NULL,
   `PostStatus` enum('approval','disapproval') NOT NULL default 'disapproval',
   `PostPhoto` varchar(64) default NULL,
@@ -91,6 +92,7 @@ INSERT INTO `sys_options` (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `e
 ('bx_blogs_bigthumbsize', '240', @iGlCategID, 'Size of post bit thumbs', 'digit', '', '', 9),
 ('bx_blogs_imagesize', '800', @iGlCategID, 'Size of post full images', 'digit', '', '', 10),
 ('category_auto_app_bx_blogs', 'on', @iGlCategID, 'Auto-activation for categories after blog posts creation', 'checkbox', '', '', 11),
+('bx_blogs_stream_hosts', '', @iGlCategID, 'Blog live stream: allowed hosts, comma separated (empty = any host)', 'text', '', '', 12),
 ('permalinks_blogs', 'on', 26, 'Enable friendly blogs permalinks', 'checkbox', '', '', NULL);
 
 -- admin menu
