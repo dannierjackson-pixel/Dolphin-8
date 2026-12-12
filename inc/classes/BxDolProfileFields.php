@@ -1551,7 +1551,12 @@ EOF;
         switch ($aItem['Type']) {
             case 'text':  $aInput['type'] = 'text';     $aInput['value'] = $aValues[$iPerson]; break;
             case 'area':  $aInput['type'] = 'textarea'; $aInput['value'] = $aValues[$iPerson]; break;
-            case 'html_area':  $aInput['type'] = 'textarea'; $aInput['html'] = true; $aInput['value'] = $aValues[$iPerson]; break;
+            case 'html_area':
+                bx_import('BxDolEditor');
+                $aInput['type'] = 'textarea';
+                $aInput['html'] = BX_EDITOR_FULL; // same editor as the blog page
+                $aInput['value'] = $aValues[$iPerson];
+            break;
             case 'date':     $aInput['type'] = 'date';     $aInput['value'] = $aValues[$iPerson]; break;
             case 'datetime': $aInput['type'] = 'datetime'; $aInput['value'] = $aValues[$iPerson]; break;
             case 'num':   $aInput['type'] = 'number';   $aInput['value'] = $aValues[$iPerson]; break;
