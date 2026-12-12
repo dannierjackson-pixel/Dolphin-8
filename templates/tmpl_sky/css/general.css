@@ -1,0 +1,19 @@
+@import url(../../base/css/general.css);
+
+/*--- Sky theme: white page, baby blue header ---*/
+
+body {
+	background-image: none;
+	background-color: #ffffff;
+}
+
+div.sys_main_logo {
+	background-color: #aee1f9;
+	border-bottom: 1px solid #8ecfe8;
+}
+
+div.sys_main_logo .mainLogoText,
+div.sys_main_logo .mainLogoText:visited {
+	color: #0b4a6f;
+	text-shadow: none;
+}
