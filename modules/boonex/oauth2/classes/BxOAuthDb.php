@@ -1,0 +1,46 @@
+<?php
+/**
+ * Copyright (c) BoonEx Pty Limited - http://www.boonex.com/
+ * CC-BY License - http://creativecommons.org/licenses/by/3.0/
+ * Dolphin version 8 by Dannie Ray Jackson 2026. Pineville KY
+ * Coding assistant: Freebuff AI
+ */
+
+bx_import('BxDolModuleDb');
+
+class BxOAuthDb extends BxDolModuleDb
+{
+    var $_oConfig;
+
+    function __construct(&$oConfig)
+    {
+        parent::__construct();
+        $this->_oConfig = $oConfig;
+    }
+
+    function getClients()
+    {
+        return $this->getAll("SELECT * FROM `bx_oauth_clients` ORDER BY `title`");
+    }
+
+    function getClientTitle($sClientId)
+    {
+        return $this->getOne("SELECT `title` FROM `bx_oauth_clients` WHERE `client_id` = ? LIMIT 1", [$sClientId]);
+    }
+
+    function getSavedProfile($iProfileId)
+    {
+        return $this->getOne("SELECT `user_id` FROM `bx_oauth_refresh_tokens` WHERE `user_id` = ? LIMIT 1", [$iProfileId]);
+    }
+
+    function getSettingsCategory()
+    {
+        return $this->getOne("SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'OAuth2 Server' LIMIT 1");
+    }
+
+    function deleteClients($aClients)
+    {        
+        foreach ($aClients as $sClientId)
+            $this->query("DELETE FROM `bx_oauth_clients` WHERE `client_id` = '" . process_db_input($sClientId) . "'");
+    }
+}

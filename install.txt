@@ -1,0 +1,17 @@
+Please, check this URL: https://www.boonex.com/trac/dolphin/wiki/BriefInstall
+
+Page builder: show a block on PC, on phone, or on both
+------------------------------------------------------
+1. Open Admin -> Page Builder.
+2. Select the page.
+3. Click a block to edit it.
+4. In "Show on", check PC, Phone, or both.
+
+A block that is off for a device is not built for that device.
+This saves work on the phone. It is not only hidden with CSS.
+
+The phone check uses the phone browser. Tablets keep the PC layout.
+The default for every block is PC and Phone.
+
+The admin user sets this for each block and each page.
+The same block on two pages has two separate settings.

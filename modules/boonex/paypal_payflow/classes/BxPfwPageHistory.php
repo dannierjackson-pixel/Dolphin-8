@@ -1,0 +1,31 @@
+<?php
+/**
+ * Copyright (c) BoonEx Pty Limited - http://www.boonex.com/
+ * CC-BY License - http://creativecommons.org/licenses/by/3.0/
+ * Dolphin version 8 by Dannie Ray Jackson 2026. Pineville KY
+ * Coding assistant: Freebuff AI
+ */
+
+bx_import('BxDolPageView');
+
+class BxPfwPageHistory extends BxDolPageView
+{
+	protected $_oMain;
+    protected $_iVendorId;
+
+    function __construct($sType, &$oMain)
+    {
+        parent::__construct('bx_pfw_history');
+
+        $this->_iVendorId = $sType == 'site' ? BX_PMT_ADMINISTRATOR_ID : BX_PMT_EMPTY_ID;
+        $this->_oMain = $oMain;
+
+        $GLOBALS['oTopMenu']->setCurrentProfileID($this->_oMain->getUserId());
+        $GLOBALS['oTopMenu']->setCustomVar('sys_payment_module_uri', $this->_oMain->_oConfig->getUri());
+    }
+
+	function getBlockCode_History()
+    {
+        return $this->_oMain->getCartHistory($this->_iVendorId);
+    }
+}

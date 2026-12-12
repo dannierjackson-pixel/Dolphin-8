@@ -1,0 +1,291 @@
+/*--- Phone menu button: hidden on PC ---*/
+div.sys_phone_menu_wrapper {
+	display: none;
+
+	-webkit-box-flex: 0;
+	-ms-flex: 0 0 auto;
+	flex: 0 0 auto;
+}
+a.sys_phone_menu_btn,
+a.sys_phone_menu_btn:link,
+a.sys_phone_menu_btn:visited {
+	display: block;
+
+	width: 36px;
+	height: 32px;
+
+	text-align: center;
+	text-decoration: none;
+
+	line-height: 32px;
+	font-size: 20px;
+	color: rgba(255, 255, 255, 0.7);
+}
+a.sys_phone_menu_btn:hover,
+a.sys_phone_menu_btn:active,
+a.sys_phone_menu_btn.sys_phone_menu_btn_open {
+	color: rgba(255, 255, 255, 1.0);
+}
+
+/*--- User icon with drop-down menu: phone only ---*/
+div.sys_phone_user_wrapper {
+	display: none;
+}
+div.sys_phone_user {
+	position: relative;
+}
+a.sys_phone_user_btn,
+a.sys_phone_user_btn:link,
+a.sys_phone_user_btn:visited {
+	display: block;
+
+	width: 36px;
+	height: 32px;
+
+	text-align: center;
+	text-decoration: none;
+
+	line-height: 32px;
+	font-size: 20px;
+	color: inherit;
+}
+div.sys_phone_user_menu {
+	position: absolute;
+	top: 36px;
+	right: 0px;
+	z-index: 1000;
+
+	display: none;
+	min-width: 150px;
+
+	padding: 6px 0px;
+
+	background-color: #222222;
+	border-radius: 6px;
+	box-shadow: 0px 4px 12px rgba(0, 0, 0, 0.3);
+}
+div.sys_phone_user_menu.open {
+	display: block;
+}
+div.sys_phone_user_menu a,
+div.sys_phone_user_menu a:link,
+div.sys_phone_user_menu a:visited {
+	display: block;
+
+	padding: 8px 14px;
+
+	text-decoration: none;
+	font-size: 14px;
+	color: #ffffff;
+}
+div.sys_phone_user_menu a:hover,
+div.sys_phone_user_menu a:active {
+	background-color: rgba(255, 255, 255, 0.1);
+}
+
+/*--- Header Row: search, logo and menu in one line ---*/
+div.sys_ml_row {
+	display: -webkit-box;
+	display: -ms-flexbox;
+	display: flex;
+
+	-webkit-box-align: center;
+	-ms-flex-align: center;
+	align-items: center;
+
+	width: 100%;
+}
+div.sys_search_wrapper,
+div.sys_menu_wrapper {
+	-webkit-box-flex: 0;
+	-ms-flex: 0 0 auto;
+	flex: 0 0 auto;
+}
+div.sys_logo_wrapper {
+	position: relative;
+
+	-webkit-box-flex: 1;
+	-ms-flex: 1 1 auto;
+	flex: 1 1 auto;
+
+	min-width: 0px;
+
+	text-align: center;
+}
+div.sys_logo_wrapper div.sys_logo_wrapper_cnt {
+	display: block;
+
+	width: 100%;
+
+	box-sizing: border-box;
+}
+div.sys_logo_wrapper div.sys_logo_wrapper_cnt a.mainLogoText {
+	position: relative;
+	display: block;
+
+	text-overflow: ellipsis;
+	white-space: nowrap;
+	overflow: hidden;
+}
+
+@media (max-width:720px) {
+
+	.controlsDiv {
+	    clear: both;
+		width: 230px;
+	    margin: 20px auto;
+	}
+
+	/*--- Extra top menu ---*/
+	div.extra_top_menu table.fixed_menu div.popup_html div.menu_item b.menu_item_username {
+            display: none;
+	}
+        div.extra_top_menu table.fixed_menu div.popup_html li.extra_item.bx-phone-hide {
+            display: none;
+        }
+
+	/*--- Login Join Form Section ---*/
+	div#login_div div.login_ajax_wrap,
+	div#bx_tellfriend div.login_ajax_wrap,
+	div#sys_popup_ajax div.login_ajax_wrap {
+	    width: 300px;
+	}
+
+	/*--- Page width: remove the fixed PC width ---*/
+	html {
+		font-size: 85%;
+	}
+	.sys_main_page_width {
+		width: 100%;
+	}
+	div.sys_main_logo,
+	div.sys_ml,
+	div.sys_main_content,
+	div.sys_main_menu,
+	div.sys_footer,
+	div.sys_breadcrumb,
+	div.sys_copyright {
+		min-width: 0 !important;
+		width: 100% !important;
+	}
+
+	/*--- Header ---*/
+	div.sys_main_logo .mainLogoText,
+	div.sys_main_logo .mainLogoText:visited {
+		font-size: 24px;
+	}
+	div.sys_ml_row {
+		display: -webkit-box;
+		display: -ms-flexbox;
+		display: flex;
+		-ms-flex-wrap: nowrap;
+		flex-wrap: nowrap;
+		-webkit-box-align: center;
+		-ms-flex-align: center;
+		align-items: center;
+	}
+	div.sys_phone_menu_wrapper {
+		display: block;
+
+		-webkit-box-ordinal-group: 2;
+		-ms-flex-order: 1;
+		order: 1;
+	}
+	div.sys_logo_wrapper {
+		-webkit-box-ordinal-group: 3;
+		-ms-flex-order: 2;
+		order: 2;
+
+		-webkit-box-flex: 1;
+		-ms-flex: 1 1 auto;
+		flex: 1 1 auto;
+		min-width: 0;
+	}
+	div.sys_search_wrapper {
+		-webkit-box-ordinal-group: 4;
+		-ms-flex-order: 3;
+		order: 3;
+	}
+	div.sys_menu_wrapper {
+		-webkit-box-ordinal-group: 5;
+		-ms-flex-order: 4;
+		order: 4;
+	}
+	div.sys_phone_user_wrapper {
+		display: block;
+
+		-webkit-box-ordinal-group: 6;
+		-ms-flex-order: 5;
+		order: 5;
+
+		-webkit-box-flex: 0;
+		-ms-flex: 0 0 auto;
+		flex: 0 0 auto;
+	}
+
+	/*--- Main Page Layout ---*/
+	.sys_mc .page_column {
+		float: none;
+		width: 100%;
+	}
+	.sys_mc .page_column .page_block_container {
+		margin-left: 0px;
+		margin-right: 0px;
+	}
+
+	/*--- Page Blocks ---*/
+	div.page_block_container {
+		margin-bottom: 10px;
+	}
+	div.boxFirstHeader {
+		display: -webkit-box;
+		display: -ms-flexbox;
+		display: flex;
+		-ms-flex-wrap: wrap;
+		flex-wrap: wrap;
+		-webkit-box-align: center;
+		-ms-flex-align: center;
+		align-items: center;
+	}
+	div.boxFirstHeader div.dbTitle {
+		float: none;
+		font-size: 15px;
+		line-height: 20px;
+	}
+	div.boxFirstHeader div.dbTopMenu,
+	div.boxFirstHeader div.caption_item {
+		float: none;
+		margin-left: auto;
+	}
+	div.dbContent:has(table) {
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+	div.dbContent table {
+		max-width: 100%;
+	}
+	div.dbContent img {
+		max-width: 100%;
+		height: auto;
+	}
+
+	/*--- Forms and buttons ---*/
+	div.sys_mc input[type="text"],
+	div.sys_mc input[type="password"],
+	div.sys_mc input[type="email"],
+	div.sys_mc input[type="search"],
+	div.sys_mc input[type="url"],
+	div.sys_mc input[type="tel"],
+	div.sys_mc input[type="number"],
+	div.sys_mc textarea,
+	div.sys_mc select {
+		font-size: 16px;
+	}
+	div.sys_mc .bx-btn,
+	div.sys_mc input[type="submit"],
+	div.sys_mc button {
+		min-height: 40px;
+		padding-left: 14px;
+		padding-right: 14px;
+	}
+}

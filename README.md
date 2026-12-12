@@ -1,0 +1,53 @@
+# Dolphin 8
+
+Dolphin 8 is Dolphin 7.4.2 changed to run on PHP 8. It has a phone site, HTML5 chat and no Flash.
+
+Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section below.
+
+## What is different from Dolphin 7.4.2
+
+- The code runs on PHP 8. No PHP 5 code paths and no PHP 8 errors.
+- No Flash. The chat, the messenger and the other players use HTML5.
+- A phone site. The server finds a phone browser and sends the phone layout.
+  Tablets keep the PC layout.
+- Per-block device visibility. In Admin -> Page Builder, set each block to show
+  on PC, on phone or on both. A block that is off for a device is not built for
+  that device.
+- A PC/phone preview for the admin. The bar at the bottom left switches the view.
+- Two themes for the phone layout: Alt and Uni.
+- A user menu in the header of Alt and Uni.
+- A clean profile cover with one menu bar. Alt and Uni do not show the second
+  menu under the header on a profile page.
+- A default profile image and a default cover image for members who have none.
+
+## Requirements
+
+- PHP 8.0 or newer with MySQLi, GD and mbstring
+- MySQL 5.7 or newer, or MariaDB 10.3 or newer
+- Apache with mod_rewrite (or the same rules in another web server)
+
+## Install
+
+1. Copy these files to your web server folder.
+2. Make `cache/`, `cache_public/`, `tmp/`, `backup/` and `media/` writable.
+3. Open `http://your-site/install/` in a browser and follow the steps.
+4. Delete the `install/` folder when the install is done.
+
+The files here are not installed. They have no database settings and no site data.
+
+## Themes
+
+- `templates/tmpl_evo` - the default theme
+- `templates/tmpl_alt` - PC and phone layout
+- `templates/tmpl_uni` - PC and phone layout, colours from Alt
+
+Alt and Uni use one base template and one phone header file:
+`templates/base/css/alt_uni_phone.css`.
+
+## Licence and credit
+
+Dolphin is free software by the BoonEx Group, licensed under Creative Commons
+Attribution 3.0. The full text is in `license.txt`.
+
+Dolphin 8 keeps the original copyright notices. Changes to this version are
+marked in the files and in the history of this repository.

@@ -1,0 +1,34 @@
+<div class="sys_main_menu">
+    <div class="sys_phone_menu" id="sys_phone_menu">
+        <ul class="sys_phone_menu_cnt">__phone_menu__</ul>
+    </div>
+    <div class="sys_mm sys_main_page_width">
+        <div class="sys_mm_cnt bx-def-margin-sec-leftright clearfix">
+        	<bx_injection:injection_top_menu_before />
+            <table class="topMenu" cellpadding="0" cellspacing="0">
+                <tr>__main_menu__</tr>
+            </table>
+            <bx_injection:injection_top_menu_after />
+        </div>
+    </div>
+</div>
+<script type="text/javascript">
+    var oSysPhoneMenu = {
+        toggle: function () {
+            var oMenu = document.getElementById('sys_phone_menu');
+            var oButton = document.getElementById('sys_phone_menu_btn');
+            if (!oMenu)
+                return false;
+
+            var bOpen = (oMenu.className.indexOf('sys_phone_menu_open') == -1);
+            oMenu.className = bOpen ? 'sys_phone_menu sys_phone_menu_open' : 'sys_phone_menu';
+
+            if (oButton) {
+                oButton.className = bOpen ? 'sys_phone_menu_btn sys_phone_menu_btn_open' : 'sys_phone_menu_btn';
+                oButton.setAttribute('aria-expanded', bOpen ? 'true' : 'false');
+            }
+
+            return false;
+        }
+    };
+</script>

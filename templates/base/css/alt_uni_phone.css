@@ -1,0 +1,12 @@
+/*--- Phone header: Alt and Uni themes ---*/
+@media (max-width:720px) {
+	/* Account links are shown under the user icon, not in the header line */
+	div.sys_menu_wrapper {
+		display: none;
+	}
+
+	/* Hide the text search box. It does not look good on the phone. */
+	div.sys_search_wrapper {
+		display: none;
+	}
+}

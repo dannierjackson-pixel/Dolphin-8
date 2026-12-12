@@ -1,0 +1,22 @@
+# Generated files and caches
+/cache/*
+!/cache/.htaccess
+/cache_public/*
+!/cache_public/.htaccess
+/tmp/*
+!/tmp/.htaccess
+/backup/*
+!/backup/.htaccess
+
+# Site data and logs
+*.log
+/logs/
+
+# The old Flash modules. They are commercial BoonEx code and Dolphin 8 does
+# not use them. The release zip still has them.
+/flash/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp

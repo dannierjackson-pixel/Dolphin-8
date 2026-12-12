@@ -1,0 +1,38 @@
+<link rel="stylesheet" type="text/css" href="__css__" />
+<script type="text/javascript" src="__js__"></script>
+
+<div class="sys-chat" id="sys-chat">
+    <div class="sys-chat-rooms" id="sys-chat-rooms">
+        <div class="sys-chat-rooms-title">Chat rooms</div>
+        <div class="sys-chat-error" id="sys-chat-error" hidden></div>
+        <ul class="sys-chat-room-list" id="sys-chat-room-list">
+            <li class="sys-chat-loading">Loading...</li>
+        </ul>
+    </div>
+
+    <div class="sys-chat-room" id="sys-chat-room" hidden>
+        <div class="sys-chat-room-head">
+            <button type="button" class="sys-chat-btn sys-chat-back" id="sys-chat-back" aria-label="Back to rooms">&#8249;</button>
+            <span class="sys-chat-room-name" id="sys-chat-room-name"></span>
+            <span class="sys-chat-room-count" id="sys-chat-room-count"></span>
+            <button type="button" class="sys-chat-btn" id="sys-chat-leave">Leave</button>
+        </div>
+
+        <div class="sys-chat-users" id="sys-chat-users"></div>
+
+        <div class="sys-chat-messages" id="sys-chat-messages" role="log" aria-live="polite"></div>
+
+        <form class="sys-chat-form" id="sys-chat-form" autocomplete="off">
+            <input class="sys-chat-input" id="sys-chat-input" type="text" maxlength="500" placeholder="Type your message..." />
+            <button class="sys-chat-btn sys-chat-send" type="submit">Send</button>
+        </form>
+    </div>
+</div>
+
+<script type="text/javascript">
+    window.oSysChatConfig = {
+        sUrl: '__url__',
+        sToken: '__token__',
+        iProfile: __profile__
+    };
+</script>

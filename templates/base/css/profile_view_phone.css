@@ -1,0 +1,119 @@
+@media (max-width:720px) {
+	div.sys-profile-cover {
+		height: 300px;
+		padding-left: 20px;
+		padding-right: 20px;
+	}
+
+	div.sys-profile-cover div.sys-profile-cover-actions .sys-pca-change-background .sys-pca-icon {
+		display: inline;
+		margin-right: 0px;
+	}
+
+	div.sys-profile-cover div.sys-profile-cover-actions .sys-pca-change-background .sys-pca-text {
+		display: none;
+	}
+
+	div.sys-profile-cover div.sys-profile-cover-thumbnail,
+	div.sys-profile-cover div.sys-profile-cover-thumbnail .sys-pct-image {
+		position: relative;
+
+		width: 98px;
+		height: 98px;
+		margin-left: auto; 
+		margin-right: auto;
+	}
+
+	div.sys-profile-cover div.sys-profile-cover-thumbnail .sys-pct-letter {
+		line-height: 98px;
+
+		font-size: 36px;
+	}
+
+	div.sys-profile-cover div.sys-profile-cover-text {
+		height: 100px;
+		margin-left: 0px;
+
+		text-align: center;
+	}
+	
+	div.sys-profile-cover div.sys-profile-cover-text .sys-pct-status {
+		max-height: 50px;
+	}
+
+	/*--- Cover menu: one bar with a drop-down list ---*/
+	div.sys-profile-cover div.sys-profile-cover-menu {
+		height: 44px;
+
+		font-size: 15px;
+	}
+
+	div.sys-profile-cover div.sys-profile-cover-menu a.sys-pcm-toggle,
+	div.sys-profile-cover div.sys-profile-cover-menu a.sys-pcm-toggle:link,
+	div.sys-profile-cover div.sys-profile-cover-menu a.sys-pcm-toggle:visited {
+		display: block;
+
+		text-align: center;
+		text-transform: uppercase;
+		text-decoration: none;
+
+		line-height: 44px;
+		font-size: 15px;
+		color: #ffffff;
+
+		background-color: rgba(0, 0, 0, 0.35);
+	}
+	div.sys-profile-cover div.sys-profile-cover-menu a.sys-pcm-toggle .sys-icon {
+		margin-left: 4px;
+	}
+	div.sys-profile-cover div.sys-profile-cover-menu.sys-pcm-open a.sys-pcm-toggle .sys-icon {
+		display: inline-block;
+
+		-webkit-transform: rotate(180deg);
+		-ms-transform: rotate(180deg);
+		transform: rotate(180deg);
+	}
+
+	/* Closed list */
+	div.sys-profile-cover div.sys-profile-cover-menu-cnt {
+		display: none;
+	}
+
+	/* Open list: a panel above the bar, inside the cover */
+	div.sys-profile-cover div.sys-profile-cover-menu.sys-pcm-open div.sys-profile-cover-menu-cnt {
+		position: absolute;
+		left: -20px;
+		right: -20px;
+		bottom: 100%;
+		z-index: 10;
+
+		display: block;
+
+		max-height: 246px;
+		padding-top: 0px;
+
+		overflow-y: auto;
+		overflow-x: hidden;
+		white-space: normal;
+
+		background-color: rgba(0, 0, 0, 0.9);
+	}
+
+	div.sys-profile-cover div.sys-profile-cover-menu .sys-pcm-item {
+		display: block;
+
+		position: static;
+
+		height: auto;
+		margin-left: 0px;
+		padding: 11px 20px;
+
+		text-align: left;
+		line-height: 20px;
+
+		border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+	}
+	div.sys-profile-cover div.sys-profile-cover-menu .sys-pcm-item:last-child {
+		border-bottom: 0px;
+	}
+}

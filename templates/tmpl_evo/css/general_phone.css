@@ -1,0 +1,122 @@
+@import url(../../base/css/general_phone.css);
+
+@media (max-width:720px) {
+	html {
+		font-size: 85%;
+	}
+
+	.sys_main_page_width {
+		width: 100%;
+	}
+
+	/*--- Page Header ---*/
+	div.sys_main_logo .mainLogoText,
+	div.sys_main_logo .mainLogoText:visited {
+		font-size: 24px;
+	}
+	div.sys_ml_row {
+		-ms-flex-wrap: nowrap;
+		flex-wrap: nowrap;
+	}
+	div.sys_phone_menu_wrapper {
+		display: block;
+
+		-webkit-box-ordinal-group: 2;
+		-ms-flex-order: 1;
+		order: 1;
+	}
+	div.sys_logo_wrapper {
+		-webkit-box-ordinal-group: 3;
+		-ms-flex-order: 2;
+		order: 2;
+	}
+	div.sys_search_wrapper {
+		-webkit-box-ordinal-group: 4;
+		-ms-flex-order: 3;
+		order: 3;
+	}
+	div.sys_menu_wrapper {
+		-webkit-box-ordinal-group: 5;
+		-ms-flex-order: 4;
+		order: 4;
+	}
+
+	/*--- Main Page Layout ---*/
+	.sys_mc .page_column {
+		float: none;
+		width: 100%;
+	}
+	.sys_mc .page_column .page_block_container {
+		margin-left: 0px;
+		margin-right: 0px;
+	}
+
+	/*+++ System Service Menu Section +++*/
+	div.sys-service-menu div.sys-sm-item.sys-smi-search {
+		display: none;
+	}
+	div.sys-service-menu div.sys-sm-item.sys-smi-search-simple {
+		display: inline-block;
+	}
+	div.sys-service-menu div.sys-sm-item.sys-smi-join span.sys-smp-title,
+	div.sys-service-menu div.sys-sm-item.sys-smi-profile span.sys-smp-title,
+	div.sys-service-menu div.sys-sm-item.sys-smi-profile span.sys-sm-item {
+		display: none;
+	}
+
+	/*--- Page Blocks ---*/
+	div.page_block_container {
+		margin-bottom: 10px;
+	}
+	div.boxFirstHeader {
+		display: -webkit-box;
+		display: -ms-flexbox;
+		display: flex;
+		-ms-flex-wrap: wrap;
+		flex-wrap: wrap;
+		-webkit-box-align: center;
+		-ms-flex-align: center;
+		align-items: center;
+	}
+	div.boxFirstHeader div.dbTitle {
+		float: none;
+		font-size: 15px;
+		line-height: 20px;
+	}
+	div.boxFirstHeader div.dbTopMenu,
+	div.boxFirstHeader div.caption_item {
+		float: none;
+		margin-left: auto;
+	}
+	div.dbContent:has(table) {
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+	}
+	div.dbContent table {
+		max-width: 100%;
+	}
+	div.dbContent img {
+		max-width: 100%;
+		height: auto;
+	}
+
+	/*--- Forms and buttons ---*/
+	div.sys_mc input[type="text"],
+	div.sys_mc input[type="password"],
+	div.sys_mc input[type="email"],
+	div.sys_mc input[type="search"],
+	div.sys_mc input[type="url"],
+	div.sys_mc input[type="tel"],
+	div.sys_mc input[type="number"],
+	div.sys_mc textarea,
+	div.sys_mc select {
+		font-size: 16px;
+	}
+	div.sys_mc .bx-btn,
+	div.sys_mc input[type="submit"],
+	div.sys_mc button {
+		min-height: 40px;
+		padding-left: 14px;
+		padding-right: 14px;
+	}
+}

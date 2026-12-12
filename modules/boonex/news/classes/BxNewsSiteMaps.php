@@ -1,0 +1,21 @@
+<?php
+/**
+ * Copyright (c) BoonEx Pty Limited - http://www.boonex.com/
+ * CC-BY License - http://creativecommons.org/licenses/by/3.0/
+ * Dolphin version 8 by Dannie Ray Jackson 2026. Pineville KY
+ * Coding assistant: Freebuff AI
+ */
+
+bx_import('BxDolPrivacy');
+bx_import('BxDolTextSiteMaps');
+
+/**
+ * Sitemaps generator for News
+ */
+class BxNewsSiteMaps extends BxDolTextSiteMaps
+{
+    protected function __construct($aSystem)
+    {
+        parent::__construct($aSystem, BxDolModule::getInstance('BxNewsModule'));
+    }
+}

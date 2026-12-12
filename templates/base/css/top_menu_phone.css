@@ -1,0 +1,74 @@
+/*--- Phone Top Menu Panel ---*/
+div.sys_phone_menu {
+	display: none;
+}
+
+@media (max-width:720px) {
+	div.sys_mm {
+		width: 100% !important;
+	}
+	div.sys_mm div.sys_mm_cnt {
+		padding-left: 0px !important;
+		padding-right: 0px !important;
+	}
+	div.sys_mm div.sys_mm_scroll_outer,
+	div.sys_mm div.sys_mm_scroll_btn {
+		display: none;
+	}
+	div.sys_mm div.sys_mm_cnt .topMenu {
+		left: 0px !important;
+	}
+
+	/*--- Desktop bar is replaced with the phone panel ---*/
+	div.sys_main_menu {
+		min-height: 0px;
+
+		border: 0px;
+		box-shadow: none;
+		background-color: transparent;
+		overflow: visible;
+	}
+	div.sys_main_menu div.sys_mm {
+		display: none;
+	}
+	div.sys_phone_menu {
+		padding: 5px 15px;
+
+		background-color: rgba(0, 0, 0, 0.85);
+	}
+	div.sys_phone_menu.sys_phone_menu_open {
+		display: block;
+	}
+	div.sys_phone_menu ul.sys_phone_menu_cnt {
+		margin: 0px;
+		padding: 0px;
+
+		list-style: none;
+	}
+	div.sys_phone_menu ul.sys_phone_menu_cnt li {
+		border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+	}
+	div.sys_phone_menu ul.sys_phone_menu_cnt li:last-child {
+		border-bottom: 0px;
+	}
+	div.sys_phone_menu ul.sys_phone_menu_cnt li a,
+	div.sys_phone_menu ul.sys_phone_menu_cnt li a:link,
+	div.sys_phone_menu ul.sys_phone_menu_cnt li a:visited {
+		display: block;
+
+		padding: 10px 0px;
+
+		text-transform: uppercase;
+		text-decoration: none;
+		font-size: 15px;
+		color: rgba(255, 255, 255, 0.8);
+	}
+	div.sys_phone_menu ul.sys_phone_menu_cnt li a:hover,
+	div.sys_phone_menu ul.sys_phone_menu_cnt li a:active {
+		color: rgba(255, 255, 255, 1.0);
+	}
+	div.sys_phone_menu ul.sys_phone_menu_cnt li.sys_pm_item.active a {
+		font-weight: bold;
+		color: rgba(255, 255, 255, 1.0);
+	}
+}
