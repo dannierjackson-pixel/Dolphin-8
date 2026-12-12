@@ -28,6 +28,9 @@ Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section b
   the text look. The post boxes on the profile page and the home page stay plain.
 - The "Sex" and "Looking for" profile fields are removed. Members are not asked
   for them on the join page or the profile edit page.
+- The trial and license messages are removed. The admin Login page and the jump
+  from the front end to the Dashboard do not ask for a license key. The License
+  page in the Admin Panel says that this Pro copy needs no key.
 
 ## Requirements
 

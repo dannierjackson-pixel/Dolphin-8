@@ -3378,7 +3378,6 @@ CREATE TABLE `sys_injections_admin` (
 --
 INSERT INTO `sys_injections_admin` (`name`, `page_index`, `key`, `type`, `data`, `replace`, `active`) VALUES 
 ('flash_integration', '0', 'injection_header', 'php', 'return getRayIntegrationJS();', '0', '1'),
-('lfa', '0', 'injection_header', 'php', 'return lfa();', '0', '1'),
 ('sys_confirm_popup', '0', 'injection_footer', 'php', 'return $GLOBALS[''oSysTemplate'']->parseHtmlByName(''transBoxConfirm.html'', array());', '0', '1'),
 ('sys_prompt_popup', '0', 'injection_footer', 'php', 'return $GLOBALS[''oSysTemplate'']->parseHtmlByName(''transBoxPrompt.html'', array());', '0', '1');
 
