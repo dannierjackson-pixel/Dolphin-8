@@ -24,6 +24,8 @@ Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section b
   member can change the look of the text and add a video from YouTube or Vimeo.
   The profile page shows the result. The editor is TinyMCE, the same editor as
   the blog page.
+- The Timeline page (m/wall/) has the TinyMCE editor in the post box. Posts keep
+  the text look. The post boxes on the profile page and the home page stay plain.
 - The "Sex" and "Looking for" profile fields are removed. Members are not asked
   for them on the join page or the profile edit page.
 

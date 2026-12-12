@@ -129,6 +129,7 @@ class BxWallModule extends BxDolModule
                 $this->onPost($iId);
 
                 $sResult = "parent.$('form#WallPost" . ucfirst($sPostType) . "').find(':input:not(:button,:submit,[type = hidden],[type = radio],[type = checkbox])').val('');\n";
+                $sResult .= "if(parent.tinymce && parent.tinymce.get('wall_post_text')) parent.tinymce.get('wall_post_text').setContent('');\n";
                 $sResult .= "parent." . $sJsObject . "._getPost(null, " . $iId . ");";
             } else
                 $sResult .= "alert('" . bx_js_string(_t($aResult['message'])) . "');";
@@ -550,7 +551,7 @@ class BxWallModule extends BxDolModule
      * @param  integer $mixed - owner ID or Username.
      * @return array   containing block info.
      */
-    function servicePostBlockProfileTimeline($mixed, $sType = 'id')
+    function servicePostBlockProfileTimeline($mixed, $sType = 'id', $bEditor = false)
     {
         $aOwner = $this->_oDb->getUser($mixed, $sType);
         $this->_iOwnerId = $aOwner['id'];
@@ -567,7 +568,7 @@ class BxWallModule extends BxDolModule
         $sContent = $this->_oTemplate->parseHtmlByName('post.html', array (
             'js_code' => $this->_oTemplate->getJsCode('post', array('iOwnerId' => $this->_iOwnerId)),
         	'class_text' => !empty($aTopMenu['mask']['text']) ? $sClassActive : '',
-            'content_text' => isset($aTopMenu['mask']['text']) ? $this->_getWriteForm() : '',
+            'content_text' => isset($aTopMenu['mask']['text']) ? $this->_getWriteForm('_getWriteFormCommon', $bEditor) : '',
         	'class_link' => !empty($aTopMenu['mask']['link']) ? $sClassActive : '',
             'content_link' => isset($aTopMenu['mask']['link']) ? $this->_getShareLinkForm() : '',
         	'class_photo' => !empty($aTopMenu['mask']['photo']) ? $sClassActive : '',
@@ -1015,25 +1016,33 @@ class BxWallModule extends BxDolModule
 
         $aOwner = $this->_oDb->getUser($this->_getAuthorId());
 
-        $sContent = $_POST['content'];
-        $sContent = strip_tags($sContent);        
-        $sContent = nl2br($sContent);
+        $sContent = isset($_POST['content']) ? trim($_POST['content']) : '';
 
-        if(empty($sContent))
+        //--- An empty editor box sends empty paragraphs. Treat them as empty text.
+        if(trim(str_replace('&nbsp;', ' ', strip_tags($sContent))) == '')
             return array(
                 'code' => 1,
                 'message' => '_wall_msg_text_empty_message'
-            );        
+            );
+
+        //--- The wall page sends HTML from the editor. The profile and home page boxes send plain text.
+        $bHtml = $sContent != strip_tags($sContent);
+        if($bHtml)
+            $sContent = clear_xss($sContent);
+        else
+            $sContent = nl2br(strip_tags($sContent));
 
 		$sContentMore = '';
-		$iMaxLength = $this->_oConfig->getCharsDisplayMax();
-		if(mb_strlen($sContent) > $iMaxLength) {
-			$iLength = mb_strpos($sContent, ' ', $iMaxLength);
+		if(!$bHtml) {
+			$iMaxLength = $this->_oConfig->getCharsDisplayMax();
+			if(mb_strlen($sContent) > $iMaxLength) {
+				$iLength = mb_strpos($sContent, ' ', $iMaxLength);
 
-			$sContentMore = trim(mb_substr($sContent, $iLength));
-			$sContent = trim(mb_substr($sContent, 0, $iLength));
+				$sContentMore = trim(mb_substr($sContent, $iLength));
+				$sContent = trim(mb_substr($sContent, 0, $iLength));
+			}
 		}
-            
+
         return array(
             'code' => 0,
             'object_id' => $aOwner['id'],
@@ -1048,7 +1057,7 @@ class BxWallModule extends BxDolModule
 				),
             )),
             'title' => _t('_wall_added_title_text', getNickName($aOwner['id'])),
-            'description' => $sContent
+            'description' => trim(strip_tags($sContent))
         );
     }
     function _processLinkUpload()
@@ -1226,14 +1235,23 @@ class BxWallModule extends BxDolModule
         $sPaginate = $this->_getLoadMoreOutline($iStart, $iPerPage, $bNext, $iEvents > 0);
         return array($sContent, $sPaginate);
     }
-    function _getWriteForm($sGetFormArrayMethod = '_getWriteFormCommon')
+    function _getWriteForm($sGetFormArrayMethod = '_getWriteFormCommon', $bEditor = false)
     {
     	if(!method_exists($this, $sGetFormArrayMethod))
     		return '';
 
     	$aForm = $this->$sGetFormArrayMethod();
         $oForm = new BxTemplFormView($aForm);
-        return $oForm->getCode();
+        $sCode = $oForm->getCode();
+
+        if($bEditor) {
+            bx_import('BxDolEditor');
+            $oEditor = BxDolEditor::getObjectInstance();
+            if($oEditor)
+                $sCode .= $oEditor->attachEditor('#WallPostText textarea[name=content]', BX_EDITOR_STANDARD);
+        }
+
+        return $sCode;
     }
 	function _getWriteFormCommon()
     {
@@ -1253,7 +1271,8 @@ class BxWallModule extends BxDolModule
                     'type' => 'textarea',
                     'name' => 'content',
                     'caption' => '',
-                    'colspan' => true
+                    'colspan' => true,
+                    'attrs' => array('id' => 'wall_post_text')
                 ),
                 'submit' => array(
                     'type' => 'submit',

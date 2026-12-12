@@ -31,10 +31,11 @@ class BxWallPage extends BxTemplProfileView
     {
     	$sResult = '';
 
+        //--- The wall page uses the visual editor. Profile and home page keep the plain text box.
         if(!empty($this->_sOwner))
-            $sResult = $this->_oWall->servicePostBlockProfileTimeline($this->_sOwner, 'username');
+            $sResult = $this->_oWall->servicePostBlockProfileTimeline($this->_sOwner, 'username', true);
 		else if(isLogged())
-			$sResult = $this->_oWall->servicePostBlockProfileTimeline(getLoggedId());
+			$sResult = $this->_oWall->servicePostBlockProfileTimeline(getLoggedId(), 'id', true);
 
 		return !empty($sResult) ? $sResult : MsgBox(_t('_wall_msg_no_results'));
     }
