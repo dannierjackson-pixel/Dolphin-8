@@ -8,28 +8,7 @@
             		<bx_injection:injection_logo_before />
             		<div class="adm-header-text bx-def-font-h1">Dolphin <span>__current_version__</span></div>
             		<bx_injection:injection_logo_after />
-                    <div class="adm-header-update bx-def-margin-sec-left" id="adm-header-update"></div>
                     <div class="clear_both">&nbsp;</div>
-                    <script language="javascript" type="text/javascript">
-                    <!--
-                        $(document).ready(function() {
-                            $.get(
-                                '<bx_url_root />get_rss_feed.php?ID=boonex_version&member=0', 
-                                {},
-                                function(sData) {
-                                	if(!sData)
-                                	    return;
-
-                                    var sVerCur = '__current_version__';
-                                    var sVerNew = $(sData).find('dolphin').html(); 
-                                    if(sVerNew != undefined && sVerNew != null && sVerNew != '' && sVerNew != sVerCur)
-                                        $('#adm-header-update').html('<a href="https://www.boonex.com/downloads"><bx_text:_adm_txt_dashboard_update_to /> ' + sVerNew + ' <bx_text:_adm_txt_dashboard_update_now /></a>');
-                                },
-                                'text'
-                            );
-                        });
-                    -->
-                    </script>
             	</div>
             	<bx_injection:injection_top_menu_before />
             	__top_menu__

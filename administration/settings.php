@@ -36,7 +36,7 @@ $_page = array(
 );
 $_page_cont[$iNameIndex]['page_main_code'] = DesignBoxAdmin(_t('_adm_page_cpt_settings'), $sResult . $oSettings->getForm(), '', '', 11);
 if (26 == $mixedCategory) {
-    define('BX_PROMO_CODE', adm_hosting_promo());
+    define('BX_PROMO_CODE', '');
 }
 
 PageCodeAdmin();

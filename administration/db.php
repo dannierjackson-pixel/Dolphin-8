@@ -70,7 +70,6 @@ $aTopItems = array(
 
 $sResult = DesignBoxAdmin(_t('_adm_dbtools_title'), $sStatusText . $sBoxContent, $aTopItems);
 $sResult .= DesignBoxAdmin(_t('_adm_dbtools_Database_restore'), $sStatusTextRestore . $sDatabaseRestoreBlock);
-$sResult .= adm_hosting_promo();
 
 $iNameIndex = 15;
 $_page = array(

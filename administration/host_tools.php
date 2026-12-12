@@ -49,6 +49,6 @@ $_page = array(
     'header_text' => _t('_adm_at_title')
 );
 
-$_page_cont[$iNameIndex]['page_main_code'] = $sResult . $oForm->getCode() . adm_hosting_promo();
+$_page_cont[$iNameIndex]['page_main_code'] = $sResult . $oForm->getCode();
 
 PageCodeAdmin();

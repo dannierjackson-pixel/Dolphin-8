@@ -125,10 +125,3 @@ function LoginFormAdmin()
 }
 
 
-function adm_hosting_promo()
-{
-    if(getParam('feeds_enable') != 'on')
-        return '';
-
-    return  DesignBoxAdmin(_t('_adm_txt_hosting_title'), $GLOBALS['oAdmTemplate']->parseHtmlByName('hosting_promo.html', array()), '', '', 11);
-}

@@ -38,6 +38,6 @@ $_page = array(
 );
 $_page_cont[$iNameIndex]['page_main_code'] = DesignBoxAdmin(_t('_adm_box_cpt_settings_advanced'), $sResult . $oSettings->getForm(array('1','3','6','11','12','14','25','26')), '', '', 11);
 
-define('BX_PROMO_CODE', adm_hosting_promo());
+define('BX_PROMO_CODE', '');
 
 PageCodeAdmin();

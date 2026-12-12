@@ -149,8 +149,6 @@ CREATE TABLE `sys_menu_admin_top` (
 
 INSERT INTO `sys_menu_admin_top`(`name`, `caption`, `url`, `target`, `icon`, `order`) VALUES
 ('home', '_adm_tmi_home', '{site_url}index.php', '_blank', 'external-link-square', 1),
-('extensions', '_adm_tmi_extensions', 'https://www.boonex.com/market', '', 'puzzle-piece', 2),
-('info', '_adm_tmi_info', 'https://www.boonex.com/trac/dolphin/wiki', '', 'question-circle', 3),
 ('logout', '_adm_tmi_logout', '{site_url}logout.php', '', 'sign-out', 4);
 
 -- --------------------------------------------------------

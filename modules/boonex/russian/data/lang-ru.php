@@ -1308,26 +1308,22 @@ $LANG= array(
     <li>
         Как изменить логотип сайта на собственный
         <a href="{0}basic_settings.php">здесь</a>
-        <a target="_blank" href="https://www.boonex.com/trac/dolphin/wiki/TutorialHowToPersonalizeYourDolphinSite#Logo"><i class="sys-icon question-sign"></i></a>
     </li>
     <li>
-        <a target="_blank" href="http://www.google.com/recaptcha">Как сгенерировать собственные коды для капчи</a> and fill them in
+        <a target="_blank" href="http://www.google.com/recaptcha">Как сгенерировать собственные коды для капчи</a>
         <a href="{0}advanced_settings.php?c=Security">здесь</a>
     </li>
     <li>
         Как написать свой текст для копирайта
         <a href="{0}lang_file.php">здесь</a>
-        <a target="_blank" href="https://www.boonex.com/trac/dolphin/wiki/TutorialHowToPersonalizeYourDolphinSite#Copyright"><i class="sys-icon question-sign"></i></a>
     </li>
     <li>
         Как изменить \'о нас\' и другой информационный текст
         <a href="{0}lang_file.php">здесь</a>
-        <a target="_blank" href="https://www.boonex.com/trac/dolphin/wiki/TutorialHowToPersonalizeYourDolphinSite#PersonalizingText"><i class="sys-icon question-sign"></i></a>
     </li>
     <li>
         Как установить модули на выбор
         <a href="{0}modules.php">здесь</a>
-        <a target="_blank" href="https://www.boonex.com/trac/dolphin/wiki/DolphinAdminModules"><i class="sys-icon question-sign"></i></a>
     </li>
     <li>
         Как при использовании Facebook Connect сгенерировать свои Facebook ключи и ввести их
@@ -1336,21 +1332,13 @@ $LANG= array(
     <li>
         Как создать блоки для домашней страницы сайта
         <a href="{0}pageBuilder.php?Page=index">здесь</a>
-        <a target="_blank" href="https://www.boonex.com/trac/dolphin/wiki/DolphinAdminPagesBlocks"><i class="sys-icon question-sign"></i></a>
     </li>
     <li>
         Как настроить доступ к функциям сайта
         <a href="{0}memb_levels.php">здесь</a>
-        <a target="_blank" href="https://www.boonex.com/trac/dolphin/wiki/DolphinAdminMembershipLevels"><i class="sys-icon question-sign"></i></a>
     </li>
-    <li>
-        Приобрести полноценную лицензию можно
-        <a target="_blank" href="https://www.boonex.com/start">здесь</a>
-    </li>
-    <li>
-        Зарегистрируйте свою лицензию <a href="{0}license.php">здесь</a>
-    </li>
-</ol>',
+</ol>
+',
   '_adm_txt_dashboard_help_dont_show' => 'Больше не показывать',
   '_adm_txt_dashboard_update_now' => 'сейчас!',
   '_adm_txt_dashboard_update_to' => 'Обновить до',
@@ -1881,7 +1869,6 @@ $LANG= array(
   '_sys_btn_sbs_send' => 'Послать',
   '_sys_btn_sbs_subscribe' => 'Подписаться',
   '_sys_btn_sbs_unsubscribe' => 'Отписаться',
-  '_sys_bx_attr' => 'СОЗДАНО С ПОМОЩЬЮ<br /><strong>DOLPHIN.PRO</strong>',
   '_sys_calendar' => 'Календарь',
   '_sys_city_country_format' => '{0}, {1}',
   '_sys_cnts_bcpt_connections' => 'Связи',

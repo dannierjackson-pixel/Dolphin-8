@@ -51,8 +51,6 @@ if(!isAdmin()) {
     exit();
 }
 
-if(bx_get('boonex_news') !== false)
-    setParam("news_enable", (int)bx_get('boonex_news'));
 
 $logged['admin'] = member_auth( 1, true, true );
 
@@ -76,13 +74,6 @@ function PageMainCode()
     );
 
     $GLOBALS['_page_cont'][$iNameIndex]['page_main_code'] = $sResult;
-    if(getParam('news_enable') == 'on')
-        $GLOBALS['_page_cont'][$iNameIndex]['page_main_code'] .= DesignBoxAdmin (_t('_adm_box_cpt_boonex_news'), '
-            <div class="RSSAggrCont" rssid="boonex_news" rssnum="5" member="0">' . $GLOBALS['oFunctions']->loadingBoxInline() . '</div>');
-
-    if(getParam('feeds_enable') == 'on')
-        $GLOBALS['_page_cont'][$iNameIndex]['page_main_code'] .= DesignBoxAdmin (_t('_adm_box_cpt_featured_modules'), '
-            <div class="RSSAggrCont" rssid="boonex_unity_market_featured" rssnum="5" member="0">' . $GLOBALS['oFunctions']->loadingBoxInline() . '</div>');
 }
 
 function PageCategoryCode($sCategoryName)
