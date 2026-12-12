@@ -16,6 +16,7 @@ Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section b
 - A PC/phone preview for the admin. The bar at the bottom left switches the view.
 - Two themes for the phone layout: Alt and Uni.
 - A user menu in the header of Alt and Uni.
+- Evo is likewise responsive, the other two themes were not so at first.
 - A clean profile cover with one menu bar. Alt and Uni do not show the second
   menu under the header on a profile page.
 - A default profile image and a default cover image for members who have none.
