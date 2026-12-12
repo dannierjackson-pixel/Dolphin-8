@@ -20,6 +20,12 @@ Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section b
 - A clean profile cover with one menu bar. Alt and Uni do not show the second
   menu under the header on a profile page.
 - A default profile image and a default cover image for members who have none.
+- A rich text editor for the profile description. On the profile edit page a
+  member can change the look of the text and add a video from YouTube or Vimeo.
+  The profile page shows the result. The editor is TinyMCE, the same editor as
+  the blog page.
+- The "Sex" and "Looking for" profile fields are removed. Members are not asked
+  for them on the join page or the profile edit page.
 
 ## Requirements
 
