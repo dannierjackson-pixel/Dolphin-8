@@ -75,14 +75,6 @@ class BxDolSearchPageView extends BxDolPageView
                 $mValue = bx_get($sName);
 
                 switch($sName) {
-                    case 'LookingFor':
-                        $aDefaultParams[$sName] = $mValue !== false ? $mValue : ($aProfile['Sex'] ? $aProfile['Sex'] : 'male');
-                        break;
-
-                    case 'Sex':
-                        $aDefaultParams[$sName] = $mValue !== false ? $mValue : ($aProfile['LookingFor'] ? $aProfile['LookingFor'] : 'female');
-                        break;
-
                     case 'Country':
                         $aDefaultParams[$sName] = $mValue !== false && isset($mValue[0]) ? $mValue[0] : ($aProfile['Country'] ? $aProfile['Country'] : getParam('default_country'));
                         break;

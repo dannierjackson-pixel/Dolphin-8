@@ -56,8 +56,6 @@ class BxDolPageSearchMain extends BxDolPageView
 
         // default params for search form
         $aDefaultParams = array(
-            'LookingFor'  => $aProfile['Sex']        ? $aProfile['Sex']           : 'male',
-            'Sex'         => $aProfile['LookingFor'] ? $aProfile['LookingFor']    : 'female',
             'Country'     => $aProfile['Country']    ? $aProfile['Country']       : getParam('default_country'),
             'DateOfBirth' => getParam('search_start_age') . '-' . getParam('search_end_age'),
         );

@@ -22,7 +22,7 @@ class BxDolProfileFields extends Thing
     var $sLinkPref = '#!'; //prefix for values links
 
     var $aAddPleaseSelect = array(
-    	'join' => array('Country', 'Sex'),
+    	'join' => array('Country'),
     );
 
     function __construct( $iAreaID )
@@ -1134,11 +1134,11 @@ class BxDolProfileFields extends Thing
                                 break;
 
                             case 'checkbox' :
-                                $aFormInput['type'] = $aItem['Name'] == 'LookingFor' ? 'select' : 'checkbox_set';
+                                $aFormInput['type'] = 'checkbox_set';
                                 break;
 
                             default :
-                                $aFormInput['type'] = $aItem['Name'] == 'Sex' ? 'checkbox_set' : 'select';
+                                $aFormInput['type'] = 'select';
                         }
 
                         $aFormInput['values'] = $this->convertValues4Input($aItem['Values'], $aItem['UseLKey'], 'search');

@@ -101,8 +101,6 @@ class BxBaseIndexPageView extends BxDolPageView
 
         // default params for search form
         $aDefaultParams = array(
-            'LookingFor'  => !empty($aProfile['Sex'])        ? $aProfile['Sex']           : 'male',
-            'Sex'         => !empty($aProfile['LookingFor']) ? $aProfile['LookingFor']    : 'female',
             'Country'     => !empty($aProfile['Country'])    ? $aProfile['Country']       : getParam('default_country'),
             'DateOfBirth' => getParam('search_start_age') . '-' . getParam('search_end_age'),
         );

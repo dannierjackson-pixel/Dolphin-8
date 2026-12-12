@@ -642,8 +642,7 @@ function getBoonexId( formFrom, formTo )
     			aFields['Password'] = 'Password[0],Password_confirm[0]';
     			aFields['Realname'] = 'Realname[0]';
     			aFields['DateOfBirth'] = 'DateOfBirth[0]';
-    			aFields['Sex']      = 'Sex[0]';
-    			aFields['Country']  = 'Country[0]';
+        			aFields['Country']  = 'Country[0]';
     			aFields['City']     = 'City[0]';
     			aFields['ZIP']      = 'zip[0]';
     			aFields['DescriptionMe'] = 'DescriptionMe[0]';
