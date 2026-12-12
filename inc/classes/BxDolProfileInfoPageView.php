@@ -27,7 +27,7 @@ class BxDolProfileInfoPageView extends BxTemplProfileView
         $this->oProfileGen = new BxTemplProfileGenerator( $aMemberInfo['ID'] );
         $this->aConfSite = $site;
         $this->aConfDir  = $dir;
-        parent::__construct($sPageName);
+        parent::__construct($this->oProfileGen, $site, $dir, $sPageName);
 
         $this->iMemberID  = getLoggedId();
         $this->aMemberInfo = &$aMemberInfo;
