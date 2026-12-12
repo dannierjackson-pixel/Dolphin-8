@@ -16,12 +16,19 @@ class BxBaseProfileView extends BxDolPageView
     var $aConfSite;
     var $aConfDir;
 
-    function __construct(&$oPr, &$aSite, &$aDir, $sPageName = 'profile')
+    function __construct($oPr = null, $aSite = null, $aDir = null, $sPageName = 'profile')
     {
-        $this->oProfileGen = &$oPr;
-        $this->aConfSite = $aSite;
-        $this->aConfDir  = $aDir;
+        //--- Some pages set these properties before they call the parent constructor.
+        if (is_object($oPr))
+            $this->oProfileGen = $oPr;
+        if (is_array($aSite))
+            $this->aConfSite = $aSite;
+        if (is_array($aDir))
+            $this->aConfDir  = $aDir;
         parent::__construct($sPageName);
+
+        if (!is_object($oPr) || empty($oPr->_aProfile))
+            return;
 
         bx_import('BxDolMemberInfo');
         $o = BxDolMemberInfo::getObjectInstance(getParam('sys_member_info_thumb'));

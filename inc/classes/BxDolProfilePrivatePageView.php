@@ -12,10 +12,10 @@ class BxDolProfilePrivatePageView extends BxTemplProfileView
 {
     function __construct(&$oPr, &$aSite, &$aDir)
     {
-        $this->oProfileGen = &$oPr;
+        $this->oProfileGen = $oPr;
         $this->aConfSite = $aSite;
         $this->aConfDir  = $aDir;
-        parent::__construct('profile_private');
+        parent::__construct($oPr, $aSite, $aDir, 'profile_private');
     }
 
     function getBlockCode_PrivacyExplain()

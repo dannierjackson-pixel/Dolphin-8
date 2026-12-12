@@ -110,7 +110,8 @@ class BxDolRequest
 
         $bMethod = method_exists($oModule, $sMethod);
         if ($bMethod) {
-            return call_user_func_array(array($oModule, $sMethod), $aParams);
+            //--- PHP 8 treats string keys as named parameters. Pass values only.
+            return call_user_func_array(array($oModule, $sMethod), array_values((array)$aParams));
         } else {
             if (!$bMethod && $bTerminateOnError) {
                 $this->methodNotFound($sMethod, $aModule['uri']);

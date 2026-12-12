@@ -10,7 +10,7 @@ require_once( BX_DIRECTORY_PATH_BASE . 'scripts/BxBaseProfileView.php' );
 
 class BxTemplProfileView extends BxBaseProfileView
 {
-    function __construct(&$oPr, &$aSite, &$aDir, $sPageName = 'profile')
+    function __construct($oPr = null, $aSite = null, $aDir = null, $sPageName = 'profile')
     {
         parent::__construct($oPr, $aSite, $aDir, $sPageName);
     }

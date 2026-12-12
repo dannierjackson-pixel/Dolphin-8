@@ -25,7 +25,7 @@ class BxWallPage extends BxTemplProfileView
         $this->oProfileGen = new BxTemplProfileGenerator(getId($sOwner, 0));
         $this->aConfSite = $GLOBALS['site'];
         $this->aConfDir  = $GLOBALS['dir'];
-        parent::__construct('wall');
+        parent::__construct($this->oProfileGen, $this->aConfSite, $this->aConfDir, 'wall');
     }
     function getBlockCode_Post()
     {
