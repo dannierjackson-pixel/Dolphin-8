@@ -82,7 +82,7 @@ INSERT INTO `sys_options` (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `e
 ('[db_prefix]_number_view_album', '3', @iKatID, 'How many videos show on view album page', 'digit', '', '', 28, ''),
 ('[db_prefix]_file_width', '600', @iKatID, 'Width of video player (in pixels)', 'digit', '', '', 34, ''),
 ('[db_prefix]_file_height', '600', @iKatID, 'Height of video player (in pixels)', 'digit', '', '', 35, ''),
-('[db_prefix]_uploader_switcher', 'html5,record,embed', @iKatID, 'Available uploaders', 'list', '', '', 38, 'html5,regular,record,embed');
+('[db_prefix]_uploader_switcher', 'html5,embed', @iKatID, 'Available uploaders', 'list', '', '', 38, 'html5,regular,embed');
 
 SET @iPCPOrder = (SELECT MAX(`Order`) FROM `sys_page_compose_pages`);
 INSERT INTO `sys_page_compose_pages`(`Name`, `Title`, `Order`) VALUES 

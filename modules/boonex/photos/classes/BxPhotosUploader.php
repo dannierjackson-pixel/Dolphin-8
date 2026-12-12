@@ -45,8 +45,8 @@ class BxPhotosUploader extends BxDolFilesUploader
 
     function getRecordFormFile($aExtras)
     {
-        $sCustomRecorderObject = getApplicationContent('photo', 'shooter', array('id' => $this->_getAuthorId(), 'password' => $this->_getAuthorPassword(), 'extra' => ''), true);
-        return $this->_getRecordFormFile($sCustomRecorderObject, $aExtras);
+        //--- The old camera used Flash. No recorder is shown now.
+        return '';
     }
 
     function GenSendFileInfoForm($iFileID, $aDefaultValues = array())

@@ -49,8 +49,8 @@ class BxSoundsUploader extends BxDolFilesUploader
 
     function getRecordFormFile($aExtras)
     {
-        $sCustomRecorderObject = getApplicationContent('mp3', 'recorder', array('user' => $this->_getAuthorId(), 'password' => $this->_getAuthorPassword(), 'extra' => ''), true);
-        return $this->_getRecordFormFile($sCustomRecorderObject, $aExtras);
+        //--- The old microphone recorder used Flash. No recorder is shown now.
+        return '';
     }
 
     function GenSendFileInfoForm($iFileID, $aDefaultValues = array())
