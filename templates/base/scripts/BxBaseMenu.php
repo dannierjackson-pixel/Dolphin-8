@@ -788,7 +788,7 @@ EOF;
 
         //define current url for single page (not contain any child pages)
         if( $this -> aMenuInfo['currentTop'] != -1 && count($aPath) == 1) {
-            $aPath[] =  _t($this -> aTopMenu[ $this -> aMenuInfo['currentTop'] ]['Caption']);
+            $aPath[] =  $this -> replaceMetas( _t($this -> aTopMenu[ $this -> aMenuInfo['currentTop'] ]['Caption']) );
         }
 
         //--- Get breadcrumb path(left side) ---//
