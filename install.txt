@@ -1,4 +1,80 @@
-Please, check this URL: https://www.boonex.com/trac/dolphin/wiki/BriefInstall
+How to install Dolphin 8 on a web host
+======================================
+
+1. What the host must give you
+------------------------------
+- PHP 8.0, 8.1 or 8.2. PHP 7.4 also works.
+- MySQL 5.7 or newer, or MariaDB 10.3 or newer.
+- These PHP extensions: curl, gd, mbstring, xsl, json, fileinfo, openssl,
+  zip, ftp, calendar, exif, pdo, pdo_mysql.
+- memory_limit of 128M or more.
+- HTTPS on the site address. The camera and the microphone work only on
+  HTTPS. The phone browser asks for permission to use them.
+- One empty MySQL database and a user that can read and write it.
+
+2. Upload the files
+-------------------
+- Unzip Dolphin-v.7.4.2-php8.zip on your PC.
+- Upload all files to the web folder of the host, for example public_html/.
+- Keep the folder structure. Do not rename any folder.
+
+3. Make these items writable
+----------------------------
+Use mode 755 for folders and 666 for files. If the host runs PHP as the file
+owner, 755 and 644 can be enough. The install page shows the exact list.
+
+Folders:
+  backup/
+  cache/
+  cache_public/
+  langs/
+  tmp/
+  media/images/
+  media/images/banners/
+  media/images/blog/
+  media/images/classifieds/
+  media/images/membership/
+  media/images/profile/
+  media/moxie/files/
+  media/moxie/storage/
+  flash/modules/board/files/
+  flash/modules/chat/files/
+  flash/modules/im/files/
+  flash/modules/mp3/files/
+  flash/modules/photo/files/
+  flash/modules/video/files/
+  flash/modules/video_comments/files/
+
+Files:
+  sitemap.xml
+  The xml files in flash/modules/*/xml/
+  flash/modules/global/data/integration.dat
+
+4. Run the installer
+--------------------
+- Open https://your-site.com/install/ in a browser.
+- Follow the five steps: permissions, paths, database, admin account,
+  cron jobs.
+- Write down the admin email and the admin password.
+
+5. After the install
+--------------------
+- Delete the install/ folder from the host.
+- Add the cron jobs that step five shows. Most host panels have a cron
+  jobs page. Paste each line there.
+- Open Admin -> Settings and set the site name, the site email and the
+  site address.
+- Open Admin -> Modules and turn on the modules you want.
+
+6. Video thumbnails
+-------------------
+- Dolphin needs ffmpeg on the server to cut video thumbnails.
+- The file flash/modules/global/app/ffmpeg.exe is a Linux 32-bit program.
+  It needs the exec bit: chmod 755.
+- If ffmpeg does not run, video upload still works. The camera recorder
+  sends a poster picture with the video instead.
+- To cut thumbnails, install ffmpeg on the host and point the video
+  module to its full path.
 
 Page builder: show a block on PC, on phone, or on both
 ------------------------------------------------------

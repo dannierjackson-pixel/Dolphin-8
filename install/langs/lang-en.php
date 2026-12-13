@@ -11,7 +11,7 @@ $LANG_INFO = array(
 );
 
 $LANG= array(
-  '_ABOUT_US' => 'This site is powered by <a href="https://www.boonex.com/features" target="_blank">BoonEx Dolphin</a>. The rest is a mystery.',
+  '_ABOUT_US' => 'Welcome to our community. Share your photos, sounds and videos, and meet new people.',
   '_ABOUT_US_H' => 'About Us',
   '_ACTION_EVERY_PERIOD' => ' every {4} hours',
   '_ACTION_LIMIT_REACHED' => 'Limit reached. Your current membership (<b>{2}</b>) allows you to {1} no more than {3} times',
@@ -909,7 +909,7 @@ For any further information please <a href="{1}contact.php">contact us</a>
   '_adm_admtools_Non_Writable' => 'Non-Writable',
   '_adm_admtools_Not_Exists' => 'Does Not Exists',
   '_adm_admtools_Only_bad_files' => 'Show only files and directories with inappropriate permissions',
-  '_adm_admtools_Perm_description' => 'Dolphin needs special access for certain files and directories. Please, change permissions as specified in the chart below. Helpful info about permissions is <a href="https://www.boonex.com/trac/dolphin/wiki/DetailedInstall#InstallScript-Step1-Permissions" target="_blank">available here</a>.',
+  '_adm_admtools_Perm_description' => 'Dolphin needs special access for certain files and directories. Please, change permissions as specified in the chart below.',
   '_adm_admtools_Permissions' => 'Permissions',
   '_adm_admtools_Writable' => 'Writable',
   '_adm_admtools_cache_engines' => 'Cache Engines',
@@ -1706,7 +1706,7 @@ For any further information please <a href="{1}contact.php">contact us</a>
   '_please_fill_next_fields_first' => 'please fill in these fields first',
   '_popular_tags' => 'Popular Tags',
   '_post_successfully_deleted' => 'post successfully deleted',
-  '_powered_by_Dolphin' => 'Our website is powered by <a href="https://www.boonex.com/features">BoonEx Dolphin</a>. Anyone can create their own niche social network using BoonEx software.',
+  '_powered_by_Dolphin' => '',
   '_prof_status' => '{0} is {1} now',
   '_profile_comments' => 'Profile Comments',
   '_profile_info' => 'Info',

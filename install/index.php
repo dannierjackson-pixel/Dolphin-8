@@ -83,9 +83,7 @@ if (count($aErrors)) {
     if (!defined('BX_INSTALL_DO_NOT_EXIT_ON_ERROR')) {
         echo <<<EOF
 {$sErrors} <br />
-Please go to the <br />
-<a href="https://www.boonex.com/trac/dolphin/wiki/GenDol7TShooter">Dolphin Troubleshooter</a> <br />
-and solve the problem.
+Fix each problem above, then reload this page.
 EOF;
         exit;
     }
@@ -206,9 +204,7 @@ if (defined('CHECK_DOLPHIN_REQUIREMENTS')) {
         \$sErrors = implode(" <br /> ", \$aErrors);
         echo <<<EOF
 {\$sErrors} <br />
-Please go to the <br />
-<a href="https://www.boonex.com/trac/dolphin/wiki/GenDol7TShooter">Dolphin Troubleshooter</a> <br />
-and solve the problem.
+Fix each problem above, then reload this page.
 EOF;
         exit;
     }
@@ -657,7 +653,7 @@ function genInstallationProcessPage($sErrorMessage = '')
 </div>
 
 <div class="bx-install-header-text bx-def-font-large bx-def-font-grayed bx-def-margin-bottom">
-    Setup Cron Jobs as specified below. Helpful info about Cron Jobs is <a href="https://www.boonex.com/trac/dolphin/wiki/DetailedInstall#InstallScript-Step5-CronJobs" target="_blank">available here</a>.
+    Setup Cron Jobs as specified below. Copy each line into the cron jobs page of your host.
 </div>
 
 {$sInnerCode}
@@ -779,7 +775,7 @@ EOF;
 </div>
 
 <div class="bx-install-header-text bx-def-font-large bx-def-font-grayed bx-def-margin-bottom">
-    Reverse permissions for the files indicated below to keep your site secure. Helpful info about permissions is <a href="https://www.boonex.com/trac/dolphin/wiki/DetailedInstall#InstallScript-Step1-Permissions" target="_blank">available here</a>.
+    Reverse permissions for the files indicated below to keep your site secure.
 </div>
 
 {$sErrors}
@@ -924,7 +920,7 @@ function genDatabaseConfig($sErrorMessage = '')
 </div>
 
 <div class="bx-install-header-text bx-def-font-large bx-def-font-grayed bx-def-margin-bottom">
-    Please <a target="_blank" href="https://www.boonex.com/trac/dolphin/wiki/DetailedInstall#Part2:CreateaDatabaseandaUser">create a database</a> and tell Dolphin about it.
+    Create a database in your host panel, then fill in its details below.
 </div>
 
 {$sErrors}
@@ -1070,7 +1066,7 @@ function genPreInstallPermissionTable($sErrorMessage = '')
 </div>
 
 <div class="bx-install-header-text bx-def-font-large bx-def-font-grayed bx-def-margin-bottom">
-    Change permissions of files and directories as specified in the chart below. Helpful info about permissions is <a href="https://www.boonex.com/trac/dolphin/wiki/DetailedInstall#InstallScript-Step1-Permissions" target="_blank">available here</a>.
+    Change permissions of files and directories as specified in the chart below. The chart shows the exact mode for each one.
 </div>
 
 {$sError}

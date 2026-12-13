@@ -214,7 +214,7 @@ EOF;
         $sDesiredLevelC = function_exists('_t') ? _t('_adm_admtools_Desired_level') : 'Desired level';
         $sBadFilesC = function_exists('_t') ? _t('_adm_admtools_Bad_files') : 'The following files and directories have inappropriate permissions';
         $sShowOnlyBadC = function_exists('_t') ? _t('_adm_admtools_Only_bad_files') : 'Show only files and directories with inappropriate permissions';
-        $sDescriptionC = function_exists('_t') ? _t('_adm_admtools_Perm_description') : 'Dolphin needs special access for certain files and directories. Please, change permissions as specified in the chart below. Helpful info about permissions is <a href="https://www.boonex.com/trac/dolphin/wiki/DetailedInstall#InstallScript-Step1-Permissions" target="_blank">available here</a>.';
+        $sDescriptionC = function_exists('_t') ? _t('_adm_admtools_Perm_description') : 'Dolphin needs special access for certain files and directories. Please, change permissions as specified in the chart below.';
 
         $this->sTroubledElements = '';
 
@@ -425,9 +425,7 @@ EOF;
             $sErrors = implode(" <br /> ", $aErrors);
             echo <<<EOF
 {$sErrors} <br />
-Please go to the <br />
-<a href="https://www.boonex.com/trac/dolphin/wiki/GenDol7TShooter">Dolphin Troubleshooter</a> <br />
-and solve the problem.
+Fix each problem above, then reload this page.
 EOF;
             exit;
         }
@@ -551,11 +549,8 @@ EOF;
 
         $sEmailToCkeckMailSending = getParam('site_email');
 
-        $sLatestDolphinVer = file_get_contents("http://rss.boonex.com/");
-        if (preg_match ('#<dolphin>([\.0-9]+)</dolphin>#', $sLatestDolphinVer, $m))
-            $sLatestDolphinVer = $m[1];
-        else
-            $sLatestDolphinVer = 'undefined';
+        // The old BoonEx version feed is dead. Compare the site with its own build.
+        $sLatestDolphinVer = $GLOBALS['site']['ver'] . '.' . $GLOBALS['site']['build'];
 
         $sMinPhpVer = '5.3.0';
         $sMinMysqlVer = '4.1.2';
@@ -807,7 +802,7 @@ EOF;
                 <b>User-side caching for static conten</b> =
                 <a href="<?php echo $this->getUrlForGooglePageSpeed('LeverageBrowserCaching'); ?>">click here to check it in Google Page Speed</a>
                 <br />
-                If it is not enabled then please consider implement this optimization, since it improve perceived site speed and save the bandwidth, refer to <a target="_blank" href="https://www.boonex.com/trac/dolphin/wiki/HostingServerSetupRecommendations#Usersidecachingforstaticcontent">this tutorial</a> on how to do this.
+                If it is not enabled then please consider implement this optimization, since it improve perceived site speed and save the bandwidth.
                 <br />
                 <?php
                     $sName = 'expires_module';
@@ -817,7 +812,7 @@ EOF;
             <li>
                 <b>Server-side content compression</b> = can be checked <a href="#manual_audit">manually</a> or in "Page Speed" tool build-in into browser.
                 <br />
-                If it is not enabled then please consider implement this optimization, since it improve perceived site speed and save the bandwidth, refer to <a href="https://www.boonex.com/trac/dolphin/wiki/HostingServerSetupRecommendations#Serversidecontentcompression">this tutorial</a> on how to do this.
+                If it is not enabled then please consider implement this optimization, since it improve perceived site speed and save the bandwidth.
                 </textarea>
                 <br />
                 <?php

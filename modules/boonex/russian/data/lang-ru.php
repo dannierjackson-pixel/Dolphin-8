@@ -11,7 +11,7 @@ $LANG_INFO = array(
 );
 
 $LANG= array(
-    '_ABOUT_US' => 'Этот сайт создан с помощью <a href="https://www.boonex.com/features" target="_blank">BoonEx Dolphin</a>. Остальное - тайна, покрытая мраком.',
+    '_ABOUT_US' => 'Добро пожаловать в наше сообщество. Делитесь фотографиями, звуками и видео, знакомьтесь с новыми людьми.',
     '_ABOUT_US_H' => 'О сайте',
     '_ACTION_EVERY_PERIOD' => ' каждые {4} часа',
     '_ACTION_LIMIT_REACHED' => 'Достигнуто ограничение. Ваше текущее членство (<b>{2}</b>) позволяет {1} не более {3} раз',
@@ -906,7 +906,7 @@ $LANG= array(
   '_adm_admtools_Non_Writable' => 'Неизменяемый',
   '_adm_admtools_Not_Exists' => 'Не существует',
   '_adm_admtools_Only_bad_files' => 'Показать только файлы и директории с неправильными разрешениями',
-  '_adm_admtools_Perm_description' => 'Дельфину нужен особый доступ к определённым файлам и директориям. Пожалуйста, измените разрешения так, как указано в таблице ниже. Полезная информация о разрешениях находится <a href="https://www.boonex.com/trac/dolphin/wiki/DetailedInstall#InstallScript-Step1-Permissions" target="_blank">здесь</a>.',
+  '_adm_admtools_Perm_description' => 'Дельфину нужен особый доступ к определённым файлам и директориям. Пожалуйста, измените разрешения так, как указано в таблице ниже.',
   '_adm_admtools_Permissions' => 'Разрешения',
   '_adm_admtools_Writable' => 'Изменяемый',
   '_adm_admtools_cache_engines' => 'Кэш-инструменты',
@@ -1699,7 +1699,7 @@ $LANG= array(
   '_please_fill_next_fields_first' => 'сначала, заполните эти поля',
   '_popular_tags' => 'Популярные теги',
   '_post_successfully_deleted' => 'пост удачно удалён',
-  '_powered_by_Dolphin' => 'Наш вебсайт построен на <a href="https://www.boonex.com/features">BoonEx Dolphin</a>. Любой желающий может создать свою собственную социальную сеть на основе программного обеспечения от BoonEx.',
+  '_powered_by_Dolphin' => '',
   '_prof_status' => '{0} теперь {1}',
   '_profile_comments' => 'Комментарии к профилю',
   '_profile_info' => 'Инфо',
