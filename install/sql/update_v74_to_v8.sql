@@ -129,6 +129,20 @@ SET `AvailableValues` = 'html5,record'
 WHERE `Name` = 'bx_files_uploader_switcher'
     AND `AvailableValues` NOT LIKE '%record%';
 
+-- The old Flash uploader was removed in Dolphin 8. Its name comes out of the
+-- lists, so an admin can not pick an uploader that is not there any more.
+UPDATE `sys_options`
+SET `AvailableValues` = 'html5,record,embed'
+WHERE `Name` IN ('bx_videos_uploader_switcher', 'bx_photos_uploader_switcher');
+
+UPDATE `sys_options`
+SET `AvailableValues` = 'html5,record'
+WHERE `Name` IN ('bx_sounds_uploader_switcher', 'bx_files_uploader_switcher');
+
+UPDATE `sys_options`
+SET `VALUE` = TRIM(BOTH ',' FROM REPLACE(CONCAT(',', `VALUE`, ','), ',regular,', ','))
+WHERE `Name` LIKE '%\_uploader\_switcher' AND `VALUE` LIKE '%regular%';
+
 -- WebM and M4A sounds came with the browser recorder.
 UPDATE `sys_options`
 SET `VALUE` = 'mp3 wav ogg webm m4a'
