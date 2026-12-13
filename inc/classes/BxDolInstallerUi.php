@@ -137,7 +137,7 @@ class BxDolInstallerUi extends BxDolDb
             $aItems[] = array(
                 'name' => $aModule['uri'],
                 'value' => $aModule['path'],
-                'title'=> _t('_adm_txt_modules_title_module', $aModule['title'], !empty($aModule['version']) ? $aModule['version'] : $this->_sDefVersion, $aModule['vendor']),
+                'title'=> _t('_adm_txt_modules_title_module', $aModule['title'], !empty($aModule['version']) ? $aModule['version'] : $this->_sDefVersion, 'Dolphin 8'),
             	'can_update' => isset($aModule['update_url']) && !empty($aModule['update_url']) ? 1 : 0,
                 'update' => $sUpdate,
             );
@@ -197,7 +197,7 @@ class BxDolInstallerUi extends BxDolDb
                         $aNotInstalled[$aConfig['title']] = array(
                             'name' => $aConfig['home_uri'],
                             'value' => $aConfig['home_dir'],
-                            'title' => _t('_adm_txt_modules_title_module', $aConfig['title'], !empty($aConfig['version']) ? $aConfig['version'] : $this->_sDefVersion, $aConfig['vendor']),
+                            'title' => _t('_adm_txt_modules_title_module', $aConfig['title'], !empty($aConfig['version']) ? $aConfig['version'] : $this->_sDefVersion, 'Dolphin 8'),
                         	'can_update' => '0', 
                             'update' => ''
                         );

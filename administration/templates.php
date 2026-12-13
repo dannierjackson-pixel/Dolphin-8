@@ -98,8 +98,8 @@ function PageCodeTemplates($sResult)
         $aTemplates[] = array(
             'key' => $k,
             'name' => htmlspecialchars_adv($r['name']),
-            'ver' => htmlspecialchars_adv($r['ver']),
-            'vendor' => htmlspecialchars_adv($r['vendor']),
+            'ver' => '8.0',
+            'vendor' => 'Dolphin',
             'desc' => $r['desc'],
             'bx_if:preview' => array (
                 'condition' => (bool)$r['preview'],
