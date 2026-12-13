@@ -28,6 +28,10 @@
                     __vendor__
                 </div>
                 <div class="adm-template-unit-links bx-def-font-large bx-def-margin-sec-top">
+                    <bx_if:locked>
+                        <b><bx_text:_adm_txt_template_locked /></b>
+                        <span class="sys-bullet"></span>
+                    </bx_if:locked>
                     <bx_if:default>
                         <b><bx_text:_adm_txt_default /></b>
                     </bx_if:default>

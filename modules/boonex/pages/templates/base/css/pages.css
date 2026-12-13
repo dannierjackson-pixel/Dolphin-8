@@ -1,0 +1,87 @@
+/* Pages module: lists and one page view */
+
+.bx-pages-unit {
+    margin-bottom: 15px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid #e6e6e6;
+}
+
+.bx-pages-unit-logo {
+    float: left;
+    margin-right: 15px;
+}
+
+.bx-pages-unit-logo img {
+    display: block;
+    border-radius: 4px;
+}
+
+.bx-pages-unit-title {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.bx-pages-unit-meta {
+    color: #777777;
+    line-height: 18px;
+}
+
+.bx-pages-view-logo {
+    float: left;
+    margin-right: 20px;
+}
+
+.bx-pages-view-logo img {
+    display: block;
+    border-radius: 4px;
+}
+
+.bx-pages-view-title {
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 6px;
+}
+
+.bx-pages-view-meta {
+    color: #777777;
+    line-height: 18px;
+}
+
+.bx-pages-view-desc {
+    margin: 20px 0 15px 0;
+    line-height: 20px;
+}
+
+.bx-pages-view-links a {
+    margin-right: 8px;
+}
+
+.bx-pages-edit-logo {
+    margin-bottom: 15px;
+}
+
+.bx-pages-edit-logo img {
+    display: block;
+    max-width: 200px;
+    height: auto;
+    border-radius: 4px;
+}
+
+.bx-pages-no-logo {
+    background-color: #f2f2f2;
+    border-radius: 4px;
+    text-align: center;
+    line-height: 64px;
+    color: #b0b0b0;
+}
+
+.bx-pages-adm {
+    width: 100%;
+}
+
+.bx-pages-adm th,
+.bx-pages-adm td {
+    padding: 6px 8px;
+    text-align: left;
+    border-bottom: 1px solid #e6e6e6;
+}

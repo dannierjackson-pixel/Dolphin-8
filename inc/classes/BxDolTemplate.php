@@ -863,6 +863,9 @@ class BxDolTemplate
             case 'phone_user_menu':
                 $sRet = $this->_getPhoneUserMenu();
                 break;
+            case 'header_bar_css':
+                $sRet = $this->_getThemeCss();
+                break;
             default:
                 $sRet = ($sTemplAdd = $oFunctions->TemplPageAddComponent($sKey)) !== false ? $sTemplAdd : $aKeyWrappers['left'] . $sKey . $aKeyWrappers['right'];
             }
@@ -870,6 +873,49 @@ class BxDolTemplate
         $sRet = $this->processInjection($_page['name_index'], $sKey, $sRet);
         return $sRet;
     }
+
+    /**
+     * CSS from the theme fields on the admin Templates > Settings page.
+     * Every field can be empty. An empty field keeps the template style.
+     */
+    function _getThemeCss()
+    {
+        $sHeaderImage = trim((string)getParam('theme_header_bar_image'));
+        $sHeaderColor = trim((string)getParam('theme_header_bar_color'));
+        $sBodyColor = trim((string)getParam('theme_body_color'));
+        $sLinkColor = trim((string)getParam('theme_link_color'));
+
+        $aCss = array();
+        $aBar = array();
+
+        if($sHeaderImage) {
+            $sHeaderImage = str_replace(array('"', "'", '(', ')', '<', '>', '\r', '\n'), '', $sHeaderImage);
+            $aBar[] = 'background-image:url(' . $sHeaderImage . ')';
+        }
+        if($this->_isCssColor($sHeaderColor))
+            $aBar[] = 'background-color:' . $sHeaderColor;
+
+        if(!empty($aBar))
+            $aCss[] = 'div.sys_main_logo{' . implode(';', $aBar) . ';background-repeat:repeat-x;background-position:left top;}';
+        if($this->_isCssColor($sBodyColor))
+            $aCss[] = 'body{background-color:' . $sBodyColor . ';}';
+        if($this->_isCssColor($sLinkColor))
+            $aCss[] = 'a,a:visited{color:' . $sLinkColor . ';}';
+
+        if(empty($aCss))
+            return '';
+
+        return '<style type="text/css">' . implode("\n", $aCss) . '</style>';
+    }
+
+    /**
+     * True for a hex colour or a plain colour name.
+     */
+    function _isCssColor($sColor)
+    {
+        return (bool)preg_match('/^(#[0-9a-f]{3,8}|[a-z]{3,20})$/i', (string)$sColor);
+    }
+
     /**
      * User icon with a drop-down menu for the phone header.
      */

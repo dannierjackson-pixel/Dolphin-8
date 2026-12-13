@@ -1,0 +1,121 @@
+<?php
+/**
+ * Copyright (c) BoonEx Pty Limited - http://www.boonex.com/
+ * CC-BY License - http://creativecommons.org/licenses/by/3.0/
+ * Dolphin version 8 by Dannie Ray Jackson 2026. Pineville KY
+ * Coding assistant: Freebuff AI
+ */
+
+require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolModuleDb.php');
+
+define('BX_PAGES_TABLE', 'bx_pages_main');
+
+/**
+ * Pages module data.
+ * One table keeps the business pages and the band pages.
+ * The Kind column tells the two groups apart.
+ */
+class BxPagesDb extends BxDolModuleDb
+{
+    var $_oConfig;
+
+    var $sTable = BX_PAGES_TABLE;
+
+    /**
+     * Constructor.
+     */
+    function __construct(&$oConfig)
+    {
+        parent::__construct($oConfig);
+
+        $this->_oConfig = $oConfig;
+    }
+
+    /**
+     * Get all pages of one kind.
+     */
+    function getPages($sKind = 'business', $iOwner = 0)
+    {
+        $aBindings = array($sKind);
+
+        $sSql = "SELECT * FROM `" . BX_PAGES_TABLE . "` WHERE `Kind` = ?";
+        if ($iOwner) {
+            $sSql .= " AND `Owner` = ?";
+            $aBindings[] = (int)$iOwner;
+        }
+        $sSql .= " ORDER BY `Date` DESC";
+
+        return $this->getAll($sSql, $aBindings);
+    }
+
+    /**
+     * Get the pages of one member. Both kinds.
+     */
+    function getOwnerPages($iOwner)
+    {
+        return $this->getAll("SELECT * FROM `" . BX_PAGES_TABLE . "` WHERE `Owner` = ? ORDER BY `Date` DESC", array((int)$iOwner));
+    }
+
+    /**
+     * Get one page of one member of the given kind.
+     */
+    function getOwnerPage($iOwner, $sKind)
+    {
+        return $this->getRow("SELECT * FROM `" . BX_PAGES_TABLE . "` WHERE `Owner` = ? AND `Kind` = ? LIMIT 1", array((int)$iOwner, $sKind));
+    }
+
+    /**
+     * Count the pages of one member of the given kind.
+     */
+    function getOwnerPagesCount($iOwner, $sKind)
+    {
+        return (int)$this->getOne("SELECT COUNT(*) FROM `" . BX_PAGES_TABLE . "` WHERE `Owner` = ? AND `Kind` = ?", array((int)$iOwner, $sKind));
+    }
+
+    /**
+     * Get one page by its ID.
+     */
+    function getPage($iId)
+    {
+        return $this->getRow("SELECT * FROM `" . BX_PAGES_TABLE . "` WHERE `ID` = ? LIMIT 1", array((int)$iId));
+    }
+
+    /**
+     * Get every page. The admin list uses this.
+     */
+    function getAllPages()
+    {
+        return $this->getAll("SELECT * FROM `" . BX_PAGES_TABLE . "` ORDER BY `Date` DESC");
+    }
+
+    /**
+     * Add one view to a page.
+     */
+    function addView($iId)
+    {
+        return $this->query("UPDATE `" . BX_PAGES_TABLE . "` SET `Views` = `Views` + 1 WHERE `ID` = ?", array((int)$iId));
+    }
+
+    /**
+     * Save the logo address of a page.
+     */
+    function setLogo($iId, $sLogo)
+    {
+        return $this->query("UPDATE `" . BX_PAGES_TABLE . "` SET `Logo` = ? WHERE `ID` = ?", array($sLogo, (int)$iId));
+    }
+
+    /**
+     * Delete a page and its logo file.
+     */
+    function deletePage($iId)
+    {
+        $aPage = $this->getPage($iId);
+        if (!$aPage)
+            return false;
+
+        if (!empty($aPage['Logo']))
+            @unlink(BX_DIRECTORY_PATH_ROOT . $aPage['Logo']);
+
+        return $this->query("DELETE FROM `" . BX_PAGES_TABLE . "` WHERE `ID` = ? LIMIT 1", array((int)$iId));
+    }
+}

@@ -479,7 +479,7 @@ class BxDolCmts
             bx_import('BxDolCmtsImage');
             $iImage = (int)$_POST['CmtImage'];
             if (BxDolCmtsImage::checkOwn($iImage, $iCmtAuthorId) && ($sImage = BxDolCmtsImage::getUrl($iImage)))
-                $sText .= '<img src="' . $sImage . '" class="cmt-image" alt="" />';
+                $sText .= '<img src="' . htmlspecialchars_adv($sImage) . '" class="cmt-image" alt="" />';
         }
 
         $iMood = (int)$_REQUEST['CmtMood'];

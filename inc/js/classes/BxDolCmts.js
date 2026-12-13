@@ -577,7 +577,7 @@ BxDolCmts.prototype.uploadImage = function (oInput)
         success: function (oResult) {
             if (oResult && oResult.url) {
                 $form.find('input[name=CmtImage]').val(oResult.id);
-                $form.find('.cmt-image-preview').html('<img src="' + oResult.url + '" alt="" />');
+                $form.find('.cmt-image-preview').empty().append(jQuery('<img />').attr('src', oResult.url).attr('alt', ''));
             } else {
                 $form.find('.cmt-image-preview').empty();
                 alert(oResult && oResult.error ? oResult.error : $this._sDefaultErrMsg);

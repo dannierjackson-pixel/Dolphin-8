@@ -92,6 +92,13 @@ class BxDolCmtsImage
         imageResize($sOriginal, $sPath . $iId . '_rt.jpg', 64, 64, true, true);
         imageResize($sOriginal, $sPath . $iId . '_ri.jpg', 32, 32, true, true);
 
+        // The medium picture is the one that the comment shows. Without it the comment would be empty.
+        if (!is_file($sPath . $iId . '_m.jpg')) {
+            self::_removeFiles($iId, $sExt, $sPath);
+            db_res("DELETE FROM `bx_photos_main` WHERE `ID` = " . $iId);
+            return array('error' => _t('_sys_txt_upload_failed'));
+        }
+
         self::_addToAlbum($iId, $iOwner);
 
         return array('id' => $iId, 'url' => self::getUrl($iId));
@@ -104,7 +111,7 @@ class BxDolCmtsImage
     public static function getUrl ($iId)
     {
         $aPhoto = BxDolService::call('photos', 'get_photo_array', array((int)$iId, 'file'), 'Search');
-        return !empty($aPhoto['file']) ? $aPhoto['file'] : '';
+        return is_array($aPhoto) && !empty($aPhoto['file']) ? $aPhoto['file'] : '';
     }
 
     /**
@@ -117,8 +124,27 @@ class BxDolCmtsImage
         if (!$iId || !$iOwner)
             return false;
 
-        $iFound = (int)db_value("SELECT COUNT(*) FROM `bx_photos_main` WHERE `ID` = $iId AND `Owner` = $iOwner");
+        $iFound = (int)db_value("SELECT COUNT(*) FROM `bx_photos_main` WHERE `ID` = $iId AND `Owner` = $iOwner", array(), false);
         return $iFound > 0;
+    }
+
+    /**
+     * Remove the files of a picture that was not saved.
+     */
+    protected static function _removeFiles ($iId, $sExt, $sPath)
+    {
+        $aFiles = array(
+            $iId . '.' . $sExt,
+            $iId . '_m.jpg',
+            $iId . '_t.jpg',
+            $iId . '_t_2x.jpg',
+            $iId . '_rt.jpg',
+            $iId . '_ri.jpg',
+        );
+        foreach ($aFiles as $sName) {
+            if (is_file($sPath . $sName))
+                @unlink($sPath . $sName);
+        }
     }
 
     /**

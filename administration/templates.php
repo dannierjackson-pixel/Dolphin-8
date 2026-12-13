@@ -28,9 +28,20 @@ $oZ = new BxDolAlerts('system', 'admin_templates_actions', 0, 0, array(
 ));
 $oZ->alert();
 
+/**
+ * The Sky theme comes with Dolphin 8. It stays in the list and can not be deleted.
+ */
+function _isTemplateLocked($sKey)
+{
+    $aLockedTemplates = array('sky');
+    return in_array($sKey, $aLockedTemplates, true);
+}
+
 $sResult = '';
 if ($_POST['set_default'] && file_exists(BX_DIRECTORY_PATH_ROOT . 'templates/tmpl_' . $_POST['set_default']) && isset($aEnabledTemplateAction['change_default'])) {
     setParam('template', $_POST['set_default']);
+} elseif ($_POST['del_template'] && $_POST['del_template'] != 'uni' && file_exists(BX_DIRECTORY_PATH_ROOT . 'templates/tmpl_' . $_POST['del_template']) && isset($aEnabledTemplateAction['delete']) && _isTemplateLocked($_POST['del_template'])) {
+    $sResult = _t('_adm_err_template_locked');
 } elseif ($_POST['del_template'] && $_POST['del_template'] != 'uni' && file_exists(BX_DIRECTORY_PATH_ROOT . 'templates/tmpl_' . $_POST['del_template']) && isset($aEnabledTemplateAction['delete'])) {
     $oInstallerUi = new BxDolInstallerUi();
     $sResult = $oInstallerUi->actionDelete(array('tmpl_' . $_POST['del_template']), 'template');
@@ -118,8 +129,12 @@ function PageCodeTemplates($sResult)
                 'content' => array ('key' => $k),
             ),
             'bx_if:delete' => array (
-                'condition' => $k != getParam('template') && $k != 'uni' && $k != 'alt',
+                'condition' => $k != getParam('template') && $k != 'uni' && $k != 'alt' && !_isTemplateLocked($k),
                 'content' => array ('key' => $k),
+            ),
+            'bx_if:locked' => array (
+                'condition' => _isTemplateLocked($k),
+                'content' => array (),
             ),
         );
     }

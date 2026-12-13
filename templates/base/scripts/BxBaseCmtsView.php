@@ -409,6 +409,19 @@ class BxBaseCmtsView extends BxDolCmts
 		//--- The Flash video recorder needs swfobject and Flash. Neither works in a modern browser.
 		$sVideoRecorder = '';
 
+		//--- The picture button is for a new comment only. An edited comment keeps the picture inside its text.
+		//--- A guest cannot upload, so a guest does not see the button.
+		$sImageBox = '';
+		if($sType != 'edit' && $this->_getAuthorId()) {
+			$sImageBox = '
+				<div class="cmt-post-reply-image">
+					<input type="hidden" name="CmtImage" value="" />
+					<input type="file" class="cmt-image-file" id="' . $sTextareaId . '_file" accept="image/*" onchange="' . $this->_sJsObjName . '.uploadImage(this);" />
+					<label class="cmt-image-add bx-btn bx-btn-small" for="' . $sTextareaId . '_file"><i class="sys-icon picture-o"></i> ' . _t('_Add Photo') . '</label>
+					<div class="cmt-image-preview"></div>
+				</div>';
+		}
+
 		$sContent = '
 			<form name="cmt-post-reply" onsubmit="' . $this->_sJsObjName . '.' . $sFunction . '; return false;">
 				<input type="hidden" name="CmtParent" value="' . $iCmtParentId . '" />
@@ -417,12 +430,7 @@ class BxBaseCmtsView extends BxDolCmts
 					<textarea class="cmt-text-' . $sType . ' bx-def-round-corners-with-border" id="' . $sTextareaId . '" name="CmtText">' . $sCmtText . '</textarea>
 				</div>
 				<div class="cmt-post-reply-video">' . $sVideoRecorder . '</div>
-				<div class="cmt-post-reply-image">
-					<input type="hidden" name="CmtImage" value="" />
-					<input type="file" class="cmt-image-file" id="' . $sTextareaId . '_file" accept="image/*" onchange="' . $this->_sJsObjName . '.uploadImage(this);" />
-					<label class="cmt-image-add bx-btn bx-btn-small" for="' . $sTextareaId . '_file"><i class="sys-icon picture-o"></i> ' . _t('_Add Photo') . '</label>
-					<div class="cmt-image-preview"></div>
-				</div>
+				' . $sImageBox . '
 				<div class="cmt-post-reply-post"><button class="bx-btn bx-btn-small" type="submit">' . _t('_Submit Comment') . '</button></div>
 				' . $sMood . '
 			</form>';

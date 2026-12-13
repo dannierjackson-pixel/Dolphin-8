@@ -1,0 +1,545 @@
+<?php
+/**
+ * Copyright (c) BoonEx Pty Limited - http://www.boonex.com/
+ * CC-BY License - http://creativecommons.org/licenses/by/3.0/
+ * Dolphin version 8 by Dannie Ray Jackson 2026. Pineville KY
+ * Coding assistant: Freebuff AI
+ */
+
+require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolModule.php');
+
+/**
+ * Pages module.
+ * A member can have ONE business page and any number of band pages.
+ * The Pages menu item shows the business pages.
+ * The Bands menu item under Pages shows the band pages.
+ */
+class BxPagesModule extends BxDolModule
+{
+    /**
+     * Constructor
+     */
+    function __construct(&$aModule)
+    {
+        parent::__construct($aModule);
+    }
+
+    //---------------------------------------------------------------- pages
+
+    /**
+     * The Pages menu item opens the list of business pages.
+     */
+    function actionHome()
+    {
+        $this->_browse('business');
+    }
+
+    /**
+     * Show the list of pages of one kind: business or band.
+     */
+    function actionBrowse($sKind = 'business')
+    {
+        $this->_browse($sKind);
+    }
+
+    /**
+     * Show the pages of the logged in member.
+     */
+    function actionMy()
+    {
+        $sTitle = _t('_bx_pages_my');
+
+        if (!isLogged()) {
+            $this->_oTemplate->defaultPage($sTitle, MsgBox(_t('_bx_pages_login')));
+            return;
+        }
+
+        $aPages = $this->_oDb->getOwnerPages(getLoggedId());
+
+        $sUnits = '';
+        foreach ($aPages as $aPage)
+            $sUnits .= $this->_unitHtml($aPage);
+
+        if (!$sUnits)
+            $sUnits = MsgBox(_t('_bx_pages_empty_my'));
+
+        $sAdd = '<a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_addUrl('business') . '">' . _t('_bx_pages_add') . '</a>';
+
+        $sContent = $this->_oTemplate->parseHtmlByName('list.html', array(
+            'add' => $sAdd,
+            'units' => $sUnits,
+        ));
+
+        $this->_oTemplate->addCss('pages.css');
+        $this->_oTemplate->defaultPage($sTitle, DesignBoxContent($sTitle, $sContent));
+    }
+
+    /**
+     * Show one page.
+     */
+    function actionView($mixedId = 0)
+    {
+        $iId = (int)$mixedId;
+        $aPage = $this->_oDb->getPage($iId);
+
+        if (!$aPage) {
+            $this->_oTemplate->defaultPage(_t('_bx_pages_not_found'), MsgBox(_t('_bx_pages_not_found')));
+            return;
+        }
+
+        $this->_oDb->addView($iId);
+        $aPage['Views'] = (int)$aPage['Views'] + 1;
+
+        $sLinks = '';
+        if ($this->_isOwner($aPage) || isAdmin())
+            $sLinks .= '<a class="bx-btn bx-btn-small" href="' . $this->_editUrl($iId) . '">' . _t('_bx_pages_edit') . '</a>';
+
+        if (isAdmin())
+            $sLinks .= '<a class="bx-btn bx-btn-small" href="' . $this->_deleteUrl($iId) . '" onclick="return confirm(\'' . bx_js_string(_t('_bx_pages_delete_confirm'), BX_ESCAPE_STR_APOS) . '\');">' . _t('_bx_pages_delete') . '</a>';
+
+        $sKindCaption = _t($aPage['Kind'] == 'band' ? '_bx_pages_kind_band' : '_bx_pages_kind_business');
+
+        $sContent = $this->_oTemplate->parseHtmlByName('view.html', array(
+            'logo' => $this->_logoHtml($aPage, 200),
+            'title' => htmlspecialchars_adv($aPage['Title']),
+            'kind' => $sKindCaption,
+            'category' => htmlspecialchars_adv($aPage['Category']),
+            'owner' => htmlspecialchars_adv(getUsername((int)$aPage['Owner'])),
+            'description' => process_text_output($aPage['Description']),
+            'date' => getLocaleDate((int)$aPage['Date'], BX_DOL_LOCALE_DATE),
+            'views' => (int)$aPage['Views'],
+            'links' => $sLinks,
+        ));
+
+        $this->_oTemplate->addCss('pages.css');
+        $this->_oTemplate->defaultPage(htmlspecialchars_adv($aPage['Title']), DesignBoxContent($sKindCaption, $sContent));
+    }
+
+    /**
+     * Create a new page or edit an old one.
+     */
+    function actionEdit($mixedId = 0)
+    {
+        $iId = (int)$mixedId;
+        $iOwner = getLoggedId();
+
+        if (!isLogged() && !isAdmin()) {
+            $this->_oTemplate->defaultPage(_t('_bx_pages_add'), MsgBox(_t('_bx_pages_login')));
+            return;
+        }
+
+        $aPage = $iId ? $this->_oDb->getPage($iId) : array();
+        if ($iId && !$aPage) {
+            $this->_oTemplate->defaultPage(_t('_bx_pages_not_found'), MsgBox(_t('_bx_pages_not_found')));
+            return;
+        }
+
+        if ($iId && !$this->_isOwner($aPage) && !isAdmin()) {
+            $this->_oTemplate->defaultPage(_t('_bx_pages_edit'), MsgBox(_t('_bx_pages_no_rights')));
+            return;
+        }
+
+        $sKind = $iId ? ($aPage['Kind'] == 'band' ? 'band' : 'business') : (bx_get('kind') == 'band' ? 'band' : 'business');
+
+        //--- One business page for each member.
+        if (!$iId && $sKind == 'business' && $this->_oDb->getOwnerPagesCount($iOwner, 'business') > 0) {
+            $aHave = $this->_oDb->getOwnerPage($iOwner, 'business');
+            $sContent = MsgBox(_t('_bx_pages_one_business'));
+            if (!empty($aHave['ID']))
+                $sContent .= '<div class="bx-def-margin-sec-top"><a class="bx-btn" href="' . $this->_viewUrl($aHave['ID']) . '">' . htmlspecialchars_adv($aHave['Title']) . '</a></div>';
+            $this->_oTemplate->defaultPage(_t('_bx_pages_add'), DesignBoxContent(_t('_bx_pages_add'), $sContent));
+            return;
+        }
+
+        $sTitle = $iId ? _t('_bx_pages_edit') : _t('_bx_pages_add');
+
+        bx_import('BxTemplFormView');
+
+        $aInputs = array(
+            'Title' => array(
+                'type' => 'text',
+                'name' => 'Title',
+                'caption' => _t('_bx_pages_title'),
+                'required' => true,
+                'value' => $iId ? $aPage['Title'] : '',
+                'checker' => array(
+                    'func' => 'length',
+                    'params' => array(3, 128),
+                    'error' => _t('_bx_pages_title_err', 128),
+                ),
+                'db' => array('pass' => 'Xss', 'params' => array()),
+            ),
+        );
+
+        //--- The kind is chosen once, when the page is made.
+        if (!$iId) {
+            $aInputs['Kind'] = array(
+                'type' => 'select',
+                'name' => 'Kind',
+                'caption' => _t('_bx_pages_kind'),
+                'values' => array(
+                    'business' => _t('_bx_pages_kind_business'),
+                    'band' => _t('_bx_pages_kind_band'),
+                ),
+                'value' => $sKind,
+                'required' => true,
+                'db' => array('pass' => 'Xss', 'params' => array()),
+            );
+        }
+
+        $aInputs['Category'] = array(
+            'type' => 'text',
+            'name' => 'Category',
+            'caption' => _t('_bx_pages_category'),
+            'value' => $iId ? $aPage['Category'] : '',
+            'checker' => array(
+                'func' => 'length',
+                'params' => array(0, 64),
+                'error' => _t('_bx_pages_category_err', 64),
+            ),
+            'db' => array('pass' => 'Xss', 'params' => array()),
+        );
+
+        $aInputs['Description'] = array(
+            'type' => 'textarea',
+            'name' => 'Description',
+            'caption' => _t('_bx_pages_description'),
+            'value' => $iId ? $aPage['Description'] : '',
+            'checker' => array(
+                'func' => 'length',
+                'params' => array(0, 4000),
+                'error' => _t('_bx_pages_description_err', 4000),
+            ),
+            'db' => array('pass' => 'Xss', 'params' => array()),
+        );
+
+        $aInputs['Logo'] = array(
+            'type' => 'file',
+            'name' => 'Logo',
+            'caption' => _t('_bx_pages_logo'),
+            'attrs' => array('accept' => 'image/*'),
+        );
+
+        $aInputs['save'] = array(
+            'type' => 'submit',
+            'name' => 'save',
+            'value' => _t('_bx_pages_save'),
+        );
+
+        $aForm = array(
+            'form_attrs' => array(
+                'name' => 'bx_pages_edit',
+                'action' => $iId ? $this->_editUrl($iId) : $this->_addUrl($sKind),
+                'method' => 'post',
+                'enctype' => 'multipart/form-data',
+            ),
+            'params' => array(
+                'db' => array(
+                    'table' => BX_PAGES_TABLE,
+                    'key' => 'ID',
+                    'submit_name' => 'save',
+                ),
+            ),
+            'inputs' => $aInputs,
+        );
+
+        $oForm = new BxTemplFormView($aForm);
+        $oForm->initChecker();
+
+        $sCode = '';
+        if ($oForm->isSubmittedAndValid()) {
+
+            //--- Check the logo before anything is saved.
+            $sLogoErr = $this->_checkLogo();
+            if ($sLogoErr) {
+                $sCode = MsgBox($sLogoErr, 1);
+            } elseif ($iId) {
+                $oForm->update($iId);
+                $this->_saveLogo($iId);
+
+                header('Location: ' . $this->_viewUrl($iId));
+                exit;
+            } else {
+                $iNewId = (int)$oForm->insert(array(
+                    'Owner' => $iOwner,
+                    'Date' => time(),
+                    'Uri' => uriGenerate($oForm->getCleanValue('Title'), BX_PAGES_TABLE, 'Uri'),
+                ));
+
+                if ($iNewId) {
+                    $this->_saveLogo($iNewId);
+
+                    header('Location: ' . $this->_viewUrl($iNewId));
+                    exit;
+                }
+
+                $sCode = MsgBox(_t('_bx_pages_not_saved'), 1);
+            }
+        }
+
+        if ($iId && !empty($aPage['Logo']) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage['Logo']))
+            $sCode .= '<div class="bx-pages-edit-logo"><img src="' . BX_DOL_URL_ROOT . $aPage['Logo'] . '" alt="" /></div>';
+
+        $sCode .= $oForm->getCode();
+
+        $this->_oTemplate->addCss('pages.css');
+        $this->_oTemplate->defaultPage($sTitle, DesignBoxContent($sTitle, $sCode));
+    }
+
+    /**
+     * Delete a page. Only the admin can do this.
+     */
+    function actionDelete($mixedId = 0)
+    {
+        $iId = (int)$mixedId;
+        $aPage = $this->_oDb->getPage($iId);
+
+        if (!isAdmin() || !$aPage) {
+            $this->_oTemplate->defaultPage(_t('_bx_pages_delete'), MsgBox(_t('_bx_pages_no_rights')));
+            return;
+        }
+
+        $this->_oDb->deletePage($iId);
+
+        header('Location: ' . BX_DOL_URL_ROOT . $this->_oConfig->getBaseUri() . 'browse/' . ($aPage['Kind'] == 'band' ? 'band' : 'business'));
+        exit;
+    }
+
+    //---------------------------------------------------------- admin side
+
+    /**
+     * Admin list of all pages with a Delete button.
+     */
+    function actionAdministration($sSubaction = '')
+    {
+        global $_page, $_page_cont;
+
+        require_once(BX_DIRECTORY_PATH_INC . 'admin_design.inc.php');
+        $logged['admin'] = member_auth(1, true, true);
+
+        if (!empty($_POST['page_delete']) && !empty($_POST['page_id']))
+            $this->_oDb->deletePage((int)$_POST['page_id']);
+
+        $iNameIndex = 9;
+        $_page = array(
+            'name_index' => $iNameIndex,
+            'css_name' => array(),
+            'js_name' => array(),
+            'header' => _t('_adm_page_cpt_pages'),
+            'header_text' => _t('_adm_box_cpt_pages'),
+        );
+        $_page_cont[$iNameIndex]['page_main_code'] = $this->_adminListHtml();
+
+        PageCodeAdmin();
+    }
+
+    /**
+     * Build the table of all pages for the admin.
+     */
+    function _adminListHtml()
+    {
+        $sUrl = BX_DOL_URL_ROOT . $this->_oConfig->getBaseUri() . 'administration/';
+        $sConfirm = bx_js_string(_t('_bx_pages_delete_confirm'), BX_ESCAPE_STR_APOS);
+
+        $sRows = '';
+        $aPages = $this->_oDb->getAllPages();
+        foreach ($aPages as $aPage) {
+            $sDelete = '<form action="' . $sUrl . '" method="post" style="display:inline">'
+                . '<input type="hidden" name="page_id" value="' . (int)$aPage['ID'] . '" />'
+                . '<button class="bx-btn bx-btn-small" type="submit" name="page_delete" value="1" onclick="return confirm(\'' . $sConfirm . '\');">' . _t('_bx_pages_delete') . '</button>'
+                . '</form>';
+
+            $sRows .= '<tr>'
+                . '<td><a href="' . $this->_viewUrl($aPage['ID']) . '">' . htmlspecialchars_adv($aPage['Title']) . '</a></td>'
+                . '<td>' . _t($aPage['Kind'] == 'band' ? '_bx_pages_kind_band' : '_bx_pages_kind_business') . '</td>'
+                . '<td>' . htmlspecialchars_adv(getUsername((int)$aPage['Owner'])) . '</td>'
+                . '<td>' . getLocaleDate((int)$aPage['Date'], BX_DOL_LOCALE_DATE) . '</td>'
+                . '<td>' . $sDelete . '</td>'
+                . '</tr>';
+        }
+
+        if (!$sRows)
+            $sRows = '<tr><td colspan="5">' . _t('_bx_pages_empty') . '</td></tr>';
+
+        $sCode = '<table class="bx-pages-adm">'
+            . '<tr>'
+            . '<th>' . _t('_bx_pages_title') . '</th>'
+            . '<th>' . _t('_bx_pages_kind') . '</th>'
+            . '<th>' . _t('_bx_pages_owner') . '</th>'
+            . '<th>' . _t('_bx_pages_date') . '</th>'
+            . '<th>&nbsp;</th>'
+            . '</tr>'
+            . $sRows
+            . '</table>';
+
+        return DesignBoxAdmin(_t('_adm_box_cpt_pages'), $sCode);
+    }
+
+    //------------------------------------------------------------ services
+
+    /**
+     * Member menu item "Add Content > Add Page".
+     */
+    function serviceGetMemberMenuItemAddContent($sIcon = 'flag')
+    {
+        if (!isLogged())
+            return '';
+
+        $oMemberMenu = bx_instance('BxDolMemberMenu');
+        $aLinkInfo = array(
+            'item_img_src' => $sIcon,
+            'item_img_alt' => _t('_bx_pages'),
+            'item_link'    => $this->_addUrl('business'),
+            'item_onclick' => null,
+            'item_title'   => _t('_bx_pages_menu_add'),
+            'extra_info'   => '',
+        );
+
+        return $oMemberMenu->getGetExtraMenuLink($aLinkInfo);
+    }
+
+    //------------------------------------------------------------- helpers
+
+    /**
+     * Show the list of pages of one kind.
+     */
+    function _browse($sKind)
+    {
+        $sKind = $sKind == 'band' ? 'band' : 'business';
+
+        $sUnits = '';
+        $aPages = $this->_oDb->getPages($sKind);
+        foreach ($aPages as $aPage)
+            $sUnits .= $this->_unitHtml($aPage);
+
+        if (!$sUnits)
+            $sUnits = MsgBox(_t('_bx_pages_empty'));
+
+        $sAdd = '';
+        if (isLogged())
+            $sAdd = '<a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_addUrl($sKind) . '">' . _t('_bx_pages_add') . '</a>';
+
+        $sTitle = _t($sKind == 'band' ? '_bx_pages_all_bands' : '_bx_pages_all_business');
+        $sContent = $this->_oTemplate->parseHtmlByName('list.html', array(
+            'add' => $sAdd,
+            'units' => $sUnits,
+        ));
+
+        $this->_oTemplate->addCss('pages.css');
+        $this->_oTemplate->defaultPage($sTitle, DesignBoxContent($sTitle, $sContent));
+    }
+
+    /**
+     * Build the small block of one page for a list.
+     */
+    function _unitHtml($aPage)
+    {
+        return $this->_oTemplate->parseHtmlByName('unit.html', array(
+            'logo' => $this->_logoHtml($aPage, 64),
+            'url' => $this->_viewUrl($aPage['ID']),
+            'title' => htmlspecialchars_adv($aPage['Title']),
+            'kind' => _t($aPage['Kind'] == 'band' ? '_bx_pages_kind_band' : '_bx_pages_kind_business'),
+            'category' => htmlspecialchars_adv($aPage['Category']),
+            'owner' => htmlspecialchars_adv(getUsername((int)$aPage['Owner'])),
+        ));
+    }
+
+    /**
+     * Build the logo picture, or a plain box when the page has no logo.
+     */
+    function _logoHtml($aPage, $iSize)
+    {
+        $iSize = (int)$iSize;
+
+        if (!empty($aPage['Logo']) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage['Logo']))
+            return '<img src="' . BX_DOL_URL_ROOT . $aPage['Logo'] . '" width="' . $iSize . '" alt="" />';
+
+        return '<div class="bx-pages-no-logo" style="width:' . $iSize . 'px;height:' . $iSize . 'px;"><i class="sys-icon flag"></i></div>';
+    }
+
+    /**
+     * True when the logged in member owns the page.
+     */
+    function _isOwner($aPage)
+    {
+        return isLogged() && getLoggedId() == (int)$aPage['Owner'];
+    }
+
+    /**
+     * Check the uploaded logo before the page is saved.
+     * @return string error text, or empty string when all is well
+     */
+    function _checkLogo()
+    {
+        if (empty($_FILES['Logo']) || !is_array($_FILES['Logo']))
+            return '';
+
+        if ((int)$_FILES['Logo']['error'] === UPLOAD_ERR_NO_FILE)
+            return '';
+
+        if ((int)$_FILES['Logo']['error'] !== 0 || (int)$_FILES['Logo']['size'] > 3145728)
+            return _t('_bx_pages_logo_err');
+
+        $aSize = @getimagesize($_FILES['Logo']['tmp_name']);
+        if (!$aSize || !in_array((int)$aSize[2], array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF)))
+            return _t('_bx_pages_logo_err');
+
+        return '';
+    }
+
+    /**
+     * Save the uploaded logo of a page. The picture goes to media/images/pages/.
+     */
+    function _saveLogo($iId)
+    {
+        if (empty($_FILES['Logo']) || !is_array($_FILES['Logo']) || (int)$_FILES['Logo']['error'] !== 0)
+            return;
+
+        $sDir = BX_DIRECTORY_PATH_ROOT . 'media/images/pages/';
+        if (!is_dir($sDir))
+            @mkdir($sDir, 0755, true);
+
+        if (!is_dir($sDir) || !is_writable($sDir))
+            return;
+
+        $sName = 'page_' . (int)$iId . '_' . time() . '.jpg';
+        if (imageResize($_FILES['Logo']['tmp_name'], $sDir . $sName, 400, 400, true))
+            return;
+
+        @chmod($sDir . $sName, 0644);
+
+        $aPage = $this->_oDb->getPage($iId);
+        if (!empty($aPage['Logo']) && $aPage['Logo'] != 'media/images/pages/' . $sName)
+            @unlink(BX_DIRECTORY_PATH_ROOT . $aPage['Logo']);
+
+        $this->_oDb->setLogo($iId, 'media/images/pages/' . $sName);
+    }
+
+    /**
+     * Full web address of the module.
+     */
+    function _baseUrl()
+    {
+        return BX_DOL_URL_ROOT . $this->_oConfig->getBaseUri();
+    }
+
+    function _viewUrl($iId)
+    {
+        return $this->_baseUrl() . 'view/' . (int)$iId;
+    }
+
+    function _editUrl($iId)
+    {
+        return $this->_baseUrl() . 'edit/' . (int)$iId;
+    }
+
+    function _deleteUrl($iId)
+    {
+        return $this->_baseUrl() . 'delete/' . (int)$iId;
+    }
+
+    function _addUrl($sKind = 'business')
+    {
+        return $this->_baseUrl() . 'edit/?kind=' . ($sKind == 'band' ? 'band' : 'business');
+    }
+}
