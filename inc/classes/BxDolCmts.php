@@ -474,6 +474,14 @@ class BxDolCmts
 
         $sText = $this->_prepareTextForSave ($_REQUEST['CmtText']);
 
+        //--- Add the picture that the author uploaded with the comment.
+        if (!empty($_POST['CmtImage'])) {
+            bx_import('BxDolCmtsImage');
+            $iImage = (int)$_POST['CmtImage'];
+            if (BxDolCmtsImage::checkOwn($iImage, $iCmtAuthorId) && ($sImage = BxDolCmtsImage::getUrl($iImage)))
+                $sText .= '<img src="' . $sImage . '" class="cmt-image" alt="" />';
+        }
+
         $iMood = (int)$_REQUEST['CmtMood'];
 
         $iCmtNewId = $this->_oQuery->addComment ($iCmtObjectId, $iCmtParentId, $iCmtAuthorId, $sText, $iMood);
@@ -493,6 +501,28 @@ class BxDolCmts
         $oZ->alert();
 
         return $iCmtNewId;
+    }
+
+    /**
+     * Upload one picture for a comment. The picture goes to the "My Memes" album.
+     * @return string JSON with the picture address, or with an error message
+     */
+    function actionImagePost ()
+    {
+        header('Content-Type: application/json; charset=utf-8');
+
+        if (!$this->isEnabled())
+            return json_encode(array('error' => _t('_Access denied')));
+
+        if (!$this->isPostReplyAllowed())
+            return json_encode(array('error' => strip_tags($this->msgErrPostReplyAllowed())));
+
+        if (empty($_FILES['image']) || !is_array($_FILES['image']))
+            return json_encode(array('error' => _t('_sys_txt_upload_failed')));
+
+        bx_import('BxDolCmtsImage');
+        $aResult = BxDolCmtsImage::add($_FILES['image']['tmp_name'], $_FILES['image']['name'], $this->_getAuthorId());
+        return json_encode($aResult);
     }
 
     // returns error string on error, or empty string on success

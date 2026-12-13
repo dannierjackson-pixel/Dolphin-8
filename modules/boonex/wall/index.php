@@ -31,11 +31,14 @@ class BxWallPage extends BxTemplProfileView
     {
     	$sResult = '';
 
-        //--- The wall page uses the visual editor. Profile and home page keep the plain text box.
+        //--- The wall page uses the visual editor on PC. Phone uses a plain text box.
+        //--- Profile and home page keep the plain text box on every device.
+        $bPhoneView = function_exists('bx_is_phone_view') ? bx_is_phone_view() : (class_exists('BxDolPageView') && BxDolPageView::isPhoneView());
+        $bEditor = !$bPhoneView;
         if(!empty($this->_sOwner))
-            $sResult = $this->_oWall->servicePostBlockProfileTimeline($this->_sOwner, 'username', true);
+            $sResult = $this->_oWall->servicePostBlockProfileTimeline($this->_sOwner, 'username', $bEditor);
 		else if(isLogged())
-			$sResult = $this->_oWall->servicePostBlockProfileTimeline(getLoggedId(), 'id', true);
+			$sResult = $this->_oWall->servicePostBlockProfileTimeline(getLoggedId(), 'id', $bEditor);
 
 		return !empty($sResult) ? $sResult : MsgBox(_t('_wall_msg_no_results'));
     }

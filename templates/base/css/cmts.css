@@ -323,6 +323,26 @@
     div.cmt-post-reply-text {
         margin-bottom: 10px;
     }
+    div.cmt-post-reply-image {
+        margin-bottom: 10px;
+        position: relative;
+    }
+    div.cmt-post-reply-image input.cmt-image-file {
+        position: absolute;
+        left: -9999px;
+        width: 1px;
+        height: 1px;
+        opacity: 0;
+    }
+    label.cmt-image-add {
+        cursor: pointer;
+    }
+    div.cmt-image-preview img {
+        display: block;
+        max-width: 160px;
+        height: auto;
+        margin-top: 10px;
+    }
     div.cmt-post-reply-video {
         margin-bottom: 10px;
         /*position: relativ_e;*/

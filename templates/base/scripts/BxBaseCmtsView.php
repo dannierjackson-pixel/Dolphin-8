@@ -417,11 +417,19 @@ class BxBaseCmtsView extends BxDolCmts
 					<textarea class="cmt-text-' . $sType . ' bx-def-round-corners-with-border" id="' . $sTextareaId . '" name="CmtText">' . $sCmtText . '</textarea>
 				</div>
 				<div class="cmt-post-reply-video">' . $sVideoRecorder . '</div>
+				<div class="cmt-post-reply-image">
+					<input type="hidden" name="CmtImage" value="" />
+					<input type="file" class="cmt-image-file" id="' . $sTextareaId . '_file" accept="image/*" onchange="' . $this->_sJsObjName . '.uploadImage(this);" />
+					<label class="cmt-image-add bx-btn bx-btn-small" for="' . $sTextareaId . '_file"><i class="sys-icon picture-o"></i> ' . _t('_Add Photo') . '</label>
+					<div class="cmt-image-preview"></div>
+				</div>
 				<div class="cmt-post-reply-post"><button class="bx-btn bx-btn-small" type="submit">' . _t('_Submit Comment') . '</button></div>
 				' . $sMood . '
 			</form>';
 
-		if($this->iGlobAllowHtml == 1) { 
+		//--- Phone view: a plain text box is easier to use. The rich editor stays on PC.
+		$bPhoneView = function_exists('bx_is_phone_view') ? bx_is_phone_view() : (class_exists('BxDolPageView') && BxDolPageView::isPhoneView());
+		if($this->iGlobAllowHtml == 1 && !$bPhoneView) { 
             bx_import('BxDolEditor');
             $oEditor = BxDolEditor::getObjectInstance();
             $sContent .= $oEditor ? $oEditor->attachEditor ('#' . $sTextareaId, BX_EDITOR_MINI, $this->bDynamic) : '';

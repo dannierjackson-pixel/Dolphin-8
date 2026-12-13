@@ -550,6 +550,53 @@ BxDolCmts.prototype._getCmt = function (oForm, iCmtParentId, iCmtId)
     );
 };
 
+// upload a picture for the comment. The server saves it in the author's "My Memes" album.
+BxDolCmts.prototype.uploadImage = function (oInput)
+{
+    var $this = this;
+    var $form = $(oInput).closest('form');
+
+    if (!oInput.files || !oInput.files.length)
+        return;
+
+    var oData = new FormData();
+    oData.append('action', 'ImagePost');
+    oData.append('sys', this._sSystem);
+    oData.append('id', this._iObjId);
+    oData.append('image', oInput.files[0]);
+
+    $form.find('.cmt-image-preview').html('...');
+
+    jQuery.ajax({
+        url: this._sActionsUrl,
+        type: 'POST',
+        data: oData,
+        processData: false,
+        contentType: false,
+        dataType: 'json',
+        success: function (oResult) {
+            if (oResult && oResult.url) {
+                $form.find('input[name=CmtImage]').val(oResult.id);
+                $form.find('.cmt-image-preview').html('<img src="' + oResult.url + '" alt="" />');
+            } else {
+                $form.find('.cmt-image-preview').empty();
+                alert(oResult && oResult.error ? oResult.error : $this._sDefaultErrMsg);
+            }
+        },
+        error: function () {
+            $form.find('.cmt-image-preview').empty();
+            alert($this._sDefaultErrMsg);
+        }
+    });
+};
+
+// remove the picture from the form after the comment is posted
+BxDolCmts.prototype.clearImage = function (f)
+{
+    $(f).find('input[name=CmtImage]').val('');
+    $(f).find('.cmt-image-preview').empty();
+};
+
 // submit comment and show it after posting
 BxDolCmts.prototype.submitComment = function (f)
 {    
@@ -601,6 +648,7 @@ BxDolCmts.prototype.submitComment = function (f)
 			    		o.removeRecord();                    
                 } else {
                     $(f).find(':input:not(:button,:submit,[type = hidden],[type = radio],[type = checkbox])').val('');
+                    $this.clearImage(f);
                     $this._getCmt(f, oData['CmtParent'], iNewCmtId); // display just posted comment
                 }                
 

@@ -517,6 +517,9 @@ class BxDolPageView
      */
     public static function isPhoneView()
     {
+        if( function_exists( 'bx_is_phone_view' ) )
+            return bx_is_phone_view();
+
         // Admin preview switch.
         if( isset( $_GET['bx_preview'] ) && in_array( $_GET['bx_preview'], array( 'pc', 'phone' ) ) )
             return $_GET['bx_preview'] == 'phone';

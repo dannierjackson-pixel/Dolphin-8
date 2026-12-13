@@ -25,6 +25,22 @@ $db_color_index = 0;
 $_page['js'] = 1;
 
 /**
+ * True when the visitor uses a phone browser.
+ * Tablets keep the desktop layout, so they are not counted as phones.
+ * The admin can preview both views with the bx_preview parameter.
+ */
+function bx_is_phone_view()
+{
+    if (isset($_GET['bx_preview']) && in_array($_GET['bx_preview'], array('pc', 'phone')))
+        return $_GET['bx_preview'] == 'phone';
+
+    if (empty($_SERVER['HTTP_USER_AGENT']))
+        return false;
+
+    return (bool)preg_match('/iPhone|iPod|Android.*Mobile|Windows Phone|IEMobile|Opera Mini|BlackBerry|webOS/i', $_SERVER['HTTP_USER_AGENT']);
+}
+
+/**
  * Put spacer code
  *  $width  - width if spacer in pixels
  *  $height - height of spacer in pixels
