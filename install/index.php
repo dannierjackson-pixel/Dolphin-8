@@ -338,6 +338,10 @@ $aDbConf['sql_file']    = array(
     'desc'    => "SQL file location",
     'def'     => "./sql/vXX.sql",
     'def_exp' => function () {
+            // The site schema is v74.sql. Other .sql files in this folder are
+            // manual updates for old installs and must not be used here.
+            if ( file_exists( "sql/v74.sql" ) )
+                return "./sql/v74.sql";
             if ( !( $dir = opendir( "sql/" ) ) )
                 return "";
             while (false !== ($file = readdir($dir))) {

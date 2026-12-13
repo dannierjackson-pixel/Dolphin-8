@@ -1,0 +1,144 @@
+-- Dolphin 8 database upgrade for an existing Dolphin 7.4.2 install.
+--
+-- Run it once with the mysql client:
+--   mysql -u USER -p DATABASE_NAME < install/sql/update_v74_to_v8.sql
+--
+-- Fresh installs do not need this file. install/sql/v74.sql already has all
+-- these changes. This file is safe to run more than once: steps that are
+-- already done are skipped.
+--
+-- After the upgrade, delete the files in cache/ and open one admin page.
+
+-- ---------------------------------------------------------------------------
+-- 1. Blog live stream: new column and new setting.
+-- ---------------------------------------------------------------------------
+
+SET @sql = IF(
+    (SELECT COUNT(*) FROM information_schema.TABLES
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bx_blogs_posts') = 0,
+    'DO 0',
+    IF(
+        (SELECT COUNT(*) FROM information_schema.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bx_blogs_posts'
+                AND COLUMN_NAME = 'LiveStream') > 0,
+        'DO 0',
+        CONCAT('ALTER TABLE `bx_blogs_posts` ADD COLUMN `LiveStream` varchar(255) NOT NULL default ',
+            QUOTE(''), ' AFTER `PostText`')
+    )
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
+    'bx_blogs_stream_hosts', '',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'Blogs' LIMIT 1),
+    'Blog live stream: allowed hosts, comma separated (empty = any host)',
+    'text', '', '', 12
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'bx_blogs_stream_hosts');
+
+-- ---------------------------------------------------------------------------
+-- 2. Page blocks: PC / phone visibility.
+-- ---------------------------------------------------------------------------
+
+SET @sql = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'sys_page_compose'
+            AND COLUMN_NAME = 'VisibleDevices') > 0,
+    'DO 0',
+    'ALTER TABLE `sys_page_compose` ADD COLUMN `VisibleDevices` set(''pc'',''phone'') NOT NULL default ''pc,phone'' AFTER `Visible`'
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+-- ---------------------------------------------------------------------------
+-- 3. Theme fields on the admin Templates > Settings page.
+-- ---------------------------------------------------------------------------
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
+    'theme_header_bar_image', '',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'Template' LIMIT 1),
+    'Header bar image (path or address). The image repeats across the bar. Leave empty for no image',
+    'text', '', '', 90
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'theme_header_bar_image');
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
+    'theme_header_bar_color', '',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'Template' LIMIT 1),
+    'Header bar colour (for example #ffffff). Leave empty to keep the template colour',
+    'text', '', '', 100
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'theme_header_bar_color');
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
+    'theme_body_color', '',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'Template' LIMIT 1),
+    'Page background colour (for example #f0f0f0). Leave empty to keep the template colour',
+    'text', '', '', 110
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'theme_body_color');
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
+    'theme_link_color', '',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'Template' LIMIT 1),
+    'Link colour (for example #0066cc). Leave empty to keep the template colour',
+    'text', '', '', 120
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'theme_link_color');
+
+-- ---------------------------------------------------------------------------
+-- 4. Safe iframe: Rumble was added to the default list.
+-- Only the old default value is replaced. A value the admin wrote stays.
+-- ---------------------------------------------------------------------------
+
+UPDATE `sys_options`
+SET `VALUE` = '%^(https?:)?//(www\\.youtube(?:-nocookie)?\\.com/embed/|player\\.vimeo\\.com/video/|(?:www\\.)?rumble\\.com/embed/)%'
+WHERE `Name` = 'sys_safe_iframe_regexp'
+    AND `VALUE` NOT LIKE '%rumble%';
+
+-- ---------------------------------------------------------------------------
+-- 5. Uploaders: the record button was added to the list.
+-- Only rows that still have the old 7.4.2 list are changed.
+-- ---------------------------------------------------------------------------
+
+UPDATE `sys_options`
+SET `VALUE` = 'html5,record,embed', `AvailableValues` = 'html5,record,embed'
+WHERE `Name` IN ('bx_videos_uploader_switcher', 'bx_photos_uploader_switcher')
+    AND `AvailableValues` NOT LIKE '%record%';
+
+UPDATE `sys_options`
+SET `VALUE` = 'html5,record', `AvailableValues` = 'html5,record'
+WHERE `Name` = 'bx_sounds_uploader_switcher'
+    AND `AvailableValues` NOT LIKE '%record%';
+
+UPDATE `sys_options`
+SET `AvailableValues` = 'html5,record'
+WHERE `Name` = 'bx_files_uploader_switcher'
+    AND `AvailableValues` NOT LIKE '%record%';
+
+-- WebM and M4A sounds came with the browser recorder.
+UPDATE `sys_options`
+SET `VALUE` = 'mp3 wav ogg webm m4a'
+WHERE `Name` = 'bx_sounds_allowed_exts'
+    AND `VALUE` = 'mp3 wav';
+
+-- ---------------------------------------------------------------------------
+-- 6. New version number.
+-- ---------------------------------------------------------------------------
+
+UPDATE `sys_options`
+SET `VALUE` = '8.0.0'
+WHERE `Name` = 'sys_tmp_version';
