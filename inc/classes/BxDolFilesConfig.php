@@ -78,6 +78,12 @@ class BxDolFilesConfig extends BxDolConfig
                 'form' => 'getEmbedFormFile',
                 'handle' => 'serviceAcceptEmbedFile',
             ),
+            'record' => array(
+                'title' => '_' . $this->sPrefix . '_record',
+                'action' => 'accept_html5',
+                'form' => 'getUploadFormRecord',
+                'handle' => 'serviceAcceptHtml5File',
+            ),
         );
 
         $oAlert = new BxDolAlerts($this->getMainPrefix(), 'uploaders_init', 0, getLoggedId(), array('uploaders' => &$this->aUploaders, 'config' => $this));

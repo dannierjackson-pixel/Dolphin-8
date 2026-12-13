@@ -28,7 +28,7 @@ class BxVideosModule extends BxDolFilesModule
         if ($aInfo && $this->isAllowedDownload($aInfo)) {
 
             $sPathFull = $this->_oConfig->getFilesPath() . $aInfo['medID'] . '.';
-            $aExts = array('flv', 'm4v');
+            $aExts = array('mp4', 'm4v', 'webm', 'flv');
             if (getSettingValue('video', "usex264") == TRUE_VAL)
                 rsort($aExts);
             reset($aExts);
@@ -45,7 +45,8 @@ class BxVideosModule extends BxDolFilesModule
             if (!empty($sExt)) {
                 $this->isAllowedDownload($aInfo, true);
                 header('Connection: close');
-                header('Content-Type: video/x-' . $sExt);
+                $aTypes = array('flv' => 'video/x-flv', 'm4v' => 'video/x-m4v', 'mp4' => 'video/mp4', 'webm' => 'video/webm');
+                header('Content-Type: ' . (isset($aTypes[$sExt]) ? $aTypes[$sExt] : 'application/octet-stream'));
                 header('Content-Length: ' . filesize($sPathFull));
                 header('Last-Modified: ' . gmdate('r', filemtime($sPathFull)));
                 header('Content-Disposition: attachment; filename="' . $aInfo['medUri'] . '.' . $sExt . '";');

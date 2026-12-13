@@ -1,0 +1,427 @@
+    <div id="bx-__upload_type__-record" class="bx-def-margin-top">
+        <div class="bx-def-font-grayed bx-def-margin-sec-bottom">
+            The browser will ask for camera or microphone access. Nothing is saved until you press Submit.
+        </div>
+
+        <div id="bx-__upload_type__-record-error" class="bx-def-margin-sec-bottom" style="display:none; color:#c00;"></div>
+
+        <div id="bx-__upload_type__-record-stage" style="display:none;">
+            <video id="bx-__upload_type__-record-video" autoplay playsinline muted
+                   style="max-width:100%; max-height:360px; background:#000; border-radius:4px;"></video>
+            <div id="bx-__upload_type__-record-timer" class="bx-def-margin-thd-top" style="font-weight:bold; display:none;">0:00</div>
+        </div>
+
+        <div id="bx-__upload_type__-record-buttons" class="bx-def-margin-top clearfix">
+            <button type="button" class="bx-btn bx-btn-small" id="bx-__upload_type__-record-start">Start camera</button>
+            <button type="button" class="bx-btn bx-btn-small" id="bx-__upload_type__-record-record" style="display:none;">Start recording</button>
+            <button type="button" class="bx-btn bx-btn-small" id="bx-__upload_type__-record-take" style="display:none;">Take photo</button>
+            <button type="button" class="bx-btn bx-btn-small" id="bx-__upload_type__-record-stop" style="display:none;">Stop</button>
+            <button type="button" class="bx-btn bx-btn-small" id="bx-__upload_type__-record-switch" style="display:none;">Switch camera</button>
+            <button type="button" class="bx-btn bx-btn-small bx-btn-primary" id="bx-__upload_type__-record-use" style="display:none;">Add this file</button>
+            <button type="button" class="bx-btn bx-btn-small" id="bx-__upload_type__-record-retake" style="display:none;">Retake</button>
+        </div>
+
+        <div id="bx-__upload_type__-record-preview" class="bx-def-margin-top" style="display:none;"></div>
+    </div>
+
+    <script type="text/javascript">
+    jQuery(function ($) {
+        var sType = '__upload_type__';
+        var iMaxDuration = parseInt('__max_duration__', 10) || 120;
+        var sWorkingFile = '__working_file__';
+
+        var $root = $('#bx-' + sType + '-record');
+        if (!$root.length)
+            return;
+
+        var $video = $('#bx-' + sType + '-record-video');
+        var $stage = $('#bx-' + sType + '-record-stage');
+        var $timer = $('#bx-' + sType + '-record-timer');
+        var $preview = $('#bx-' + sType + '-record-preview');
+        var $error = $('#bx-' + sType + '-record-error');
+
+        var $btnStart = $('#bx-' + sType + '-record-start');
+        var $btnRecord = $('#bx-' + sType + '-record-record');
+        var $btnTake = $('#bx-' + sType + '-record-take');
+        var $btnStop = $('#bx-' + sType + '-record-stop');
+        var $btnSwitch = $('#bx-' + sType + '-record-switch');
+        var $btnUse = $('#bx-' + sType + '-record-use');
+        var $btnRetake = $('#bx-' + sType + '-record-retake');
+
+        var oStream = null;
+        var oRecorder = null;
+        var aChunks = [];
+        var oBlob = null;
+        var oPoster = null;
+        var sExt = '';
+        var iInterval = null;
+        var iSeconds = 0;
+        var sFacing = 'environment';
+
+        window.bxRecordPosters = window.bxRecordPosters || {};
+
+        function message(sText) {
+            $error.text(sText || '').toggle(!!sText);
+        }
+
+        function buttons(aShow) {
+            var aAll = {'start': $btnStart, 'record': $btnRecord, 'take': $btnTake, 'stop': $btnStop,
+                'switch': $btnSwitch, 'use': $btnUse, 'retake': $btnRetake};
+            for (var sKey in aAll) {
+                if (-1 !== $.inArray(sKey, aShow))
+                    aAll[sKey].show();
+                else
+                    aAll[sKey].hide();
+            }
+        }
+
+        function stopStream() {
+            if (oStream) {
+                for (var i = 0; i < oStream.getTracks().length; i++)
+                    oStream.getTracks()[i].stop();
+                oStream = null;
+            }
+            try {
+                $video[0].srcObject = null;
+            } catch (e) {}
+            $stage.hide();
+            $timer.hide();
+        }
+
+        function stopTimer() {
+            if (iInterval) {
+                clearInterval(iInterval);
+                iInterval = null;
+            }
+        }
+
+        function showTime() {
+            var iMin = Math.floor(iSeconds / 60);
+            var iSec = iSeconds % 60;
+            $timer.text(iMin + ':' + (iSec < 10 ? '0' : '') + iSec);
+        }
+
+        function startTimer() {
+            stopTimer();
+            iSeconds = 0;
+            showTime();
+            $timer.show();
+            iInterval = setInterval(function () {
+                iSeconds++;
+                showTime();
+                if (iSeconds >= iMaxDuration)
+                    stopRecording();
+            }, 1000);
+        }
+
+        function reset() {
+            stopTimer();
+            stopStream();
+            oBlob = null;
+            oPoster = null;
+            sExt = '';
+            oRecorder = null;
+            aChunks = [];
+            $preview.hide().empty();
+            $video[0].muted = ('video' !== sType);
+            buttons(['start']);
+        }
+
+        function canRecord() {
+            return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+        }
+
+        function requestStream() {
+            return new Promise(function (resolve, reject) {
+                var aConstraints;
+                if ('sound' === sType) {
+                    aConstraints = {audio: true};
+                } else {
+                    aConstraints = {video: {facingMode: {ideal: sFacing}, width: {ideal: 1280}, height: {ideal: 720}}};
+                    if ('video' === sType)
+                        aConstraints.audio = true;
+                }
+
+                navigator.mediaDevices.getUserMedia(aConstraints).then(function (oMedia) {
+                    stopStream();
+                    oStream = oMedia;
+                    if ('sound' !== sType) {
+                        $video[0].srcObject = oMedia;
+                        $video[0].muted = true;
+                        $stage.show();
+                    }
+                    resolve();
+                }).catch(function (oErr) {
+                    var sText = 'Cannot open the camera or microphone.';
+                    if ('NotAllowedError' === oErr.name)
+                        sText = 'Access was blocked. Allow camera or microphone access in the browser, then try again.';
+                    else if ('NotFoundError' === oErr.name)
+                        sText = 'No camera or microphone was found on this device.';
+                    reject(sText);
+                });
+            });
+        }
+
+        function pickMime() {
+            if (!window.MediaRecorder || !MediaRecorder.isTypeSupported)
+                return '';
+
+            var aTry = ('sound' === sType)
+                ? ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus']
+                : ['video/mp4;codecs=avc1', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+
+            for (var i = 0; i < aTry.length; i++) {
+                if (MediaRecorder.isTypeSupported(aTry[i]))
+                    return aTry[i];
+            }
+
+            return '';
+        }
+
+        function extFor(sMime) {
+            sMime = (sMime || '').toLowerCase();
+            if (sMime.indexOf('mp4') !== -1)
+                return ('sound' === sType) ? 'm4a' : 'mp4';
+            if (sMime.indexOf('ogg') !== -1)
+                return 'ogg';
+            if (sMime.indexOf('wav') !== -1)
+                return 'wav';
+            return 'webm';
+        }
+
+        function captureFrame() {
+            try {
+                var eVideo = $video[0];
+                if (!eVideo.videoWidth || !eVideo.videoHeight)
+                    return null;
+                var eCanvas = document.createElement('canvas');
+                var iWidth = eVideo.videoWidth;
+                var iScale = Math.min(1, 1280 / iWidth);
+                eCanvas.width = Math.round(iWidth * iScale);
+                eCanvas.height = Math.round(eVideo.videoHeight * iScale);
+                eCanvas.getContext('2d').drawImage(eVideo, 0, 0, eCanvas.width, eCanvas.height);
+                return eCanvas;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function showPreview() {
+            if (!oBlob)
+                return;
+
+            var sUrl = URL.createObjectURL(oBlob);
+            $preview.empty().show();
+
+            if ('photo' === sType)
+                $('<img>').attr('src', sUrl).css({maxWidth: '100%', maxHeight: '360px', borderRadius: '4px'}).appendTo($preview);
+            else if ('sound' === sType)
+                $('<audio controls preload="metadata">').attr('src', sUrl).css({width: '100%'}).appendTo($preview);
+            else
+                $('<video controls playsinline>').attr('src', sUrl).css({maxWidth: '100%', maxHeight: '360px', borderRadius: '4px'}).appendTo($preview);
+
+            buttons(['use', 'retake']);
+        }
+
+        function startRecording() {
+            message('');
+            requestStream().then(function () {
+                if (!window.MediaRecorder) {
+                    message('This browser cannot record sound or video. Use the file picker above instead.');
+                    return;
+                }
+
+                var sMime = pickMime();
+                try {
+                    oRecorder = sMime ? new MediaRecorder(oStream, {mimeType: sMime}) : new MediaRecorder(oStream);
+                } catch (e) {
+                    message('This browser cannot record sound or video. Use the file picker above instead.');
+                    return;
+                }
+
+                aChunks = [];
+                oBlob = null;
+                oPoster = null;
+
+                oRecorder.ondataavailable = function (eData) {
+                    if (eData.data && eData.data.size)
+                        aChunks.push(eData.data);
+                };
+
+                oRecorder.onstop = function () {
+                    var sBlobType = oRecorder.mimeType || sMime || (aChunks.length ? aChunks[0].type : '');
+                    oBlob = new Blob(aChunks, {type: sBlobType});
+                    sExt = extFor(sBlobType);
+
+                    if ('video' === sType) {
+                        var eCanvas = captureFrame();
+                        oPoster = eCanvas;
+                    }
+
+                    stopStream();
+                    stopTimer();
+                    showPreview();
+                };
+
+                oRecorder.start(1000);
+                startTimer();
+                buttons(['stop']);
+            }).catch(function (sText) {
+                message(sText);
+                buttons(['start']);
+            });
+        }
+
+        function stopRecording() {
+            stopTimer();
+            if (oRecorder && 'inactive' !== oRecorder.state)
+                oRecorder.stop();
+        }
+
+        function takePhoto() {
+            var eVideo = $video[0];
+            if (!eVideo.videoWidth || !eVideo.videoHeight) {
+                message('The camera is not ready yet. Wait one second and try again.');
+                return;
+            }
+
+            var eCanvas = captureFrame();
+            if (!eCanvas) {
+                message('Cannot take the photo. Try again.');
+                return;
+            }
+
+            eCanvas.toBlob(function (oJpeg) {
+                oBlob = oJpeg;
+                sExt = 'jpg';
+                stopStream();
+                showPreview();
+            }, 'image/jpeg', 0.9);
+        }
+
+        function sendPoster(iId, eCanvas) {
+            if (!eCanvas)
+                return;
+
+            eCanvas.toBlob(function (oJpeg) {
+                if (!oJpeg)
+                    return;
+                var oData = new FormData();
+                oData.append('poster', oJpeg, 'poster.jpg');
+
+                var oXhr = new XMLHttpRequest();
+                oXhr.open('POST', sWorkingFile + '?action=accept_record_poster&id=' + parseInt(iId, 10), true);
+                oXhr.send(oData);
+            }, 'image/jpeg', 0.85);
+        }
+
+        window.bxUploaderHtml5OnUploaded = function (oFile, oResponse) {
+            var eCanvas = window.bxRecordPosters[oFile.name];
+            if (!eCanvas || !oResponse || !oResponse.files)
+                return;
+
+            for (var i = 0; i < oResponse.files.length; i++) {
+                var iId = parseInt(oResponse.files[i].id || 0, 10);
+                if (iId > 0) {
+                    sendPoster(iId, eCanvas);
+                    delete window.bxRecordPosters[oFile.name];
+                    break;
+                }
+            }
+        };
+
+        function addFile() {
+            if (!oBlob) {
+                message('Record or take a picture first.');
+                return;
+            }
+
+            if ('function' !== typeof window.bxUploaderHtml5AddFiles) {
+                message('The uploader is not ready. Reload the page and try again.');
+                return;
+            }
+
+            var sName = 'record-' + (new Date().getTime()) + '.' + sExt;
+            var oFile = new File([oBlob], sName, {type: oBlob.type || 'application/octet-stream'});
+
+            if (oPoster)
+                window.bxRecordPosters[sName] = oPoster;
+
+            window.bxUploaderHtml5AddFiles([oFile]);
+            reset();
+            $('#bx-' + sType + '-preview').show();
+            message('The file is added. Fill the title, then press Submit.');
+        }
+
+        $btnStart.on('click', function (e) {
+            e.preventDefault();
+            message('');
+
+            if (!canRecord()) {
+                message('This browser has no camera or microphone support. Use the file picker above instead.');
+                return;
+            }
+
+            if ('photo' === sType) {
+                requestStream().then(function () {
+                    buttons(['take', 'switch', 'stop']);
+                }).catch(function (sText) {
+                    message(sText);
+                });
+            } else {
+                startRecording();
+            }
+        });
+
+        $btnRecord.on('click', function (e) {
+            e.preventDefault();
+            if (oRecorder && 'recording' === oRecorder.state)
+                return;
+            startRecording();
+        });
+
+        $btnTake.on('click', function (e) {
+            e.preventDefault();
+            takePhoto();
+        });
+
+        $btnStop.on('click', function (e) {
+            e.preventDefault();
+            stopRecording();
+        });
+
+        $btnSwitch.on('click', function (e) {
+            e.preventDefault();
+            sFacing = ('environment' === sFacing) ? 'user' : 'environment';
+            message('');
+            requestStream().then(function () {
+                buttons(('photo' === sType) ? ['take', 'switch', 'stop'] : ['record', 'switch', 'stop']);
+            }).catch(function (sText) {
+                message(sText);
+            });
+        });
+
+        $btnUse.on('click', function (e) {
+            e.preventDefault();
+            addFile();
+        });
+
+        $btnRetake.on('click', function (e) {
+            e.preventDefault();
+            reset();
+            message('');
+        });
+
+        $(document).on('bx-files-cleanup', function () {
+            reset();
+        });
+
+        $(window).on('pagehide beforeunload', function () {
+            stopTimer();
+            stopStream();
+        });
+
+        reset();
+        $btnStart.text('sound' === sType ? 'Start recording' : 'Start camera');
+    });
+    </script>

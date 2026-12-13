@@ -1637,6 +1637,9 @@ class BxDolFilesModule extends BxDolModule
             case 'accept_multi_html5':
                 $sCode = $oUploader->serviceAcceptHtml5FilesInfo();
                 break;
+            case 'accept_record_poster':
+                $sCode = $oUploader->serviceAcceptRecordPoster();
+                break;
             default:
                 $sCode = $oUploader->serviceAcceptUpload($sAction);
                 break;

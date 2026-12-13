@@ -472,6 +472,58 @@ class BxDolFilesUploader extends BxDolTemplate
     }
 
     /**
+     * Camera and microphone recorder. It uses the browser API and sends the
+     * result to the normal HTML5 uploader.
+     */
+    function getUploadFormRecord($aExtras)
+    {
+        $aVars = array(
+            'upload_type'  => $this->sUploadTypeLC,
+            'max_duration' => 'video' == $this->sUploadTypeLC ? 180 : 120,
+            'working_file' => bx_js_string($this->sWorkingFile, BX_ESCAPE_STR_APOS),
+        );
+
+        return $this->getUploadHtml5File($aExtras) . $this->parseHtmlByName('uploader_record.html', $aVars);
+    }
+
+    /**
+     * Save the poster image that the browser cuts from the recorded video.
+     */
+    function serviceAcceptRecordPoster()
+    {
+        header('Content-Type: text/plain; charset=utf-8');
+
+        $iId = (int)bx_get('id');
+        $sTmp = isset($_FILES['poster']['tmp_name']) ? $_FILES['poster']['tmp_name'] : '';
+        if (!$iId || !$sTmp || !is_uploaded_file($sTmp) || !getimagesize($sTmp)) {
+            echo '0';
+            exit;
+        }
+
+        $aFile = $this->oModule->_oDb->getFileInfo(array('fileId' => $iId), true);
+        if (empty($aFile) || (int)$aFile['medProfId'] != (int)$this->_getAuthorId()) {
+            echo '0';
+            exit;
+        }
+
+        $sPath = $this->oModule->_oConfig->getFilesPath();
+        foreach ($this->oModule->_oConfig->aFilesConfig as $a) {
+            if (empty($a['image']))
+                continue;
+
+            $sOut = $sPath . $iId . $a['postfix'];
+            if (!empty($a['w']) && !empty($a['h']))
+                imageResize($sTmp, $sOut, (int)$a['w'], (int)$a['h'], true, !empty($a['square']));
+            else
+                @copy($sTmp, $sOut);
+            @chmod($sOut, 0644);
+        }
+
+        echo '1';
+        exit;
+    }
+
+    /**
      * Perform file upload with all checks etc.
      * NOTE: this function sets $sTempFilename class property to the uploaded filename (without extension)
      *

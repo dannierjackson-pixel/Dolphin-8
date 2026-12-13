@@ -300,6 +300,9 @@
                                     }
                                 }
 
+                                if ('function' === typeof(window.bxUploaderHtml5OnUploaded))
+                                    window.bxUploaderHtml5OnUploaded(file, oResponse);
+
 								FU._getEl(file).removeClass('b-file_upload').addClass('b-file_completed');
                                 FU._getEl(file, '.b-progress').animate({ opacity: 0 }, 200, function (){ $(this).hide() });
 								FU._getEl(file, '.js-info').append('<b class="b-file__' + state + '">' + ('undefined' === typeof(FU.langs[error]) ? error : FU.langs[error]) + '</b>');
@@ -356,6 +359,7 @@
 				});
 			}
 
+            window.bxUploaderHtml5AddFiles = onFiles;
 
 			$(document)
 				.on('bx-files-cleanup', function () {

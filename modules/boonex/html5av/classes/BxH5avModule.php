@@ -132,11 +132,16 @@ class BxH5avModule extends BxDolModule
                     break;            
                 }    
             case STATUS_APPROVED:
-                if (file_exists($sFilesPath . $iFileId . M4V_EXTENSION)) {
+                $sVideoExt = video_getStoredExt($iFileId);
+                if ($sVideoExt) {
 
                     $sToken = getToken($iFileId);
 
-                    if (file_exists($sFilesPath . $iFileId . '.webm'))
+                    $sSourceWebm = '';
+                    $aVideoTypes = array('mp4' => 'video/mp4', 'm4v' => 'video/x-m4v', 'webm' => 'video/webm', 'flv' => 'video/x-flv');
+                    $sSourceMain = '<source type="' . $aVideoTypes[$sVideoExt] . '" src="' . BX_DOL_URL_ROOT . "flash/modules/video/get_file.php?id=" . $iFileId . "&token=" . $sToken . '&ext=' . $sVideoExt . '" />';
+
+                    if ('webm' != $sVideoExt && file_exists($sFilesPath . $iFileId . '.webm'))
                         $sSourceWebm = '<source type=\'video/webm; codecs="vp8, vorbis"\' src="' . BX_DOL_URL_ROOT . "flash/modules/video/get_file.php?id=" . $iFileId . "&ext=webm&token=" . $sToken . '" />';
 
                     $sFlash = getApplicationContent('video','player',array('id' => $iFileId, 'user' => getLoggedId(), 'password' => clear_xss($_COOKIE['memberPassword'])),true);
@@ -169,7 +174,7 @@ class BxH5avModule extends BxDolModule
                     $sPlayer = '
                         <video controls preload="metadata" autobuffer ' . $sAutoPlay . $sPoster . ' style="width:100%;' . $sStyleMaxHeight . $sCustomStyles . '" id="' . $sId . '">
                             ' . $sSourceWebm . '
-                            <source src="' . BX_DOL_URL_ROOT . "flash/modules/video/get_file.php?id=" . $iFileId . "&ext=m4v&token=" . $sToken . '" />
+                            ' . $sSourceMain . '
                             ' . (BX_H5AV_FALLBACK ? $sFlash : '<b>Can not playback media - your browser doesn\'t support HTML5 audio/video tag.</b>') . '
                         </video>
                         <script>
@@ -289,16 +294,21 @@ class BxH5avModule extends BxDolModule
                     break;
                 }                
             case STATUS_APPROVED:
-                if (file_exists($GLOBALS['sFilesPathMp3'] . $iFileId . MP3_EXTENSION)) {
+                $sAudioExt = mp3_getStoredExt($iFileId);
+                if ($sAudioExt) {
 
                     $sToken = getMp3Token($iFileId);
 
-                    if (file_exists($GLOBALS['sFilesPathMp3'] . $iFileId . '.ogg'))
+                    $sSourceOgg = '';
+                    $aAudioTypes = array('mp3' => 'audio/mpeg', 'm4a' => 'audio/mp4', 'webm' => 'audio/webm', 'ogg' => 'audio/ogg', 'wav' => 'audio/wav');
+                    $sSourceMain = '<source type="' . $aAudioTypes[$sAudioExt] . '" src="' . BX_DOL_URL_ROOT . "flash/modules/mp3/get_file.php?id=" . $iFileId . "&token=" . $sToken . '&ext=' . $sAudioExt . '" />';
+
+                    if ('ogg' != $sAudioExt && file_exists($GLOBALS['sFilesPathMp3'] . $iFileId . '.ogg'))
                         $sSourceOgg = '<source type=\'audio/ogg; codecs="vorbis"\' src="' . BX_DOL_URL_ROOT . "flash/modules/mp3/get_file.php?id=" . $iFileId . "&token=" . $sToken . '&ext=ogg" />';
 
                     $sFlash = getApplicationContent('mp3', 'player', array('id' => $iFileId, 'user' => getLoggedId(), 'password' => clear_xss($_COOKIE['memberPassword'])), true);
                     $sId = 'bx-media-' . genRndPwd(8, false);
-                    $sJs = $sSourceOgg ? // if no .ogg audio available - we need nice fallback in firefox and other browsers with no mp3 support
+                    $sJs = ($sSourceOgg || 'mp3' != $sAudioExt) ? // if no .ogg audio available - we need nice fallback in firefox and other browsers with no mp3 support
                             '' : '
                             var eMedia = document.createElement("audio");
                             if (eMedia.canPlayType && !eMedia.canPlayType("audio/mpeg")) {
@@ -318,7 +328,7 @@ class BxH5avModule extends BxDolModule
                     $sAutoPlay = $bEnableAutoplay && TRUE_VAL == getSettingValue('mp3', 'autoPlay') && class_exists('BxSoundsPageView') ? 'autoplay' : '';
                     $sPlayer = '
                         <audio controls ' . $sAutoPlay . ' preload="metadata" autobuffer style="width:100%; ' . $sCustomStyles . '" id="' . $sId . '">
-                            <source type=\'audio/mpeg; codecs="mp3"\' src="' . BX_DOL_URL_ROOT . "flash/modules/mp3/get_file.php?id=" . $iFileId . "&token=" . $sToken . '" />
+                            ' . $sSourceMain . '
                             ' . $sSourceOgg . '
                             ' . (BX_H5AV_FALLBACK ? $sFlash : '<b>Can not playback media - your browser doesn\'t support HTML5 audio/video tag.</b>') . '
                         </audio>
