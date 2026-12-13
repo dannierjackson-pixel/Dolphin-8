@@ -519,8 +519,8 @@ class BxDolFormCheckerHelper
         // init captcha object
         bx_import('BxDolCaptcha');
         $oCaptcha = BxDolCaptcha::getObjectInstance();
-        if (!$oCaptcha)
-            return false;
+        if (!$oCaptcha) // no captcha keys are set - the check is off
+            return true;
 
         // try to get "cached" value
         bx_import('BxDolSession');

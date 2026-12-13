@@ -20,8 +20,14 @@ How to install Dolphin 8 on a web host
 
 3. Make these items writable
 ----------------------------
-Use mode 755 for folders and 666 for files. If the host runs PHP as the file
-owner, 755 and 644 can be enough. The install page shows the exact list.
+The zip already stores the file modes. Most folders are 755 and most files
+are 644. The writable items in the list below are 777 for folders and 666 for
+files. If your host keeps these modes when it unzips, you do not need to chmod
+anything. If your host has no chmod tool, unzip the archive on the host, not on
+your PC, so the modes stay.
+
+If a folder is not writable, the install page shows it. Most host panels give
+a file manager with a permissions box. Use it for the item that fails.
 
 Folders:
   backup/

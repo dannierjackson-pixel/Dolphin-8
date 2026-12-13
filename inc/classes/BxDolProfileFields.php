@@ -1751,8 +1751,17 @@ EOF;
                     break;
 
                     case 'Captcha':
-                        $aInput['type'] = 'captcha';
-                        $aInput['dynamic'] = $bDynamic; 
+                        bx_import('BxDolCaptcha');
+                        $oCaptcha = BxDolCaptcha::getObjectInstance();
+                        if ($oCaptcha) {
+                            $aInput['type'] = 'captcha';
+                            $aInput['dynamic'] = $bDynamic;
+                        } else {
+                            // No reCAPTCHA keys are set. Hide the check and let the form pass.
+                            $aInput = array('type' => 'hidden', 'value' => '');
+                            $aItem['Caption'] = '';
+                            $aItem['Mandatory'] = 0;
+                        }
                     break;
 
                     case 'ProfilePhoto':

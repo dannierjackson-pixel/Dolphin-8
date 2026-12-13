@@ -35,4 +35,13 @@
 	div.wall-event-cnt div.wall-event-circle .sys-icon {
 		font-size: 22px;
 	}
+	
+	/* Phone view: no author picture in the timeline. It gives more width
+	   to the text and to the comments. The PC view keeps the picture. */
+	div.wall-event div.wall-event-owner div.thumbnail_block {
+		display: none;
+	}
+	div.wall-event-cnt {
+		margin-left: 24px;
+	}
 }
