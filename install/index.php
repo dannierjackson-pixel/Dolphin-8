@@ -236,7 +236,7 @@ if ( !defined ('BX_SKIP_INSTALL_CHECK') && file_exists( \$dir['root'] . 'install
         <div class="adm-header-content">
             <div class="adm-header-title bx-def-margin-sec-left">
                 <div class="adm-header-logo"><img src="{\$site['url']}install/images/dolphin-white.svg" /></div>
-                <div class="adm-header-text bx-def-font-h1">DOLPHIN.PRO</div>
+                <div class="adm-header-text bx-def-font-h1">DOLPHIN 8</div>
                 <div class="clear_both">&nbsp;</div>
             </div>
             <div class="clear_both">&nbsp;</div>
@@ -1107,7 +1107,7 @@ function StartInstall()
 </div>
 
 <div class="bx-install-step-startInstall-text bx-def-font-large bx-def-margin-top">
-    Dolphin {$aConf['iVersion']}.{$aConf['iPatch']} by <a href="https://www.boonex.com" target="_blank">BoonEx</a>
+    Dolphin 8 by Dannie Ray Jackson
 </div>
 
 EOF;
@@ -1198,7 +1198,7 @@ function PageHeader($sAction = '', $sError = '')
         <div class="adm-header-content">
             <div class="adm-header-title bx-def-margin-sec-left">
                 <div class="adm-header-logo"><img src="images/dolphin-white.svg" /></div>
-                <div class="adm-header-text bx-def-font-h1">DOLPHIN.PRO</div>
+                <div class="adm-header-text bx-def-font-h1">DOLPHIN 8</div>
                 <div class="clear_both">&nbsp;</div>
             </div>
             <div id="bx-install-top-menu" class="bx-def-font-large">
