@@ -1175,7 +1175,7 @@ INSERT INTO `sys_options` VALUES
 ('sys_template_page_width_max', '1600', @iCatTemplate, 'Maximal allowed page width (pixels)', 'digit', '', '', 60, ''),
 ('ext_nav_menu_enabled', 'on', @iCatTemplate, 'Enable member menu', 'checkbox', '', '', 70, ''),
 ('ext_nav_menu_top_position', 'bottom', @iCatTemplate, 'Default position of member menu', 'select', '', '', 80, 'top,bottom,static'),
-('theme_css_template', 'sky', @iCatTemplate, 'Theme that the theme fields and the page background belong to (folder name without tmpl_)', 'text', '', '', 85, ''),
+('theme_css_template', 'sky', 0, 'Theme that the theme fields and the page background belong to (folder name without tmpl_). Set it with the Theme list on Templates > Settings, not by hand', 'text', '', '', 85, ''),
 ('theme_header_bar_image', '', @iCatTemplate, 'Header bar image (path or address). The image repeats across the bar. Leave empty for no image', 'text', '', '', 90, ''),
 ('theme_header_bar_color', '', @iCatTemplate, 'Header bar colour (for example #ffffff). Leave empty to keep the template colour', 'text', '', '', 100, ''),
 ('theme_body_color', '', @iCatTemplate, 'Page background colour (for example #f0f0f0). Leave empty to keep the template colour', 'text', '', '', 110, ''),

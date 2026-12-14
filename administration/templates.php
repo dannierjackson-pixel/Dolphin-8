@@ -312,8 +312,13 @@ function _getBackgroundForm()
     $sTheme = trim((string)getParam('theme_css_template'));
     $aTemplates = get_templates_array();
 
-    if (!$sTheme || !isset($aTemplates[$sTheme]))
+    // A wrong or empty name stops the theme fields. Put the Sky theme back and
+    // store it, so the page reads the same next time.
+    if (!$sTheme || !isset($aTemplates[$sTheme])) {
         $sTheme = isset($aTemplates['sky']) ? 'sky' : key($aTemplates);
+        if ($sTheme)
+            setParam('theme_css_template', $sTheme);
+    }
 
     if (isset($_POST['save_background'])) {
         $aModes = array('tile', 'full', 'center');
