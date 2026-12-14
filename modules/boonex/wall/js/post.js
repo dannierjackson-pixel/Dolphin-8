@@ -60,6 +60,73 @@ BxWallPost.prototype.postSubmit = function(oForm) {
     return true;
 };
 
+/**
+ * Put the text of a post in the editor, so the author can change it.
+ */
+BxWallPost.prototype.editPost = function(iPostId) {
+    var $this = this;
+    var aLabels = window.oWallPostLabels || {save: 'Save', cancel: 'Cancel', submit: 'Submit'};
+
+    var oData = this._getDefaultData();
+    oData['WallPostId'] = iPostId;
+
+    jQuery.post(
+        this._sActionsUrl + 'get_post_text/',
+        oData,
+        function(sContent) {
+            if(!jQuery.trim(sContent).length)
+                return;
+
+            var oForm = jQuery('#WallPostText');
+            if(!oForm.length)
+                return;
+
+            if(window.tinymce && tinymce.get('wall_post_text'))
+                tinymce.get('wall_post_text').setContent(sContent);
+            else
+                oForm.find('textarea[name=content]').val(sContent);
+
+            oForm.find('input[name=WallPostAction]').val('edit');
+            if(!oForm.find('input[name=WallPostId]').length)
+                oForm.append('<input type="hidden" name="WallPostId" value="" />');
+            oForm.find('input[name=WallPostId]').val(iPostId);
+
+            var oSubmit = oForm.find('input[type=submit]');
+            oSubmit.val(aLabels.save);
+
+            if(!oForm.find('a.wall-post-cancel').length) {
+                oSubmit.after('<a class="wall-post-cancel" href="javascript:void(0)">' + aLabels.cancel + '</a>');
+                oForm.find('a.wall-post-cancel').on('click', function() {
+                    $this.cancelEdit();
+                });
+            }
+
+            jQuery('html, body').animate({scrollTop: oForm.offset().top - 20}, 300);
+        }
+    );
+};
+
+/**
+ * Leave the edit mode and empty the editor.
+ */
+BxWallPost.prototype.cancelEdit = function() {
+    var aLabels = window.oWallPostLabels || {save: 'Save', cancel: 'Cancel', submit: 'Submit'};
+
+    var oForm = jQuery('#WallPostText');
+    if(!oForm.length)
+        return;
+
+    oForm.find('input[name=WallPostAction]').val('post');
+    oForm.find('input[name=WallPostId]').remove();
+    oForm.find('input[type=submit]').val(aLabels.submit);
+    oForm.find('a.wall-post-cancel').remove();
+
+    if(window.tinymce && tinymce.get('wall_post_text'))
+        tinymce.get('wall_post_text').setContent('');
+    else
+        oForm.find('textarea[name=content]').val('');
+};
+
 BxWallPost.prototype.loading = function(bShow) {
 	$('#' + this._aHtmlIds['loading']).bx_loading(bShow);
 };

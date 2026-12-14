@@ -17,6 +17,8 @@ CREATE TABLE IF NOT EXISTS `bx_pages_main` (
   `Category` varchar(64) NOT NULL default '',
   `Description` text NOT NULL,
   `Logo` varchar(255) NOT NULL default '',
+  `Avatar` varchar(255) NOT NULL default '',
+  `Cover` varchar(255) NOT NULL default '',
   `Uri` varchar(255) NOT NULL default '',
   `Date` int(11) NOT NULL default '0',
   `Views` int(11) NOT NULL default '0',
@@ -25,6 +27,24 @@ CREATE TABLE IF NOT EXISTS `bx_pages_main` (
   KEY `Owner` (`Owner`),
   KEY `Kind` (`Kind`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- An older site has the table without the two picture columns. Add them.
+-- A second run says "Duplicate column name". That error is safe to ignore.
+ALTER TABLE `bx_pages_main` ADD COLUMN `Avatar` varchar(255) NOT NULL default '' AFTER `Logo`;
+ALTER TABLE `bx_pages_main` ADD COLUMN `Cover` varchar(255) NOT NULL default '' AFTER `Avatar`;
+
+-- Page Builder: business page and band page
+INSERT IGNORE INTO `sys_page_compose_pages` (`Name`, `Title`, `Order`, `System`) VALUES
+('bx_pages_business_view', 'Business Page', 30, 0),
+('bx_pages_band_view', 'Band Page', 31, 0);
+
+INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
+SELECT 'bx_pages_business_view', '1140px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 100, 'non,memb', 0, 0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_business_view');
+
+INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
+SELECT 'bx_pages_band_view', '1140px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 100, 'non,memb', 0, 0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_band_view');
 
 -- module row
 INSERT IGNORE INTO `sys_modules` (`title`, `vendor`, `version`, `update_url`, `path`, `uri`, `class_prefix`, `db_prefix`, `dependencies`, `date`) VALUES
@@ -90,6 +110,11 @@ INSERT INTO `bx_pages_lang` (`k`, `v`) VALUES
 ('_bx_pages_description_err', 'The text should be up to {0} symbols in length'),
 ('_bx_pages_logo', 'Logo'),
 ('_bx_pages_logo_err', 'The logo must be a JPG, PNG or GIF picture up to 3 MB.'),
+('_bx_pages_avatar', 'Profile picture'),
+('_bx_pages_avatar_err', 'The profile picture must be a JPG, PNG or GIF picture up to 3 MB.'),
+('_bx_pages_cover', 'Cover photo'),
+('_bx_pages_cover_err', 'The cover photo must be a JPG, PNG or GIF picture up to 3 MB.'),
+('_bx_pages_page_block', 'Page'),
 ('_bx_pages_owner', 'Owner'),
 ('_bx_pages_date', 'Added'),
 ('_bx_pages_views', 'Views'),

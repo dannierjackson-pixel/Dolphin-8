@@ -17,7 +17,7 @@ class BxBaseEditorTinyMCE extends BxDolEditor
     /**
      * Common initialization params
      */
-    protected static $CONF_COMMON = "
+    protected static $CONF_COMMON = <<<'BXCONF'
                     jQuery('{bx_var_selector}').tinymce({
                         {bx_var_custom_init}
                         {bx_var_custom_conf}
@@ -27,9 +27,77 @@ class BxBaseEditorTinyMCE extends BxDolEditor
                         language_url: '{bx_url_tinymce}langs/{bx_var_lang}.js',
                         content_css: '{bx_var_css_path}',
                         entity_encoding: 'raw',
-                        browser_spellcheck: true
+                        browser_spellcheck: true,
+                        image_title: true,
+                        image_advtab: true,
+                        content_style: 'img{max-width:100%;height:auto}',
+                        file_picker_callback: function (cb, value, meta) {
+                            var oEditor = this;
+
+                            //--- A picture is uploaded from the computer, not only linked.
+                            if (meta.filetype != 'image') {
+                                var sUrl = window.prompt('Enter the web address (URL) of the file:', value || '');
+                                if (sUrl)
+                                    cb(sUrl, {});
+                                return;
+                            }
+
+                            var sStamp = new Date().getTime();
+                            var sInputId = 'bx-photo-file-' + sStamp;
+                            var sMsgId = 'bx-photo-msg-' + sStamp;
+
+                            var oDialog = oEditor.windowManager.open({
+                                title: 'Upload a picture',
+                                body: [{
+                                    type: 'container',
+                                    html: '<input type="file" id="' + sInputId + '" accept="image/*" style="margin-bottom:8px" />'
+                                        + '<div id="' + sMsgId + '" style="color:#c00"></div>'
+                                }],
+                                buttons: [
+                                    {text: 'Cancel', onclick: function () { try { oDialog.close(); } catch (e) {} }},
+                                    {text: 'Upload', subtype: 'primary', onclick: function () {
+                                        var elInput = document.getElementById(sInputId);
+                                        var elMsg = document.getElementById(sMsgId);
+                                        if (!elInput || !elInput.files || !elInput.files.length) {
+                                            if (elMsg)
+                                                elMsg.innerHTML = 'Choose a picture first.';
+                                            return;
+                                        }
+
+                                        var oFile = elInput.files[0];
+                                        var oData = new FormData();
+                                        oData.append('file', oFile);
+
+                                        var oXhr = new XMLHttpRequest();
+                                        oXhr.open('POST', '{bx_url_root}post_photo_upload.php', true);
+                                        oXhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+                                        if (elMsg)
+                                            elMsg.innerHTML = 'Uploading...';
+
+                                        oXhr.onload = function () {
+                                            var aAnswer = null;
+                                            try { aAnswer = JSON.parse(oXhr.responseText); } catch (e) { aAnswer = null; }
+
+                                            if (aAnswer && aAnswer.location) {
+                                                try { oDialog.close(); } catch (e) {}
+                                                var sName = aAnswer.title || oFile.name;
+                                                cb(aAnswer.location, {alt: sName, title: sName});
+                                            } else if (elMsg) {
+                                                elMsg.innerHTML = (aAnswer && aAnswer.error) ? aAnswer.error : 'The picture was not saved.';
+                                            }
+                                        };
+                                        oXhr.onerror = function () {
+                                            if (elMsg)
+                                                elMsg.innerHTML = 'The picture was not saved.';
+                                        };
+
+                                        oXhr.send(oData);
+                                    }}
+                                ]
+                            });
+                        }
                     });
-    ";
+BXCONF;
 
     /**
      * Standard view initialization params

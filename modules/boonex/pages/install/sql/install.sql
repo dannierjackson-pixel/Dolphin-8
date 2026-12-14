@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]main` (
   `Category` varchar(64) NOT NULL default '',
   `Description` text NOT NULL,
   `Logo` varchar(255) NOT NULL default '',
+  `Avatar` varchar(255) NOT NULL default '',
+  `Cover` varchar(255) NOT NULL default '',
   `Uri` varchar(255) NOT NULL default '',
   `Date` int(11) NOT NULL default '0',
   `Views` int(11) NOT NULL default '0',

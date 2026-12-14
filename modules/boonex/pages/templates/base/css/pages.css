@@ -26,14 +26,63 @@
     line-height: 18px;
 }
 
-.bx-pages-view-logo {
-    float: left;
-    margin-right: 20px;
+/*--- Page header: cover photo and profile picture ---*/
+
+.bx-pages-view-cover-wrap {
+    margin-bottom: 0;
 }
 
-.bx-pages-view-logo img {
+.bx-pages-view-cover {
+    width: 100%;
+    height: 240px;
+    background-color: #e9eef3;
+    background-size: cover;
+    background-position: center center;
+    background-repeat: no-repeat;
+    border-radius: 6px;
+}
+
+.bx-pages-view-cover-empty {
+    background-image: linear-gradient(135deg, #eef2f6 0%, #dfe6ee 100%);
+}
+
+.bx-pages-view-head {
+    position: relative;
+    min-height: 90px;
+}
+
+.bx-pages-view-avatar {
+    float: left;
+    width: 130px;
+    height: 130px;
+    margin: -55px 20px 0 20px;
+    border: 4px solid #ffffff;
+    border-radius: 8px;
+    background-color: #ffffff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+    overflow: hidden;
+    position: relative;
+    z-index: 2;
+}
+
+.bx-pages-view-avatar img {
     display: block;
-    border-radius: 4px;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.bx-pages-avatar-empty {
+    width: 100% !important;
+    height: 100% !important;
+    line-height: 130px !important;
+    font-size: 40px;
+    border-radius: 0;
+}
+
+.bx-pages-view-info {
+    padding: 10px 0 0 0;
+    overflow: hidden;
 }
 
 .bx-pages-view-title {
@@ -52,8 +101,40 @@
     line-height: 20px;
 }
 
+.bx-pages-view-links {
+    margin-top: 8px;
+}
+
 .bx-pages-view-links a {
     margin-right: 8px;
+}
+
+/*--- Edit page: current pictures ---*/
+
+.bx-pages-edit-media {
+    margin-bottom: 15px;
+}
+
+.bx-pages-edit-media span {
+    display: block;
+    margin-bottom: 4px;
+    color: #777777;
+}
+
+.bx-pages-edit-avatar {
+    display: block;
+    width: 130px;
+    height: 130px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.bx-pages-edit-cover {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    border-radius: 6px;
 }
 
 .bx-pages-edit-logo {
@@ -84,4 +165,25 @@
     padding: 6px 8px;
     text-align: left;
     border-bottom: 1px solid #e6e6e6;
+}
+
+@media (max-width: 600px) {
+    .bx-pages-view-cover {
+        height: 150px;
+    }
+
+    .bx-pages-view-avatar {
+        width: 90px;
+        height: 90px;
+        margin: -40px 12px 0 12px;
+    }
+
+    .bx-pages-avatar-empty {
+        line-height: 90px !important;
+        font-size: 28px;
+    }
+
+    .bx-pages-view-title {
+        font-size: 18px;
+    }
 }

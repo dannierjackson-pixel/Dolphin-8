@@ -41,6 +41,40 @@ div.wall_text div.input_wrapper_textarea {
     float: none;
 }
 
+/*--- Post page: Post mark, Edit button, full timeline link ---*/
+span.wall-tag-post {
+    display: inline-block;
+    margin: 0px 6px 0px 0px;
+    padding: 1px 6px;
+
+    background-color: #4a8bc2;
+    border-radius: 3px;
+
+    color: #ffffff;
+    font-size: 10px;
+    line-height: 14px;
+    text-transform: uppercase;
+}
+div.wall-post-edit {
+    margin-top: 6px;
+    text-align: right;
+}
+a.wall-post-cancel {
+    display: inline-block;
+    margin-left: 10px;
+
+    font-size: 12px;
+    line-height: 24px;
+}
+div.wall-view-full {
+    margin-bottom: 10px;
+    text-align: right;
+}
+div.wall-post-page img {
+    max-width: 100%;
+    height: auto;
+}
+
 /*--- Post Form Styles ---*/
 form.wall-post-event {
     position: relative;

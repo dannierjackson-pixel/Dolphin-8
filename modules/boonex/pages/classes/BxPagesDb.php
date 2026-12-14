@@ -97,15 +97,28 @@ class BxPagesDb extends BxDolModuleDb
     }
 
     /**
+     * Save the picture address of a page in one column.
+     * @param string $sColumn one of Logo, Avatar, Cover
+     */
+    function setMedia($iId, $sColumn, $sPath)
+    {
+        $aColumns = array('Logo', 'Avatar', 'Cover');
+        if (!in_array($sColumn, $aColumns))
+            return false;
+
+        return $this->query("UPDATE `" . BX_PAGES_TABLE . "` SET `" . $sColumn . "` = ? WHERE `ID` = ?", array($sPath, (int)$iId));
+    }
+
+    /**
      * Save the logo address of a page.
      */
     function setLogo($iId, $sLogo)
     {
-        return $this->query("UPDATE `" . BX_PAGES_TABLE . "` SET `Logo` = ? WHERE `ID` = ?", array($sLogo, (int)$iId));
+        return $this->setMedia($iId, 'Logo', $sLogo);
     }
 
     /**
-     * Delete a page and its logo file.
+     * Delete a page and its pictures.
      */
     function deletePage($iId)
     {
@@ -113,8 +126,10 @@ class BxPagesDb extends BxDolModuleDb
         if (!$aPage)
             return false;
 
-        if (!empty($aPage['Logo']))
-            @unlink(BX_DIRECTORY_PATH_ROOT . $aPage['Logo']);
+        foreach (array('Logo', 'Avatar', 'Cover') as $sColumn) {
+            if (!empty($aPage[$sColumn]))
+                @unlink(BX_DIRECTORY_PATH_ROOT . $aPage[$sColumn]);
+        }
 
         return $this->query("DELETE FROM `" . BX_PAGES_TABLE . "` WHERE `ID` = ? LIMIT 1", array((int)$iId));
     }

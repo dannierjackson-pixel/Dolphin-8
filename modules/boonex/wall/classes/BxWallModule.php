@@ -103,6 +103,10 @@ class BxWallModule extends BxDolModule
     {
     	$sJsObject = $this->_oConfig->getJsObject('post');
 
+        //--- A post that the author changes keeps its place in the list.
+        if(isset($_POST['WallPostAction']) && $_POST['WallPostAction'] == 'edit')
+            return $this->_editPost();
+
         $sResult = "parent." . $sJsObject . ".loading(false);\n";
 
         $this->_iOwnerId = (int)$_POST['WallOwnerId'];
@@ -221,6 +225,92 @@ class BxWallModule extends BxDolModule
         } else
             return json_encode(array('code' => 2));
     }
+    /**
+     * Save a post that the author changed.
+     * Only the author of a text post can change it.
+     *
+     * @return string with JavaScript code.
+     */
+    function _editPost()
+    {
+    	$sJsObject = $this->_oConfig->getJsObject('post');
+
+        $iId = isset($_POST['WallPostId']) ? (int)$_POST['WallPostId'] : 0;
+        $aEvent = $iId ? $this->_oDb->getEvents(array('browse' => 'id', 'object_id' => $iId)) : array();
+
+        $sError = '';
+        if(empty($aEvent))
+            $sError = _t('_wall_msg_no_results');
+        else if(!isLogged() || ((int)$aEvent['object_id'] != $this->_getAuthorId() && !isAdmin()))
+            $sError = _t('_wall_msg_not_author');
+        else if($aEvent['type'] != $this->_oConfig->getCommonPostPrefix() . BX_WALL_PARSE_TYPE_TEXT)
+            $sError = _t('_wall_msg_not_editable');
+
+        $sContent = isset($_POST['content']) ? trim($_POST['content']) : '';
+        if(empty($sError) && trim(str_replace('&nbsp;', ' ', strip_tags($sContent))) == '')
+            $sError = _t('_wall_msg_text_empty_message');
+
+        if(!empty($sError))
+            return '<script>parent.' . $sJsObject . '.loading(false); alert(\'' . bx_js_string($sError) . '\');</script>';
+
+        //--- The wall page sends HTML from the editor. A plain text box sends plain text.
+        $bHtml = $sContent != strip_tags($sContent);
+        if($bHtml)
+            $sContent = clear_xss($sContent);
+        else
+            $sContent = nl2br(strip_tags($sContent));
+
+        $sHtml = $this->_oTemplate->parseHtmlByName('common_text.html', array(
+            'content' => $sContent,
+            'bx_if:show_more' => array(
+                'condition' => false,
+                'content' => array(
+                    'js_object' => $this->_oConfig->getJsObject('view'),
+                    'post_content_more' => ''
+                )
+            ),
+        ));
+
+        //--- Keep the "Post" mark when the post was made on the Post page.
+        if(strpos($aEvent['content'], 'wall-post-page') !== false)
+            $sHtml = '<div class="wall-post-page">' . $sHtml . '</div>';
+
+        $this->_oDb->updateEvent(array(
+            'content' => process_db_input($sHtml, BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION),
+            'description' => process_db_input(trim(strip_tags($sContent)), BX_TAGS_STRIP),
+        ), $iId);
+
+        return '<script>parent.location.reload();</script>';
+    }
+
+    /**
+     * Send the text of a post to the editor, so the author can change it.
+     *
+     * @return string with the text of the post.
+     */
+    function actionGetPostText()
+    {
+        $iId = isset($_POST['WallPostId']) ? (int)$_POST['WallPostId'] : 0;
+        $aEvent = $iId ? $this->_oDb->getEvents(array('browse' => 'id', 'object_id' => $iId)) : array();
+
+        header('Content-Type: text/html; charset=utf-8');
+
+        if(empty($aEvent) || !isLogged() || (int)$aEvent['object_id'] != $this->_getAuthorId())
+            return '';
+        if($aEvent['type'] != $this->_oConfig->getCommonPostPrefix() . BX_WALL_PARSE_TYPE_TEXT)
+            return '';
+
+        $sContent = $aEvent['content'];
+
+        //--- Throw away the part that the list adds: the "see more" link and the wrappers.
+        $sContent = preg_replace('/<span class="wall-content-see-more">.*?<\/span>/s', '', $sContent);
+        $sContent = preg_replace('/<span style="display:none;">.*?<\/span>/s', '', $sContent);
+        $sContent = preg_replace('/^.*?<div class="wall-post-text">/s', '', $sContent);
+        $sContent = preg_replace('/(<\/div>\s*)+$/', '', $sContent);
+
+        echo trim($sContent);
+    }
+
     /**
      * Get post content.
      *
@@ -645,18 +735,20 @@ class BxWallModule extends BxDolModule
         $oSubscription = BxDolSubscription::getInstance();
         $aButton = $oSubscription->getButton($this->_getAuthorId(), 'bx_wall', '', $this->_iOwnerId);
 
-        $aTopMenu = array(
-            'wall-view-all' => array('href' => 'javascript:void(0)', 'onclick' => 'javascript:' . $sJsObject . '.changeFilter(this)', 'title' => _t('_wall_view_all'), 'active' => 1),
-            'wall-view-owner' => array('href' => 'javascript:void(0)', 'onclick' => 'javascript:' . $sJsObject . '.changeFilter(this)', 'title' => _t('_wall_view_owner', getNickName($aOwner['id']))),
-            'wall-view-other' => array('href' => 'javascript:void(0)', 'onclick' => 'javascript:' . $sJsObject . '.changeFilter(this)', 'title' => _t('_wall_view_other')),
-            'wall-get-rss' => array('href' => BX_DOL_URL_ROOT . $this->_oConfig->getBaseUri() . 'rss/' . $aOwner['username'] . '/', 'target' => '_blank', 'title' => _t('_wall_get_rss')),
-            'wall-subscription' => array('href' => 'javascript:void(0);', 'onclick' => 'javascript:' . $aButton['script'] . '', 'title' => $aButton['title']),
-        );
-
         if($iStart == -1)
            $iStart = 0;
         if($iPerPage == -1)
            $iPerPage = $this->_oConfig->getPerPage('profile');
+        if(empty($sFilter))
+            $sFilter = BX_WALL_FILTER_ALL;
+
+        $aTopMenu = array(
+            'wall-view-all' => array('href' => 'javascript:void(0)', 'onclick' => 'javascript:' . $sJsObject . '.changeFilter(this)', 'title' => _t('_wall_view_all'), 'active' => $sFilter == BX_WALL_FILTER_ALL ? 1 : 0),
+            'wall-view-owner' => array('href' => 'javascript:void(0)', 'onclick' => 'javascript:' . $sJsObject . '.changeFilter(this)', 'title' => _t('_wall_view_owner', getNickName($aOwner['id'])), 'active' => $sFilter == BX_WALL_FILTER_OWNER ? 1 : 0),
+            'wall-view-other' => array('href' => 'javascript:void(0)', 'onclick' => 'javascript:' . $sJsObject . '.changeFilter(this)', 'title' => _t('_wall_view_other'), 'active' => $sFilter == BX_WALL_FILTER_OTHER ? 1 : 0),
+            'wall-get-rss' => array('href' => BX_DOL_URL_ROOT . $this->_oConfig->getBaseUri() . 'rss/' . $aOwner['username'] . '/', 'target' => '_blank', 'title' => _t('_wall_get_rss')),
+            'wall-subscription' => array('href' => 'javascript:void(0);', 'onclick' => 'javascript:' . $aButton['script'] . '', 'title' => $aButton['title']),
+        );
         if(empty($sFilter))
             $sFilter = BX_WALL_FILTER_ALL;
 
@@ -877,7 +969,8 @@ class BxWallModule extends BxDolModule
         $sLangKey = '';
         switch ($sAction) {
             case 'post':
-                $sLangKey = '_wall_spy_post';
+                //--- A post from the Post page shows as a Post in the news feed.
+                $sLangKey = strpos($aEvent['content'], 'wall-post-page') !== false ? '_wall_spy_new_post' : '_wall_spy_post';
                 break;
 			case 'repost':
                 $sLangKey = '_wall_spy_repost';
@@ -1043,20 +1136,27 @@ class BxWallModule extends BxDolModule
 			}
 		}
 
-        return array(
-            'code' => 0,
-            'object_id' => $aOwner['id'],
-            'content' => $this->_oTemplate->parseHtmlByName('common_text.html', array(
-                'content' => $sContent,
-        		'bx_if:show_more' => array(
+        $sHtml = $this->_oTemplate->parseHtmlByName('common_text.html', array(
+            'content' => $sContent,
+    		'bx_if:show_more' => array(
 					'condition' => !empty($sContentMore),
 					'content' => array(
 						'js_object' => $sJsObject,
 						'post_content_more' => $sContentMore
 					)
 				),
-            )),
-            'title' => _t('_wall_added_title_text', getNickName($aOwner['id'])),
+        ));
+
+        //--- A post from the Post page carries a mark, so the site shows it as a Post.
+        $bPostPage = !empty($_POST['WallPostIsPost']);
+        if($bPostPage)
+            $sHtml = '<div class="wall-post-page">' . $sHtml . '</div>';
+
+        return array(
+            'code' => 0,
+            'object_id' => $aOwner['id'],
+            'content' => $sHtml,
+            'title' => _t($bPostPage ? '_wall_added_title_post' : '_wall_added_title_text', getNickName($aOwner['id'])),
             'description' => trim(strip_tags($sContent))
         );
     }
@@ -1241,6 +1341,15 @@ class BxWallModule extends BxDolModule
     		return '';
 
     	$aForm = $this->$sGetFormArrayMethod();
+
+        //--- The Post page marks its posts, so the news feed can show them as a Post.
+        if($bEditor)
+            $aForm['inputs']['WallPostIsPost'] = array(
+                'type' => 'hidden',
+                'name' => 'WallPostIsPost',
+                'value' => '1',
+            );
+
         $oForm = new BxTemplFormView($aForm);
         $sCode = $oForm->getCode();
 
@@ -1249,6 +1358,9 @@ class BxWallModule extends BxDolModule
             $oEditor = BxDolEditor::getObjectInstance();
             if($oEditor)
                 $sCode .= $oEditor->attachEditor('#WallPostText textarea[name=content]', BX_EDITOR_STANDARD);
+
+            //--- The buttons that the edit mode of a post uses.
+            $sCode .= '<script>var oWallPostLabels = {save: "' . bx_js_string(_t('_wall_save')) . '", cancel: "' . bx_js_string(_t('_wall_cancel')) . '", submit: "' . bx_js_string(_t('_wall_post')) . '"};</script>';
         }
 
         return $sCode;

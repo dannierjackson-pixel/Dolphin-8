@@ -183,7 +183,16 @@ class BxWallTemplate extends BxDolModuleTemplate
         		$aResult['content'] = bx_linkify_html($aEvent['content'], 'class="' . BX_DOL_LINK_CLASS . '"');
 
         		$sTmplName = 'common';
-        		$aTmplVars['cpt_added_new'] = _t('_wall_added_' . $sEventType);
+
+        		//--- A post from the Post page shows as a Post.
+        		$bPostPage = strpos($aEvent['content'], 'wall-post-page') !== false;
+        		$aTmplVars['cpt_added_new'] = _t($bPostPage ? '_wall_added_post' : '_wall_added_text');
+        		if($bPostPage)
+        			$aResult['content'] = '<span class="wall-tag-post">' . _t('_wall_tag_post') . '</span>' . $aResult['content'];
+
+        		//--- The author can change his own text in the editor on the Post page.
+        		if(isLogged() && (int)$aEvent['object_id'] == getLoggedId() && strpos($_SERVER['REQUEST_URI'], $this->_oConfig->getBaseUri()) !== false)
+        			$aResult['content'] .= '<div class="wall-post-edit"><a class="bx-btn bx-btn-small" href="javascript:void(0)" onclick="javascript:if(window.oWallPost)oWallPost.editPost(' . (int)$aEvent['id'] . ');">' . _t('_wall_edit') . '</a></div>';
         		break;
 
 			case BX_WALL_PARSE_TYPE_LINK:

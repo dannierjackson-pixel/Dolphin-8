@@ -100,7 +100,8 @@ class BxPagesModule extends BxDolModule
         $sKindCaption = _t($aPage['Kind'] == 'band' ? '_bx_pages_kind_band' : '_bx_pages_kind_business');
 
         $sContent = $this->_oTemplate->parseHtmlByName('view.html', array(
-            'logo' => $this->_logoHtml($aPage, 200),
+            'cover' => $this->_coverHtml($aPage),
+            'avatar' => $this->_avatarHtml($aPage),
             'title' => htmlspecialchars_adv($aPage['Title']),
             'kind' => $sKindCaption,
             'category' => htmlspecialchars_adv($aPage['Category']),
@@ -112,7 +113,7 @@ class BxPagesModule extends BxDolModule
         ));
 
         $this->_oTemplate->addCss('pages.css');
-        $this->_oTemplate->defaultPage(htmlspecialchars_adv($aPage['Title']), DesignBoxContent($sKindCaption, $sContent));
+        $this->_oTemplate->defaultPage(htmlspecialchars_adv($aPage['Title']), $this->_viewPageCode($aPage, $sContent));
     }
 
     /**
@@ -213,10 +214,17 @@ class BxPagesModule extends BxDolModule
             'db' => array('pass' => 'Xss', 'params' => array()),
         );
 
-        $aInputs['Logo'] = array(
+        $aInputs['Avatar'] = array(
             'type' => 'file',
-            'name' => 'Logo',
-            'caption' => _t('_bx_pages_logo'),
+            'name' => 'Avatar',
+            'caption' => _t('_bx_pages_avatar'),
+            'attrs' => array('accept' => 'image/*'),
+        );
+
+        $aInputs['Cover'] = array(
+            'type' => 'file',
+            'name' => 'Cover',
+            'caption' => _t('_bx_pages_cover'),
             'attrs' => array('accept' => 'image/*'),
         );
 
@@ -249,13 +257,17 @@ class BxPagesModule extends BxDolModule
         $sCode = '';
         if ($oForm->isSubmittedAndValid()) {
 
-            //--- Check the logo before anything is saved.
-            $sLogoErr = $this->_checkLogo();
-            if ($sLogoErr) {
-                $sCode = MsgBox($sLogoErr, 1);
+            //--- Check the pictures before anything is saved.
+            $sPicErr = $this->_checkImage('Avatar');
+            if (!$sPicErr)
+                $sPicErr = $this->_checkImage('Cover');
+
+            if ($sPicErr) {
+                $sCode = MsgBox($sPicErr, 1);
             } elseif ($iId) {
                 $oForm->update($iId);
-                $this->_saveLogo($iId);
+                $this->_saveImage('Avatar', $iId, 'Avatar', 200, 200, true);
+                $this->_saveImage('Cover', $iId, 'Cover', 1200, 400);
 
                 header('Location: ' . $this->_viewUrl($iId));
                 exit;
@@ -267,7 +279,8 @@ class BxPagesModule extends BxDolModule
                 ));
 
                 if ($iNewId) {
-                    $this->_saveLogo($iNewId);
+                    $this->_saveImage('Avatar', $iNewId, 'Avatar', 200, 200, true);
+                    $this->_saveImage('Cover', $iNewId, 'Cover', 1200, 400);
 
                     header('Location: ' . $this->_viewUrl($iNewId));
                     exit;
@@ -277,8 +290,14 @@ class BxPagesModule extends BxDolModule
             }
         }
 
-        if ($iId && !empty($aPage['Logo']) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage['Logo']))
-            $sCode .= '<div class="bx-pages-edit-logo"><img src="' . BX_DOL_URL_ROOT . $aPage['Logo'] . '" alt="" /></div>';
+        if ($iId) {
+            $sAvatarUrl = $this->_avatarUrl($aPage);
+            if ($sAvatarUrl)
+                $sCode .= '<div class="bx-pages-edit-media"><span class="bx-def-font-small">' . _t('_bx_pages_avatar') . '</span><img class="bx-pages-edit-avatar" src="' . $sAvatarUrl . '" alt="" /></div>';
+
+            if (!empty($aPage['Cover']) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage['Cover']))
+                $sCode .= '<div class="bx-pages-edit-media"><span class="bx-def-font-small">' . _t('_bx_pages_cover') . '</span><img class="bx-pages-edit-cover" src="' . BX_DOL_URL_ROOT . $aPage['Cover'] . '" alt="" /></div>';
+        }
 
         $sCode .= $oForm->getCode();
 
@@ -451,10 +470,67 @@ class BxPagesModule extends BxDolModule
     {
         $iSize = (int)$iSize;
 
-        if (!empty($aPage['Logo']) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage['Logo']))
-            return '<img src="' . BX_DOL_URL_ROOT . $aPage['Logo'] . '" width="' . $iSize . '" alt="" />';
+        $sUrl = $this->_avatarUrl($aPage);
+        if ($sUrl)
+            return '<img src="' . $sUrl . '" width="' . $iSize . '" alt="" />';
 
         return '<div class="bx-pages-no-logo" style="width:' . $iSize . 'px;height:' . $iSize . 'px;"><i class="sys-icon flag"></i></div>';
+    }
+
+    /**
+     * Web address of the profile picture of a page.
+     * Old pages have a logo only. The avatar wins when both are set.
+     * @return string empty string when the page has no picture
+     */
+    function _avatarUrl($aPage)
+    {
+        foreach (array('Avatar', 'Logo') as $sColumn) {
+            if (!empty($aPage[$sColumn]) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage[$sColumn]))
+                return BX_DOL_URL_ROOT . $aPage[$sColumn];
+        }
+
+        return '';
+    }
+
+    /**
+     * Profile picture of a page for the page header.
+     */
+    function _avatarHtml($aPage)
+    {
+        $sUrl = $this->_avatarUrl($aPage);
+        if ($sUrl)
+            return '<img src="' . $sUrl . '" alt="" />';
+
+        return '<div class="bx-pages-no-logo bx-pages-avatar-empty"><i class="sys-icon flag"></i></div>';
+    }
+
+    /**
+     * Cover photo of a page for the page header.
+     */
+    function _coverHtml($aPage)
+    {
+        if (!empty($aPage['Cover']) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage['Cover']))
+            return '<div class="bx-pages-view-cover" style="background-image:url(\'' . bx_html_attribute(BX_DOL_URL_ROOT . $aPage['Cover']) . '\');"></div>';
+
+        return '<div class="bx-pages-view-cover bx-pages-view-cover-empty"></div>';
+    }
+
+    /**
+     * Show the page through the Page Builder, so admin blocks appear.
+     * When the page has no built blocks, show the page as it is.
+     */
+    function _viewPageCode($aPage, $sContent)
+    {
+        require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolPageView.php');
+        require_once(dirname(__FILE__) . '/BxPagesPageView.php');
+
+        $sPageName = $aPage['Kind'] == 'band' ? 'bx_pages_band_view' : 'bx_pages_business_view';
+
+        $oPageView = new BxPagesPageView($sPageName, $sContent);
+
+        $sCode = $oPageView->isLoaded() ? $oPageView->getCode() : '';
+
+        return $sCode ? $sCode : $sContent;
     }
 
     /**
@@ -466,33 +542,41 @@ class BxPagesModule extends BxDolModule
     }
 
     /**
-     * Check the uploaded logo before the page is saved.
+     * Check one uploaded picture before the page is saved.
      * @return string error text, or empty string when all is well
      */
-    function _checkLogo()
+    function _checkImage($sField)
     {
-        if (empty($_FILES['Logo']) || !is_array($_FILES['Logo']))
+        if (empty($_FILES[$sField]) || !is_array($_FILES[$sField]))
             return '';
 
-        if ((int)$_FILES['Logo']['error'] === UPLOAD_ERR_NO_FILE)
+        if ((int)$_FILES[$sField]['error'] === UPLOAD_ERR_NO_FILE)
             return '';
 
-        if ((int)$_FILES['Logo']['error'] !== 0 || (int)$_FILES['Logo']['size'] > 3145728)
-            return _t('_bx_pages_logo_err');
+        $sErrorKey = '_bx_pages_' . strtolower($sField) . '_err';
 
-        $aSize = @getimagesize($_FILES['Logo']['tmp_name']);
+        if ((int)$_FILES[$sField]['error'] !== 0 || (int)$_FILES[$sField]['size'] > 3145728)
+            return _t($sErrorKey);
+
+        $aSize = @getimagesize($_FILES[$sField]['tmp_name']);
         if (!$aSize || !in_array((int)$aSize[2], array(IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_GIF)))
-            return _t('_bx_pages_logo_err');
+            return _t($sErrorKey);
 
         return '';
     }
 
     /**
-     * Save the uploaded logo of a page. The picture goes to media/images/pages/.
+     * Save one uploaded picture of a page. The picture goes to media/images/pages/.
+     * @param string $sField  name of the form field
+     * @param int    $iId     page id
+     * @param string $sColumn name of the table column
+     * @param int    $iWidth  width of the saved picture
+     * @param int    $iHeight height of the saved picture
+     * @param bool   $bSquare true for a square picture
      */
-    function _saveLogo($iId)
+    function _saveImage($sField, $iId, $sColumn, $iWidth, $iHeight, $bSquare = false)
     {
-        if (empty($_FILES['Logo']) || !is_array($_FILES['Logo']) || (int)$_FILES['Logo']['error'] !== 0)
+        if (empty($_FILES[$sField]) || !is_array($_FILES[$sField]) || (int)$_FILES[$sField]['error'] !== 0)
             return;
 
         $sDir = BX_DIRECTORY_PATH_ROOT . 'media/images/pages/';
@@ -502,17 +586,17 @@ class BxPagesModule extends BxDolModule
         if (!is_dir($sDir) || !is_writable($sDir))
             return;
 
-        $sName = 'page_' . (int)$iId . '_' . time() . '.jpg';
-        if (imageResize($_FILES['Logo']['tmp_name'], $sDir . $sName, 400, 400, true))
+        $sName = 'page_' . (int)$iId . '_' . strtolower($sColumn) . '_' . time() . '.jpg';
+        if (imageResize($_FILES[$sField]['tmp_name'], $sDir . $sName, (int)$iWidth, (int)$iHeight, true, (bool)$bSquare))
             return;
 
         @chmod($sDir . $sName, 0644);
 
         $aPage = $this->_oDb->getPage($iId);
-        if (!empty($aPage['Logo']) && $aPage['Logo'] != 'media/images/pages/' . $sName)
-            @unlink(BX_DIRECTORY_PATH_ROOT . $aPage['Logo']);
+        if (!empty($aPage[$sColumn]) && $aPage[$sColumn] != 'media/images/pages/' . $sName)
+            @unlink(BX_DIRECTORY_PATH_ROOT . $aPage[$sColumn]);
 
-        $this->_oDb->setLogo($iId, 'media/images/pages/' . $sName);
+        $this->_oDb->setMedia($iId, $sColumn, 'media/images/pages/' . $sName);
     }
 
     /**

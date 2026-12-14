@@ -242,7 +242,7 @@ class BxDolAlbums
      */
     function isProtectedAlbum ($mixedAlbum, $iOwner = 0)
     {
-        $aProtected = array('bx_photos' => array('My-Memes')); // "My Memes": the pictures of comments
+        $aProtected = array('bx_photos' => array('My-Memes', 'My-Post-Photos')); // "My Memes": pictures of comments; "My Post Photos": pictures of Posts and Blogs
         if (!isset($aProtected[$this->sType]))
             return false;
 
