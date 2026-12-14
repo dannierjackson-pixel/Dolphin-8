@@ -40,7 +40,13 @@ if ((int)$_FILES['file']['error'] !== UPLOAD_ERR_OK)
 
 bx_import('BxDolPostPhotos');
 
-$aResult = BxDolPostPhotos::add($_FILES['file']['tmp_name'], getLoggedId());
+//--- The admin edits a page of another member. The picture belongs to that member.
+$iOwner = getLoggedId();
+$iOwnerGiven = (int)bx_get('owner');
+if ($iOwnerGiven && isAdmin() && getUsername($iOwnerGiven))
+    $iOwner = $iOwnerGiven;
+
+$aResult = BxDolPostPhotos::add($_FILES['file']['tmp_name'], $iOwner);
 
 if (!empty($aResult['error']))
     bxPostPhotoAnswer(array('error' => strip_tags($aResult['error'])), 400);

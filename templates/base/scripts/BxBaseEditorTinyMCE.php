@@ -69,7 +69,8 @@ class BxBaseEditorTinyMCE extends BxDolEditor
                                         oData.append('file', oFile);
 
                                         var oXhr = new XMLHttpRequest();
-                                        oXhr.open('POST', '{bx_url_root}post_photo_upload.php', true);
+                                        var sOwner = window.bxPostPhotoOwner ? ('?owner=' + encodeURIComponent(window.bxPostPhotoOwner)) : '';
+                                        oXhr.open('POST', '{bx_url_root}post_photo_upload.php' + sOwner, true);
                                         oXhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
                                         if (elMsg)
                                             elMsg.innerHTML = 'Uploading...';

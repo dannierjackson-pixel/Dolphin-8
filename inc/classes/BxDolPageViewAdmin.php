@@ -14,6 +14,7 @@ class BxDolPageViewAdmin
     var $sDBTable; //used database table
     var $bAjaxMode = false;
     var $aTitles; // array containing aliases of pages
+    var $aSystem = array(); // page name => 1 when the page is a system page
 
     function __construct( $sDBTable, $sCacheFile )
     {
@@ -376,7 +377,9 @@ class BxDolPageViewAdmin
 
     function showBuildZone()
     {
-    	$sEditorId = $sEditorCode = ''; 
+    	$sEditorId = $sEditorCode = '';
+
+        $sViewUrl = $this->oPage ? $this->getPageViewUrl($this->oPage->sName) : ''; 
 
     	bx_import('BxDolEditor');
         $oEditor = BxDolEditor::getObjectInstance();
@@ -396,10 +399,9 @@ class BxDolPageViewAdmin
                         )
                     ),
                     'bx_if:view_link' => array(
-                        'condition' => (isset($this->oPage->isSystem) && !$this->oPage->isSystem),
+                        'condition' => (bool)$sViewUrl,
                         'content' => array(
-                            'site_url' => $GLOBALS['site']['url'],
-                            'page_name' => (!isset($this->oPage->sName)) ?: htmlspecialchars($this->oPage->sName)
+                            'view_url' => bx_js_string($sViewUrl, BX_ESCAPE_STR_APOS),
                         )
                     ),
                     'parser_url' => bx_html_attribute($_SERVER['PHP_SELF']),
@@ -457,13 +459,66 @@ class BxDolPageViewAdmin
 
     function getPages()
     {
-        $sPagesQuery = "SELECT `Name`, `Title` FROM `{$this -> sDBTable}_pages` ORDER BY `Order`";
+        $sPagesQuery = "SELECT `Name`, `Title`, `System` FROM `{$this -> sDBTable}_pages` ORDER BY `Order`";
 
         $rPages = db_res( $sPagesQuery );
         while( $aPage = $rPages->fetch() ) {
             $this -> aPages[] = $aPage['Name'];
             $this -> aTitles[$aPage['Name']] = $aPage['Title'];
+            $this -> aSystem[$aPage['Name']] = (int)$aPage['System'];
         }
+    }
+
+    /**
+     * Web address of the page that the builder changes.
+     * Empty string when the page is not a whole page.
+     * @param string $sPageName page name in the builder
+     * @return string
+     */
+    function getPageViewUrl($sPageName)
+    {
+        $sPageName = (string)$sPageName;
+        if (!strlen($sPageName))
+            return '';
+
+        //--- Whole pages of the site. The value is the part after the site address.
+        $aPages = array(
+            'index'                  => '',
+            'member'                 => 'member.php',
+            'profile'                => 'profile.php',
+            'pedit'                  => 'pedit.php',
+            'browse_page'            => 'browse.php',
+            'mail_page'              => 'mail.php',
+            'search'                 => 'search.php',
+            'join'                   => 'join.php',
+            'search_home'            => 'search_home.php',
+            'communicator_page'      => 'communicator.php',
+            'friends'                => 'viewFriends.php',
+            'tags_home'              => 'tags.php',
+            'categ_module'           => 'categories.php',
+            'articles_home'          => 'm/articles/',
+            'bx_blogs_home'          => 'm/blogs/',
+            'bx_files_home'          => 'm/files/',
+            'bx_groups_main'         => 'm/groups/',
+            'bx_sounds_home'         => 'm/sounds/',
+            'bx_videos_home'         => 'm/videos/',
+            'bx_photos_home'         => 'm/photos/',
+            'bx_wmap'                => 'm/wmap/',
+            'ads_home'               => 'm/ads/',
+            'bx_sites_main'          => 'm/sites/',
+            'wall'                   => 'm/wall/',
+            'bx_pages_business_view' => 'm/pages/browse/business',
+            'bx_pages_band_view'     => 'm/pages/browse/band',
+        );
+
+        if (array_key_exists($sPageName, $aPages))
+            return $GLOBALS['site']['url'] . $aPages[$sPageName];
+
+        //--- A page that the admin made in the builder is at page/<name>.
+        if (empty($this -> aSystem[$sPageName]))
+            return $GLOBALS['site']['url'] . 'page/' . rawurlencode($sPageName);
+
+        return '';
     }
 
     function checkAjaxMode()

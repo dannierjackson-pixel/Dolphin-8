@@ -106,7 +106,7 @@ class BxPagesModule extends BxDolModule
             'kind' => $sKindCaption,
             'category' => htmlspecialchars_adv($aPage['Category']),
             'owner' => htmlspecialchars_adv(getUsername((int)$aPage['Owner'])),
-            'description' => process_text_output($aPage['Description']),
+            'description' => process_html_output($aPage['Description']),
             'date' => getLocaleDate((int)$aPage['Date'], BX_DOL_LOCALE_DATE),
             'views' => (int)$aPage['Views'],
             'links' => $sLinks,
@@ -201,17 +201,20 @@ class BxPagesModule extends BxDolModule
             'db' => array('pass' => 'Xss', 'params' => array()),
         );
 
+        //--- The same TinyMCE editor as the Post and the Blog pages.
+        //--- A picture put in the text goes to the album "My Post Photos".
         $aInputs['Description'] = array(
             'type' => 'textarea',
             'name' => 'Description',
             'caption' => _t('_bx_pages_description'),
             'value' => $iId ? $aPage['Description'] : '',
+            'html' => 2,
             'checker' => array(
                 'func' => 'length',
-                'params' => array(0, 4000),
-                'error' => _t('_bx_pages_description_err', 4000),
+                'params' => array(0, 20000),
+                'error' => _t('_bx_pages_description_err', 20000),
             ),
-            'db' => array('pass' => 'Xss', 'params' => array()),
+            'db' => array('pass' => 'XssHtml', 'params' => array()),
         );
 
         $aInputs['Avatar'] = array(
@@ -298,6 +301,9 @@ class BxPagesModule extends BxDolModule
             if (!empty($aPage['Cover']) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage['Cover']))
                 $sCode .= '<div class="bx-pages-edit-media"><span class="bx-def-font-small">' . _t('_bx_pages_cover') . '</span><img class="bx-pages-edit-cover" src="' . BX_DOL_URL_ROOT . $aPage['Cover'] . '" alt="" /></div>';
         }
+
+        //--- The editor uploads a picture into the album of the page owner.
+        $sCode .= '<script>window.bxPostPhotoOwner = ' . (int)($iId ? $aPage['Owner'] : $iOwner) . ';</script>';
 
         $sCode .= $oForm->getCode();
 
