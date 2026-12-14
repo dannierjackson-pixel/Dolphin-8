@@ -883,6 +883,8 @@ class BxDolTemplate
         $sHeaderImage = trim((string)getParam('theme_header_bar_image'));
         $sHeaderColor = trim((string)getParam('theme_header_bar_color'));
         $sBodyColor = trim((string)getParam('theme_body_color'));
+        $sBodyImage = trim((string)getParam('theme_body_background_image'));
+        $sBodyMode = trim((string)getParam('theme_body_background_mode'));
         $sLinkColor = trim((string)getParam('theme_link_color'));
 
         $aCss = array();
@@ -899,6 +901,28 @@ class BxDolTemplate
             $aCss[] = 'div.sys_main_logo{' . implode(';', $aBar) . ';background-repeat:repeat-x;background-position:left top;}';
         if($this->_isCssColor($sBodyColor))
             $aCss[] = 'body{background-color:' . $sBodyColor . ';}';
+        if($sBodyImage) {
+            $sBodyImage = str_replace(array('"', "'", '(', ')', '<', '>', '\r', '\n'), '', $sBodyImage);
+            $aBody = array('background-image:url(' . $sBodyImage . ')');
+            switch($sBodyMode) {
+                case 'full':
+                    $aBody[] = 'background-repeat:no-repeat';
+                    $aBody[] = 'background-position:center center';
+                    $aBody[] = 'background-size:cover';
+                    $aBody[] = 'background-attachment:fixed';
+                    break;
+                case 'center':
+                    $aBody[] = 'background-repeat:no-repeat';
+                    $aBody[] = 'background-position:center center';
+                    $aBody[] = 'background-size:auto';
+                    break;
+                default:
+                    $aBody[] = 'background-repeat:repeat';
+                    $aBody[] = 'background-position:left top';
+                    $aBody[] = 'background-size:auto';
+            }
+            $aCss[] = 'body{' . implode(';', $aBody) . ';}';
+        }
         if($this->_isCssColor($sLinkColor))
             $aCss[] = 'a,a:visited{color:' . $sLinkColor . ';}';
 

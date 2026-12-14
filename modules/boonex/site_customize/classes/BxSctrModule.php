@@ -679,9 +679,12 @@ class BxSctrModule extends BxDolModule
                     break;
 
                 case 'image':
-                    if (isset($aParam['useimage']))
+                    if (isset($aParam['useimage'])) {
                         $sParams .= 'background-image: url(' . $this->_getImagesPath() . $sValue . ');';
-                    else
+                        // Keep the site background picture from a different fit.
+                        $sParams .= 'background-size: auto;';
+                        $sParams .= 'background-attachment: scroll;';
+                    } else
                         $sParams .= 'background-image: none;';
                     break;
 

@@ -22,6 +22,8 @@ $aEnabledTemplateAction = array(
 	'upload' => 1,
 	'delete' => 1, 
 	'change_default' => 1,
+	'download' => 1,
+	'restore' => 1,
 );
 $oZ = new BxDolAlerts('system', 'admin_templates_actions', 0, 0, array(
 	'actions' => &$aEnabledTemplateAction
@@ -37,8 +39,118 @@ function _isTemplateLocked($sKey)
     return in_array($sKey, $aLockedTemplates, true);
 }
 
+/**
+ * Put one theme folder into a zip file.
+ */
+function _zipTemplateDir($sDir, $sZipFile, $sInnerDir)
+{
+    if (!class_exists('ZipArchive'))
+        return false;
+
+    $oZip = new ZipArchive();
+    if (true !== $oZip->open($sZipFile, ZipArchive::CREATE | ZipArchive::OVERWRITE))
+        return false;
+
+    $sDir = rtrim(str_replace('\\', '/', $sDir), '/') . '/';
+    $oFiles = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($sDir, FilesystemIterator::SKIP_DOTS));
+    foreach ($oFiles as $oFile) {
+        if ($oFile->isDir())
+            continue;
+        $sPath = str_replace('\\', '/', $oFile->getPathname());
+        $oZip->addFile($sPath, rtrim($sInnerDir, '/') . '/' . substr($sPath, strlen($sDir)));
+    }
+
+    return $oZip->close();
+}
+
+/**
+ * Clear cached pages and the combined CSS and JS files.
+ */
+function _clearTemplateCache()
+{
+    foreach (array(BX_DIRECTORY_PATH_ROOT . 'cache', BX_DIRECTORY_PATH_ROOT . 'cache_public') as $sDir) {
+        if (!is_dir($sDir))
+            continue;
+        $oFiles = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($sDir, FilesystemIterator::SKIP_DOTS),
+            RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($oFiles as $oFile) {
+            if ($oFile->isFile())
+                @unlink($oFile->getPathname());
+        }
+    }
+}
+
+/**
+ * Give the theme folder as a zip download, to work on it offline.
+ */
+function _downloadTemplate($sKey)
+{
+    $sKey = preg_replace('/[^a-z0-9_\-]/i', '', (string)$sKey);
+    $sDir = BX_DIRECTORY_PATH_ROOT . 'templates/tmpl_' . $sKey;
+
+    if (!$sKey || !is_dir($sDir))
+        return;
+
+    $sTmp = BX_DIRECTORY_PATH_ROOT . 'cache/tmpl_' . $sKey . '.zip';
+    if (!_zipTemplateDir($sDir, $sTmp, 'tmpl_' . $sKey) || !file_exists($sTmp))
+        return;
+
+    header('Content-Type: application/zip');
+    header('Content-Disposition: attachment; filename="tmpl_' . $sKey . '.zip"');
+    header('Content-Length: ' . filesize($sTmp));
+    readfile($sTmp);
+    @unlink($sTmp);
+    exit;
+}
+
+/**
+ * Put the Sky theme back from templates/tmpl_sky_restore.zip.
+ * The theme that is in use now is saved first.
+ */
+function _restoreSkyTheme()
+{
+    $sZip = BX_DIRECTORY_PATH_ROOT . 'templates/tmpl_sky_restore.zip';
+
+    if (!class_exists('ZipArchive'))
+        return _t('_adm_err_theme_no_zip_lib');
+    if (!file_exists($sZip))
+        return _t('_adm_err_theme_no_zip');
+
+    $oZip = new ZipArchive();
+    if (true !== $oZip->open($sZip))
+        return _t('_adm_err_theme_no_zip');
+
+    for ($i = 0; $i < $oZip->numFiles; $i++) {
+        $sName = str_replace('\\', '/', $oZip->getNameIndex($i));
+        if (strpos($sName, 'tmpl_sky/') !== 0) {
+            $oZip->close();
+            return _t('_adm_err_theme_zip_content');
+        }
+    }
+
+    $sBackup = BX_DIRECTORY_PATH_ROOT . 'templates/tmpl_sky_backup_' . date('Ymd-His') . '.zip';
+    _zipTemplateDir(BX_DIRECTORY_PATH_ROOT . 'templates/tmpl_sky', $sBackup, 'tmpl_sky');
+
+    $bExtract = $oZip->extractTo(BX_DIRECTORY_PATH_ROOT . 'templates/');
+    $oZip->close();
+
+    if (!$bExtract)
+        return _t('_adm_err_theme_restore_failed');
+
+    _clearTemplateCache();
+
+    return _t('_adm_txt_theme_restored');
+}
+
+if (isset($_GET['download']) && isset($aEnabledTemplateAction['download']))
+    _downloadTemplate($_GET['download']);
+
 $sResult = '';
-if ($_POST['set_default'] && file_exists(BX_DIRECTORY_PATH_ROOT . 'templates/tmpl_' . $_POST['set_default']) && isset($aEnabledTemplateAction['change_default'])) {
+if (isset($_POST['restore_sky']) && isset($aEnabledTemplateAction['restore'])) {
+    $sResult = _restoreSkyTheme();
+} elseif ($_POST['set_default'] && file_exists(BX_DIRECTORY_PATH_ROOT . 'templates/tmpl_' . $_POST['set_default']) && isset($aEnabledTemplateAction['change_default'])) {
     setParam('template', $_POST['set_default']);
 } elseif ($_POST['del_template'] && $_POST['del_template'] != 'uni' && file_exists(BX_DIRECTORY_PATH_ROOT . 'templates/tmpl_' . $_POST['del_template']) && isset($aEnabledTemplateAction['delete']) && _isTemplateLocked($_POST['del_template'])) {
     $sResult = _t('_adm_err_template_locked');
@@ -112,6 +224,7 @@ function PageCodeTemplates($sResult)
             'ver' => '8.0',
             'vendor' => 'Dolphin',
             'desc' => $r['desc'],
+            'download_url' => BX_DOL_URL_ADMIN . 'templates.php?mode=templates&download=' . $k,
             'bx_if:preview' => array (
                 'condition' => (bool)$r['preview'],
                 'content' => array ('img' => $r['preview']),
@@ -142,6 +255,8 @@ function PageCodeTemplates($sResult)
     $s  = $sResult ? MsgBox($sResult, 10) : '';
     $s .= $GLOBALS['oAdmTemplate']->parseHtmlByName('templates.html', array(
         'bx_repeat:templates' => $aTemplates,
+        'restore_title' => _t('_adm_txt_template_restore'),
+        'restore_help' => _t('_adm_txt_template_restore_help'),
     ));
 
     $sCode =  DesignBoxAdmin ($GLOBALS['sPageTitle'], $s, $GLOBALS['aTopItems'], '', 11);
@@ -180,7 +295,89 @@ function PageCodeSettings()
     if (isset($_POST['save']) && isset($_POST['cat']))
         $sResult = $oSettings->saveChanges($_POST);
 
-    $s = $sResult . $oSettings->getForm();
+    $s = $sResult . _getBackgroundForm() . $oSettings->getForm();
 
     return DesignBoxAdmin($GLOBALS['sPageTitle'], $s, $GLOBALS['aTopItems'], '', 11);
+}
+
+/**
+ * Upload a page background picture and pick how it fits the page.
+ * A profile can still set its own background picture.
+ */
+function _getBackgroundForm()
+{
+    $sResult = '';
+    $sImage = trim((string)getParam('theme_body_background_image'));
+    $sMode = trim((string)getParam('theme_body_background_mode'));
+
+    if (isset($_POST['save_background'])) {
+        $aModes = array('tile', 'full', 'center');
+        $sNewMode = isset($_POST['background_mode']) && in_array($_POST['background_mode'], $aModes) ? $_POST['background_mode'] : 'tile';
+
+        if (isset($_FILES['background_image']) && is_uploaded_file($_FILES['background_image']['tmp_name'])) {
+            $sExt = strtolower(pathinfo($_FILES['background_image']['name'], PATHINFO_EXTENSION));
+            if (in_array($sExt, array('jpg', 'jpeg', 'png', 'gif', 'webp'))) {
+                $sDir = BX_DIRECTORY_PATH_ROOT . 'templates/base/images/';
+                $sName = 'theme-bg-' . date('Ymd-His') . '.' . $sExt;
+                if (move_uploaded_file($_FILES['background_image']['tmp_name'], $sDir . $sName)) {
+                    if (0 === strpos($sImage, 'templates/base/images/theme-bg-') && file_exists(BX_DIRECTORY_PATH_ROOT . $sImage))
+                        @unlink(BX_DIRECTORY_PATH_ROOT . $sImage);
+                    $sImage = 'templates/base/images/' . $sName;
+                }
+            } else {
+                @unlink($_FILES['background_image']['tmp_name']);
+                $sResult = _t('_adm_err_background_type');
+            }
+        }
+
+        if (isset($_POST['remove_background']) && $sImage) {
+            if (0 === strpos($sImage, 'templates/base/images/theme-bg-') && file_exists(BX_DIRECTORY_PATH_ROOT . $sImage))
+                @unlink(BX_DIRECTORY_PATH_ROOT . $sImage);
+            $sImage = '';
+        }
+
+        setParam('theme_body_background_image', $sImage);
+        setParam('theme_body_background_mode', $sNewMode);
+        $sMode = $sNewMode;
+
+        if (!$sResult)
+            $sResult = _t('_adm_txt_background_saved');
+    }
+
+    $sPreview = '';
+    if ($sImage) {
+        $sUrl = (0 === strpos($sImage, 'http://') || 0 === strpos($sImage, 'https://')) ? $sImage : BX_DOL_URL_ROOT . $sImage;
+        $sPreview = '<div class="bx-def-margin-sec"><img src="' . htmlspecialchars_adv($sUrl) . '" style="max-width:320px;max-height:180px;" alt="" /></div>';
+    }
+
+    $aModeNames = array(
+        'tile' => _t('_adm_txt_background_tile'),
+        'full' => _t('_adm_txt_background_full'),
+        'center' => _t('_adm_txt_background_center'),
+    );
+    $sOptions = '';
+    foreach ($aModeNames as $sKey => $sName) {
+        if (!$sMode)
+            $sMode = 'tile';
+        $sOptions .= '<option value="' . $sKey . '"' . ($sMode == $sKey ? ' selected="selected"' : '') . '>' . $sName . '</option>';
+    }
+
+    $s = '<form method="post" enctype="multipart/form-data" action="' . BX_DOL_URL_ADMIN . 'templates.php?mode=settings">'
+        . '<input type="hidden" name="save_background" value="1" />'
+        . '<div class="bx-def-font-h2 bx-def-margin-top">' . _t('_adm_txt_background') . '</div>'
+        . '<div class="bx-def-font-grayed bx-def-margin-sec-top">' . _t('_adm_txt_background_help') . '</div>'
+        . $sPreview
+        . '<div class="bx-def-margin-sec"><label>' . _t('_adm_txt_background_image')
+        . '<br /><input type="file" name="background_image" accept="image/*" /></label></div>'
+        . '<div class="bx-def-margin-sec"><label>' . _t('_adm_txt_background_mode')
+        . '<br /><select name="background_mode">' . $sOptions . '</select></label></div>';
+
+    if ($sImage) {
+        $s .= '<div class="bx-def-margin-sec"><label><input type="checkbox" name="remove_background" value="1" /> '
+            . _t('_adm_txt_background_remove') . '</label></div>';
+    }
+
+    $s .= '<div class="bx-def-margin-sec"><input type="submit" value="' . _t('_Save') . '" class="bx-btn" /></div></form>';
+
+    return ($sResult ? MsgBox($sResult) : '') . $s;
 }

@@ -99,6 +99,26 @@ SELECT
 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'theme_link_color');
 
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
+    'theme_body_background_image', '',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'Template' LIMIT 1),
+    'Page background picture (path or address). Leave empty for no picture',
+    'text', '', '', 130
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'theme_body_background_image');
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`, `AvailableValues`)
+SELECT
+    'theme_body_background_mode', 'tile',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'Template' LIMIT 1),
+    'How the page background picture fits',
+    'select', '', '', 140, 'tile,full,center'
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'theme_body_background_mode');
+
 -- ---------------------------------------------------------------------------
 -- 4. Safe iframe: Rumble was added to the default list.
 -- Only the old default value is replaced. A value the admin wrote stays.

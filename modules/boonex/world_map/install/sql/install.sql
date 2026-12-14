@@ -68,9 +68,7 @@ INSERT INTO `sys_permalinks` VALUES (NULL, 'modules/?r=wmap/', 'm/wmap/', 'bx_wm
 SET @iMaxOrder = (SELECT `menu_order` + 1 FROM `sys_options_cats` ORDER BY `menu_order` DESC LIMIT 1);
 INSERT INTO `sys_options_cats` (`name`, `menu_order`) VALUES ('World Map General', @iMaxOrder);
 SET @iCategId = (SELECT LAST_INSERT_ID());
-SET @sMapKey = (SELECT `VALUE` FROM `sys_options` WHERE `Name` = 'bx_map_key' LIMIT 1);
 INSERT INTO `sys_options` (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`, `AvailableValues`) VALUES
-('bx_wmap_key', @sMapKey, @iCategId, 'Google Maps API key', 'digit', '', '', '0', ''),
 ('bx_wmap_permalinks', 'on', 26, 'Enable friendly permalinks in World Map module', 'checkbox', '', '', '0', '');
 
 -- settings default map locations

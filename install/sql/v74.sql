@@ -1179,7 +1179,9 @@ INSERT INTO `sys_options` VALUES
 ('theme_header_bar_image', '', @iCatTemplate, 'Header bar image (path or address). The image repeats across the bar. Leave empty for no image', 'text', '', '', 90, ''),
 ('theme_header_bar_color', '', @iCatTemplate, 'Header bar colour (for example #ffffff). Leave empty to keep the template colour', 'text', '', '', 100, ''),
 ('theme_body_color', '', @iCatTemplate, 'Page background colour (for example #f0f0f0). Leave empty to keep the template colour', 'text', '', '', 110, ''),
-('theme_link_color', '', @iCatTemplate, 'Link colour (for example #0066cc). Leave empty to keep the template colour', 'text', '', '', 120, '');
+('theme_link_color', '', @iCatTemplate, 'Link colour (for example #0066cc). Leave empty to keep the template colour', 'text', '', '', 120, ''),
+('theme_body_background_image', '', @iCatTemplate, 'Page background picture (path or address). Leave empty for no picture', 'text', '', '', 130, ''),
+('theme_body_background_mode', 'tile', @iCatTemplate, 'How the page background picture fits', 'select', '', '', 140, 'tile,full,center');
 
 -- CAT: Security
 SET @iCatSecurity = 14;

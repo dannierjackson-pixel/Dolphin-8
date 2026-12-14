@@ -600,7 +600,6 @@ class BxWmapModule extends BxDolModule
             'save_location_url'        => '',
             'shadow_url'               => '',
             'address_url'              => BX_DOL_URL_MODULES . '?r=wmap/get_address',
-            'key'                      => getParam('bx_wmap_key'),
         );
         $sMap = $this->_oTemplate->parseHtmlByName('map', $aVars);
 
@@ -696,7 +695,6 @@ class BxWmapModule extends BxDolModule
             'shadow_url'               => $this->_oTemplate->getIconUrl('flag_icon_shadow.png'),
             'lang'                     => bx_lang_name(),
             'address_url'              => BX_DOL_URL_MODULES . '?r=wmap/get_address',
-            'key'                      => getParam('bx_wmap_key'),
         );
         $sMap = $this->_oTemplate->parseHtmlByName('map', $aVars);
 
@@ -766,7 +764,6 @@ class BxWmapModule extends BxDolModule
                 'shadow_url'               => '',
                 'lang'                     => bx_lang_name(),
                 'address_url'              => BX_DOL_URL_MODULES . '?r=wmap/get_address',
-                'key'                      => getParam('bx_wmap_key'),
             );
             $this->_addMapAssets();
             $this->_oTemplate->addJs('BxWmap.js');

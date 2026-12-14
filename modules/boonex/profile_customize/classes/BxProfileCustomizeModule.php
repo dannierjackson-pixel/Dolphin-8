@@ -699,9 +699,12 @@ class BxProfileCustomizeModule extends BxDolModule
                     break;
 
                 case 'image':
-                    if (isset($aParam['useimage']))
+                    if (isset($aParam['useimage'])) {
                         $sParams .= 'background-image: url(' . $this->_getImagesPath() . $sValue . ');';
-                    else
+                        // The profile picture must fit the profile page, not the site background.
+                        $sParams .= 'background-size: auto;';
+                        $sParams .= 'background-attachment: scroll;';
+                    } else
                         $sParams .= 'background-image: none;';
                     break;
 

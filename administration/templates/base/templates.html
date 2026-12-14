@@ -5,6 +5,14 @@
 <form id="adm-del-template-form" method="post">
     <input type="hidden" id="adm-del-template-val" name="del_template" />
 </form>
+<form id="adm-restore-sky-form" method="post">
+    <input type="hidden" name="restore_sky" value="1" />
+</form>
+
+<div class="adm-template-unit-links bx-def-font-large bx-def-margin-bottom">
+    <a href="javascript:void(0);" onclick="if (confirm(_t('_Are_you_sure'))) $('#adm-restore-sky-form').submit()">__restore_title__</a>
+    <div class="bx-def-font-grayed bx-def-margin-sec-top">__restore_help__</div>
+</div>
 
 <div class="adm-templates">
     <bx_repeat:templates>
@@ -40,6 +48,8 @@
                     </bx_if:make_default>
                     <span class="sys-bullet"></span>
                     <a href="<bx_url_root />?preview=1&skin=__key__" target="_blank"><bx_text:_Preview /></a>
+                    <span class="sys-bullet"></span>
+                    <a href="__download_url__"><bx_text:_adm_txt_template_download /></a>
                     <bx_if:delete>
                         <span class="sys-bullet"></span>
                         <a href="javascript:void(0);" onclick="if (confirm(_t('_Are_you_sure'))) { $('#adm-del-template-val').val('__key__'); $('#adm-del-template-form').submit() }"><bx_text:_Delete /></a>
