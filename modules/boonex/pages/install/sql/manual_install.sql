@@ -29,22 +29,61 @@ CREATE TABLE IF NOT EXISTS `bx_pages_main` (
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- An older site has the table without the two picture columns. Add them.
--- A second run says "Duplicate column name". That error is safe to ignore.
-ALTER TABLE `bx_pages_main` ADD COLUMN `Avatar` varchar(255) NOT NULL default '' AFTER `Logo`;
-ALTER TABLE `bx_pages_main` ADD COLUMN `Cover` varchar(255) NOT NULL default '' AFTER `Avatar`;
+-- The table is changed only if the column is not there. The file can run
+-- again without an error and without a stop in the middle.
+SET @sql = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bx_pages_main'
+            AND COLUMN_NAME = 'Avatar') > 0,
+    'DO 0',
+    'ALTER TABLE `bx_pages_main` ADD COLUMN `Avatar` varchar(255) NOT NULL default '''' AFTER `Logo`'
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
 
--- Page Builder: business page and band page
+SET @sql = IF(
+    (SELECT COUNT(*) FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'bx_pages_main'
+            AND COLUMN_NAME = 'Cover') > 0,
+    'DO 0',
+    'ALTER TABLE `bx_pages_main` ADD COLUMN `Cover` varchar(255) NOT NULL default '''' AFTER `Avatar`'
+);
+PREPARE stmt FROM @sql;
+EXECUTE stmt;
+DEALLOCATE PREPARE stmt;
+
+-- Page Builder: business page and band page, each one with a left column for
+-- the page text and a right sidebar with an empty HTML block for links and
+-- advertisements. It is safe to run this file again: it never adds the same
+-- block two times.
 INSERT IGNORE INTO `sys_page_compose_pages` (`Name`, `Title`, `Order`, `System`) VALUES
 ('bx_pages_business_view', 'Business Page', 30, 0),
 ('bx_pages_band_view', 'Band Page', 31, 0);
 
+-- Left column: the page header, the pictures and the text.
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
-SELECT 'bx_pages_business_view', '1140px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 100, 'non,memb', 0, 0
+SELECT 'bx_pages_business_view', '1140px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 73.7, 'non,memb', 0, 0
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_business_view');
 
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
-SELECT 'bx_pages_band_view', '1140px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 100, 'non,memb', 0, 0
+SELECT 'bx_pages_band_view', '1140px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 73.7, 'non,memb', 0, 0
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_band_view');
+
+-- Right sidebar: an empty HTML block. Put links and advertisements here.
+-- The block shows the title "HTML Block" until the admin changes it.
+INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
+SELECT 'bx_pages_business_view', '1140px', 'Simple HTML Block', '_HTML Block', 2, 0, 'Echo', '', 11, 26.3, 'non,memb', 0, 0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_business_view' AND `Column` = 2);
+
+INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
+SELECT 'bx_pages_band_view', '1140px', 'Simple HTML Block', '_HTML Block', 2, 0, 'Echo', '', 11, 26.3, 'non,memb', 0, 0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_band_view' AND `Column` = 2);
+
+-- An older run made the left column full width. Change it only if nobody
+-- changed the page in the Page Builder yet.
+UPDATE `sys_page_compose` SET `ColWidth` = 73.7 WHERE `Page` = 'bx_pages_business_view' AND `Column` = 1 AND `ColWidth` = 100;
+UPDATE `sys_page_compose` SET `ColWidth` = 73.7 WHERE `Page` = 'bx_pages_band_view' AND `Column` = 1 AND `ColWidth` = 100;
 
 -- module row
 INSERT IGNORE INTO `sys_modules` (`title`, `vendor`, `version`, `update_url`, `path`, `uri`, `class_prefix`, `db_prefix`, `dependencies`, `date`) VALUES
