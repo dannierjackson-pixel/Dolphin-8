@@ -14,8 +14,6 @@ class BxDolAdminTools extends BxDolIO
 
     var $aInstallDirs;
     var $aInstallFiles;
-    var $aFlashDirs;
-    var $aFlashFiles;
     var $aPostInstallPermDirs;
     var $aPostInstallPermFiles;
 
@@ -37,62 +35,11 @@ class BxDolAdminTools extends BxDolIO
             'media/images/classifieds',
             'media/images/membership',
             'media/images/profile',
-            'media/moxie/files',
-            'media/moxie/storage',
             'tmp',
         );
 
         $this->aInstallFiles = array(
             'sitemap.xml',
-        );
-
-        $this->aFlashDirs = array(
-            'flash/modules/board/files',
-            'flash/modules/chat/files',
-            'flash/modules/photo/files',
-            'flash/modules/im/files',
-            'flash/modules/mp3/files',
-            'flash/modules/video/files',
-            'flash/modules/video_comments/files'
-        );
-
-        $this->aFlashFiles = array(
-            'flash/modules/global/data/integration.dat',
-            'flash/modules/board/xml/config.xml',
-            'flash/modules/board/xml/langs.xml',
-            'flash/modules/board/xml/main.xml',
-            'flash/modules/board/xml/skins.xml',
-            'flash/modules/chat/xml/config.xml',
-            'flash/modules/chat/xml/langs.xml',
-            'flash/modules/chat/xml/main.xml',
-            'flash/modules/chat/xml/skins.xml',
-            'flash/modules/desktop/xml/config.xml',
-            'flash/modules/desktop/xml/langs.xml',
-            'flash/modules/desktop/xml/main.xml',
-            'flash/modules/desktop/xml/skins.xml',
-            'flash/modules/global/app/ffmpeg.exe',
-            'flash/modules/global/xml/config.xml',
-            'flash/modules/global/xml/main.xml',
-            'flash/modules/im/xml/config.xml',
-            'flash/modules/im/xml/langs.xml',
-            'flash/modules/im/xml/main.xml',
-            'flash/modules/im/xml/skins.xml',
-            'flash/modules/mp3/xml/config.xml',
-            'flash/modules/mp3/xml/langs.xml',
-            'flash/modules/mp3/xml/main.xml',
-            'flash/modules/mp3/xml/skins.xml',
-            'flash/modules/photo/xml/config.xml',
-            'flash/modules/photo/xml/langs.xml',
-            'flash/modules/photo/xml/main.xml',
-            'flash/modules/photo/xml/skins.xml',
-            'flash/modules/video/xml/config.xml',
-            'flash/modules/video/xml/langs.xml',
-            'flash/modules/video/xml/main.xml',
-            'flash/modules/video/xml/skins.xml',
-            'flash/modules/video_comments/xml/config.xml',
-            'flash/modules/video_comments/xml/langs.xml',
-            'flash/modules/video_comments/xml/main.xml',
-            'flash/modules/video_comments/xml/skins.xml'
         );
 
         $this->aPostInstallPermDirs = array(
@@ -209,7 +156,6 @@ EOF;
         $sDirsC = function_exists('_t') ? _t('_adm_admtools_Directories') : 'Directories';
         $sFilesC = function_exists('_t') ? _t('_adm_admtools_Files') : 'Files';
         $sElementsC = function_exists('_t') ? _t('_adm_admtools_Elements') : 'Elements';
-        $sFlashC = function_exists('_t') ? _t('_adm_admtools_Flash') : 'Flash';
         $sCurrentLevelC = function_exists('_t') ? _t('_adm_admtools_Current_level') : 'Current level';
         $sDesiredLevelC = function_exists('_t') ? _t('_adm_admtools_Desired_level') : 'Desired level';
         $sBadFilesC = function_exists('_t') ? _t('_adm_admtools_Bad_files') : 'The following files and directories have inappropriate permissions';
@@ -219,9 +165,7 @@ EOF;
         $this->sTroubledElements = '';
 
         $sInstallDirs = $this->GenArrElemPerm($this->aInstallDirs, 1);
-        $sFlashDirs = $this->GenArrElemPerm($this->aFlashDirs, 1);
         $sInstallFiles = $this->GenArrElemPerm($this->aInstallFiles, 2);
-        $sFlashFiles = $this->GenArrElemPerm($this->aFlashFiles, 2);
         $sModulesDirs = '';
         $sModulesFiles = '';
         if ($isShowModules) {
@@ -284,12 +228,6 @@ EOF;
         <td>{$sDesiredLevelC}</td>
     </tr>
     {$sInstallDirs}
-    <tr class="head">
-        <td>{$sFlashC} {$sDirsC}</td>
-        <td>{$sCurrentLevelC}</td>
-        <td>{$sDesiredLevelC}</td>
-    </tr>
-    {$sFlashDirs}
     {$sModulesDirs}
     <tr class="head">
         <td colspan="3" style="text-align:center;">{$sFilesC}</td>
@@ -300,12 +238,6 @@ EOF;
         <td>{$sDesiredLevelC}</td>
     </tr>
     {$sInstallFiles}
-    <tr class="head">
-        <td>{$sFlashC} {$sFilesC}</td>
-        <td>{$sCurrentLevelC}</td>
-        <td>{$sDesiredLevelC}</td>
-    </tr>
-    {$sFlashFiles}
     {$sModulesFiles}
     <tr class="head troubled">
         <td colspan="3" style="text-align:center;">{$sBadFilesC}</td>

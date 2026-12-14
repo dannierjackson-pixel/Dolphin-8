@@ -1012,12 +1012,6 @@ function checkPreInstallPermission(&$sError)
         }
     }
 
-    foreach ($oAdmTools->aFlashDirs as $sFolder) {
-        if (!$oBxDolIO->isWritable($sFolder)) {
-            $sFoldersErr .= '&nbsp;&nbsp;&nbsp;' . $sFolder . ';<br />';
-        }
-    }
-
     if (strlen($sFoldersErr)) {
         $sError = 'error';
         $sErrorMessage .= '<strong>The following directories have inappropriate permissions</strong>:<br />' . $sFoldersErr;
@@ -1026,18 +1020,6 @@ function checkPreInstallPermission(&$sError)
     foreach ($oAdmTools->aInstallFiles as $sFile) {
         if (!$oBxDolIO->isWritable($sFile)) {
             $sFilesErr .= '&nbsp;&nbsp;&nbsp;' . $sFile . ';<br /> ';
-        }
-    }
-
-    foreach ($oAdmTools->aFlashFiles as $sFile) {
-        if (strpos($sFile, 'ffmpeg') === false) {
-            if (!$oBxDolIO->isWritable($sFile)) {
-                $sFilesErr .= '&nbsp;&nbsp;&nbsp;' . $sFile . ';<br /> ';
-            }
-        } else {
-            if (!$oBxDolIO->isExecutable($sFile)) {
-                $sFilesErr .= '&nbsp;&nbsp;&nbsp;' . $sFile . ';<br /> ';
-            }
         }
     }
 

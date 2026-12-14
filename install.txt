@@ -41,20 +41,8 @@ Folders:
   media/images/classifieds/
   media/images/membership/
   media/images/profile/
-  media/moxie/files/
-  media/moxie/storage/
-  flash/modules/board/files/
-  flash/modules/chat/files/
-  flash/modules/im/files/
-  flash/modules/mp3/files/
-  flash/modules/photo/files/
-  flash/modules/video/files/
-  flash/modules/video_comments/files/
-
 Files:
   sitemap.xml
-  The xml files in flash/modules/*/xml/
-  flash/modules/global/data/integration.dat
 
 4. Run the installer
 --------------------
