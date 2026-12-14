@@ -62,6 +62,16 @@ DEALLOCATE PREPARE stmt;
 INSERT INTO `sys_options`
     (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
 SELECT
+    'theme_css_template', 'sky',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'Template' LIMIT 1),
+    'Theme that the theme fields and the page background belong to (folder name without tmpl_)',
+    'text', '', '', 85
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'theme_css_template');
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
     'theme_header_bar_image', '',
     (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'Template' LIMIT 1),
     'Header bar image (path or address). The image repeats across the bar. Leave empty for no image',

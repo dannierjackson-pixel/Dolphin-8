@@ -1,0 +1,145 @@
+DOLPHIN 8 - HOW TO MAKE A THEME
+===============================
+
+This guide says what a theme folder needs, how Dolphin finds it, and how to
+upload it. The Sky theme is the example in this guide.
+
+
+1. WHAT A THEME IS
+------------------
+
+A theme is one folder inside the "templates" folder of the site:
+
+    templates/tmpl_<name>/
+
+The folder name must start with "tmpl_". The text after it is the theme key.
+For the Sky theme the folder is "tmpl_sky", so the key is "sky".
+
+Dolphin has no database table for themes. The folder itself is the theme. If
+the folder is there, the theme is in the list. If you delete the folder, the
+theme is gone.
+
+
+2. WHAT A THEME FOLDER NEEDS
+----------------------------
+
+A theme can be small. The Sky theme has only three things:
+
+    templates/tmpl_sky/
+        scripts/BxTemplName.php     name, version, maker, text, preview name
+        images/preview.png          the picture in the theme list
+        css/general.css             the colours and the look
+
+2.1 scripts/BxTemplName.php  (needed by the uploader)
+
+This small file tells Dolphin the name and the picture. It sets five variables:
+
+    <?php
+    $sTemplName    = 'Sky';
+    $sTemplVer     = $GLOBALS['site']['ver'] . '.' . $GLOBALS['site']['build'];
+    $sTemplVendor  = 'Dolphin 8';
+    $sTemplPreview = 'preview.png';
+    $sTemplDesc    = 'White page with a baby blue header.';
+
+Dolphin reads this file with @include, so do not print anything in it.
+
+    $sTemplName     the name in the list
+    $sTemplVer      the version text
+    $sTemplVendor   the maker text
+    $sTemplDesc     the words under the name
+    $sTemplPreview  the picture file name inside the images folder
+
+If you do not set $sTemplPreview, Dolphin looks for "preview.jpg".
+
+2.2 images/preview.png  (the thumbnail)
+
+Put the picture in the images folder of the theme and use the same file name
+in $sTemplPreview. The theme list shows it in a 200 x 200 box, so a square
+picture of 200 x 200 or 400 x 400 looks best. A wide picture still works, but
+the box cuts it to a square.
+
+2.3 css/general.css  (the look)
+
+This is the style of the theme. Most themes start with the base style and then
+change a few things:
+
+    @import url(../../base/css/general.css);
+
+    body { background-color: #ffffff; }
+    div.sys_main_logo { background-color: #aee1f9; }
+
+3. OPTIONAL FILES
+-----------------
+
+A theme can also change the page markup and the PHP classes. Dolphin uses the
+file from the theme when it exists, and the file from "templates/base" when it
+does not. So you only copy what you want to change.
+
+    _header.html              head of the page
+    _sub_header.html          logo bar, menus, start of the content
+    _footer.html              bottom of the page
+    scripts/BxTempl*.php      classes, for example BxTemplMenu.php
+
+The Sky theme copies many classes from EVO. That is why it has a scripts
+folder with many files. A theme that only changes colours does not need them.
+
+4. HOW THE THEME IS REGISTERED
+-----------------------------
+
+Nothing is written to the database when a theme is added. Dolphin reads the
+"templates" folder each time the list is opened (function get_templates_array).
+
+To use a theme:
+
+    - Dashboard > Templates > "Make default" writes the "template" setting.
+    - Any page can be opened with a theme key for a look: add ?skin=<key> to
+      the address. Example: http://yoursite/?skin=sky
+    - The "Preview" link in the theme list does the same.
+
+5. HOW TO UPLOAD A THEME
+------------------------
+
+Dashboard > Templates > Add. The upload form needs:
+    - the zip file
+    - FTP host, FTP login, FTP password and the path to the Dolphin folder
+
+The uploader takes the FIRST entry of the zip as the package folder, and copies
+that folder into "templates/". So the zip must hold the theme folder itself:
+
+    tmpl_mytheme/
+        scripts/BxTemplName.php
+        images/preview.png
+        css/general.css
+
+Make the zip from the folder, not from the files inside it. The folder must be
+the first entry in the zip.
+
+The uploader also needs "scripts/BxTemplName.php" inside the folder. Without
+it the upload stops with "wrong package format".
+
+If FTP is not set up (for example on XAMPP), you can skip the upload form.
+Copy the theme folder into "templates/" with Explorer. That is the same result.
+
+After the upload, open Dashboard > Templates. The new theme is in the list.
+Press "Preview" to look at it, then "Make default" to use it.
+
+6. THEME BACKGROUND AND THEME FIELDS
+------------------------------------
+
+Dashboard > Templates > Settings has a page background picture and four theme
+fields (header bar picture, header bar colour, page colour, link colour).
+These belong to ONE theme. The form has a "Theme" list, and the fields show
+only while that theme is in use. Other themes keep their own CSS.
+
+A profile can still put its own picture on its profile page. That picture is
+written later in the page, so it wins over the theme picture.
+
+7. CHECK LIST FOR A NEW THEME
+-----------------------------
+
+    [ ] Folder starts with tmpl_
+    [ ] scripts/BxTemplName.php exists and sets the five variables
+    [ ] images/preview.png exists with the name in $sTemplPreview
+    [ ] css/general.css exists
+    [ ] The zip holds the folder as its first entry
+    [ ] Test with ?skin=<key> before you make it the default theme

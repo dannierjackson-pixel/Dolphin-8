@@ -880,6 +880,13 @@ class BxDolTemplate
      */
     function _getThemeCss()
     {
+        // These fields belong to one theme only. Other themes keep their own CSS.
+        $sForTemplate = trim((string)getParam('theme_css_template'));
+        if(!$sForTemplate)
+            $sForTemplate = 'sky';
+        if($sForTemplate != $this->_sCode)
+            return '';
+
         $sHeaderImage = trim((string)getParam('theme_header_bar_image'));
         $sHeaderColor = trim((string)getParam('theme_header_bar_color'));
         $sBodyColor = trim((string)getParam('theme_body_color'));

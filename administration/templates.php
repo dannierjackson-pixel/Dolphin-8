@@ -309,10 +309,16 @@ function _getBackgroundForm()
     $sResult = '';
     $sImage = trim((string)getParam('theme_body_background_image'));
     $sMode = trim((string)getParam('theme_body_background_mode'));
+    $sTheme = trim((string)getParam('theme_css_template'));
+    $aTemplates = get_templates_array();
+
+    if (!$sTheme || !isset($aTemplates[$sTheme]))
+        $sTheme = isset($aTemplates['sky']) ? 'sky' : key($aTemplates);
 
     if (isset($_POST['save_background'])) {
         $aModes = array('tile', 'full', 'center');
         $sNewMode = isset($_POST['background_mode']) && in_array($_POST['background_mode'], $aModes) ? $_POST['background_mode'] : 'tile';
+        $sNewTheme = isset($_POST['background_theme']) && isset($aTemplates[$_POST['background_theme']]) ? $_POST['background_theme'] : $sTheme;
 
         if (isset($_FILES['background_image']) && is_uploaded_file($_FILES['background_image']['tmp_name'])) {
             $sExt = strtolower(pathinfo($_FILES['background_image']['name'], PATHINFO_EXTENSION));
@@ -338,7 +344,9 @@ function _getBackgroundForm()
 
         setParam('theme_body_background_image', $sImage);
         setParam('theme_body_background_mode', $sNewMode);
+        setParam('theme_css_template', $sNewTheme);
         $sMode = $sNewMode;
+        $sTheme = $sNewTheme;
 
         if (!$sResult)
             $sResult = _t('_adm_txt_background_saved');
@@ -362,11 +370,19 @@ function _getBackgroundForm()
         $sOptions .= '<option value="' . $sKey . '"' . ($sMode == $sKey ? ' selected="selected"' : '') . '>' . $sName . '</option>';
     }
 
+    $sThemeOptions = '';
+    foreach ($aTemplates as $sKey => $sName)
+        $sThemeOptions .= '<option value="' . htmlspecialchars_adv($sKey) . '"' . ($sTheme == $sKey ? ' selected="selected"' : '') . '>'
+            . htmlspecialchars_adv($sName) . ' (' . htmlspecialchars_adv($sKey) . ')</option>';
+
     $s = '<form method="post" enctype="multipart/form-data" action="' . BX_DOL_URL_ADMIN . 'templates.php?mode=settings">'
         . '<input type="hidden" name="save_background" value="1" />'
         . '<div class="bx-def-font-h2 bx-def-margin-top">' . _t('_adm_txt_background') . '</div>'
         . '<div class="bx-def-font-grayed bx-def-margin-sec-top">' . _t('_adm_txt_background_help') . '</div>'
         . $sPreview
+        . '<div class="bx-def-margin-sec"><label>' . _t('_adm_txt_background_theme')
+        . '<br /><select name="background_theme">' . $sThemeOptions . '</select></label>'
+        . '<div class="bx-def-font-grayed">' . _t('_adm_txt_background_theme_help') . '</div></div>'
         . '<div class="bx-def-margin-sec"><label>' . _t('_adm_txt_background_image')
         . '<br /><input type="file" name="background_image" accept="image/*" /></label></div>'
         . '<div class="bx-def-margin-sec"><label>' . _t('_adm_txt_background_mode')
