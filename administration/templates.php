@@ -179,6 +179,12 @@ $aPages = array (
         'func' => 'PageCodeSettings',
         'func_params' => array(),
     ),
+    'guide' => array (
+        'title' => _t('_adm_txt_theme_guide'),
+        'url' => BX_DOL_URL_ADMIN . 'templates.php?mode=guide',
+        'func' => 'PageCodeThemeGuide',
+        'func_params' => array(),
+    ),
 );
 
 if (!isset($_GET['mode']) || !isset($aPages[$_GET['mode']]))
@@ -275,6 +281,11 @@ function PageCodeAdd()
 		$sResult = $oInstallerUi->actionUpload('template', $_FILES['module'], $_POST);
 
     $sContent = $oInstallerUi->getUploader($sResult, '_Template', true, $GLOBALS['aPages']['add']['url']);
+
+    $sContent = '<div class="bx-def-margin-sec">' . _t('_adm_txt_theme_guide_rules') . '</div>'
+        . '<div class="bx-def-margin-sec"><a href="' . $GLOBALS['aPages']['guide']['url'] . '">' . _t('_adm_txt_theme_guide_open') . '</a></div>'
+        . $sContent;
+
     $sContent = DesignBoxAdmin($GLOBALS['sPageTitle'], $sContent, $GLOBALS['aTopItems'], '', 11);
 
 	$oZ = new BxDolAlerts('system', 'admin_templates_blocks_add', 0, 0, array(
@@ -298,6 +309,22 @@ function PageCodeSettings()
     $s = $sResult . _getBackgroundForm() . $oSettings->getForm();
 
     return DesignBoxAdmin($GLOBALS['sPageTitle'], $s, $GLOBALS['aTopItems'], '', 11);
+}
+
+/**
+ * Show the theme guide text on an admin page, open from the Add page.
+ */
+function PageCodeThemeGuide()
+{
+    $sFile = BX_DIRECTORY_PATH_ROOT . 'templates/How to make a theme.txt';
+    $sText = file_exists($sFile) ? file_get_contents($sFile) : _t('_adm_err_theme_guide_missing');
+
+    $s = '<div class="bx-def-padding-sec" style="background:#ffffff;border:1px solid #dddddd;">'
+        . '<pre style="white-space:pre-wrap;word-wrap:break-word;font-size:12px;line-height:1.45;margin:0;">'
+        . htmlspecialchars_adv($sText)
+        . '</pre></div>';
+
+    return DesignBoxAdmin(_t('_adm_txt_theme_guide'), $s, $GLOBALS['aTopItems'], '', 11);
 }
 
 /**
