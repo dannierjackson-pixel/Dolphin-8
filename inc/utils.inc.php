@@ -1050,6 +1050,145 @@ function bx_is_ip_blocked($sCurIP = '')
 }
 
 /**
+ * Read the banned words from the Moderation settings.
+ * One word or phrase per line. A comma also separates the words.
+ *
+ * @return array
+ */
+function bx_banned_words_list()
+{
+    $sList = getParam('sys_banned_words');
+    if (!$sList || !is_string($sList))
+        return array();
+
+    $aWords = array();
+    foreach (preg_split('/[\r\n,]+/', $sList) as $sWord) {
+        $sWord = trim($sWord);
+        if ('' != $sWord)
+            $aWords[] = $sWord;
+    }
+
+    return $aWords;
+}
+
+/**
+ * Change banned words in a text to asterisks.
+ *
+ * @param $sText string
+ * @return string
+ */
+function bx_banned_words_filter($sText)
+{
+    if (!is_string($sText) || '' === $sText)
+        return $sText;
+
+    $aWords = bx_banned_words_list();
+    if (!$aWords)
+        return $sText;
+
+    foreach ($aWords as $sWord) {
+        $sPattern = '/(?<![\p{L}\p{N}])' . preg_quote($sWord, '/') . '(?![\p{L}\p{N}])/iu';
+        $sText = preg_replace_callback($sPattern, function ($aMatch) {
+            return str_repeat('*', get_mb_len($aMatch[0]));
+        }, $sText);
+    }
+
+    return $sText;
+}
+
+/**
+ * Check an IP address in the Spamhaus ZEN block list.
+ *
+ * @param $sIp string IPv4 address
+ * @return bool true if the address is listed
+ */
+function bx_ip_spamhaus_listed($sIp)
+{
+    if (!preg_match('/^\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}$/', $sIp))
+        return false;
+
+    $sQuery = implode('.', array_reverse(explode('.', $sIp))) . '.zen.spamhaus.org';
+    $aAnswers = @gethostbynamel($sQuery);
+    if (!$aAnswers)
+        return false;
+
+    foreach ($aAnswers as $sAnswer) {
+        // 127.0.0.2 - 127.0.0.11 means the address is listed.
+        // 127.255.255.x means the DNS server refuses the query. Not listed.
+        if (preg_match('/^127\.0\.0\.(\d+)$/', $sAnswer, $aMatch) && (int)$aMatch[1] >= 2 && (int)$aMatch[1] <= 11)
+            return true;
+    }
+
+    return false;
+}
+
+/**
+ * Check an IP address in the CleanTalk block list.
+ * The check needs the CleanTalk API key from the IP Blacklist page.
+ *
+ * @param $sIp string IPv4 address
+ * @return bool true if the address is listed
+ */
+function bx_ip_cleantalk_listed($sIp)
+{
+    $sKey = getParam('sys_ipbl_cleantalk_key');
+    if (!$sKey)
+        return false;
+
+    $s = bx_file_get_contents('https://api.cleantalk.org/', array(
+        'method_name' => 'spam_check',
+        'auth_key' => $sKey,
+        'ip' => $sIp,
+    ));
+    if (!$s)
+        return false;
+
+    $aResult = json_decode($s, true);
+    if (!isset($aResult['data']) || !is_array($aResult['data']) || !$aResult['data'])
+        return false;
+
+    $aData = isset($aResult['data'][$sIp]) ? $aResult['data'][$sIp] : reset($aResult['data']);
+
+    return !empty($aData['appears']);
+}
+
+/**
+ * Check the visitor IP in the extra spam services.
+ * The result is used when a new member joins.
+ *
+ * @param $sIp string optional IP address
+ * @return bool true if the address is listed
+ */
+function bx_ip_external_blacklisted($sIp = '')
+{
+    if (defined('BX_DOL_CRON_EXECUTE'))
+        return false;
+
+    if (!$sIp)
+        $sIp = getVisitorIP(false);
+    if (!$sIp)
+        return false;
+
+    if (bx_is_ip_whitelisted($sIp))
+        return false;
+
+    $sType = '';
+    if ('on' == getParam('sys_ipbl_spamhaus_enable') && bx_ip_spamhaus_listed($sIp))
+        $sType = 'spamhaus';
+    elseif ('on' == getParam('sys_ipbl_cleantalk_enable') && bx_ip_cleantalk_listed($sIp))
+        $sType = 'cleantalk';
+
+    if (!$sType)
+        return false;
+
+    bx_import('BxDolDNSBlacklists');
+    $oBxDolDNSBlacklists = bx_instance('BxDolDNSBlacklists');
+    $oBxDolDNSBlacklists->onPositiveDetection($sIp, '', $sType);
+
+    return true;
+}
+
+/**
  *  spam checking function
  *
  * @param $val

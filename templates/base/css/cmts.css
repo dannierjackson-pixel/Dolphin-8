@@ -325,6 +325,9 @@
     }
     /*--- The "Add Photo" button stands to the right of the Post button. ---*/
     div.cmt-post-reply-post .cmt-image-add {
+        display: inline-block;
+        float: none;
+        width: auto;
         margin-left: 10px;
         cursor: pointer;
     }

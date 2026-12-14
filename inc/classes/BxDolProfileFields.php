@@ -487,7 +487,7 @@ class BxDolProfileFields extends Thing
                 $oBxDolStopForumSpam = new BxDolStopForumSpam();
                 if (2 == getParam('ipBlacklistMode') && bx_is_ip_blocked())
                     return _t('_Sorry, your IP been banned');
-                elseif (('on' == getParam('sys_dnsbl_enable') && 'block' == getParam('sys_dnsbl_behaviour') && bx_is_ip_dns_blacklisted('', 'join')) || $i || $oBxDolStopForumSpam->isSpammer(array('email' => $_POST['Email'][0], 'ip' => getVisitorIP(false)), 'join'))
+                elseif (('on' == getParam('sys_dnsbl_enable') && 'block' == getParam('sys_dnsbl_behaviour') && bx_is_ip_dns_blacklisted('', 'join')) || $i || $oBxDolStopForumSpam->isSpammer(array('email' => $_POST['Email'][0], 'ip' => getVisitorIP(false)), 'join') || bx_ip_external_blacklisted())
                     return sprintf(_t('_sys_spam_detected'), BX_DOL_URL_ROOT . 'contact.php');
                 else
                     return $aItem['Name'] != 'TermsOfUse' || $mValue ? true : _t( '_You must agree with terms of use' );

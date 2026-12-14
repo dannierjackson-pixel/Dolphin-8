@@ -150,7 +150,51 @@ WHERE `Name` = 'bx_sounds_allowed_exts'
     AND `VALUE` = 'mp3 wav';
 
 -- ---------------------------------------------------------------------------
--- 6. New version number.
+-- 6. Moderation: banned words and extra spam services.
+-- ---------------------------------------------------------------------------
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
+    'sys_banned_words', '',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'Moderation' LIMIT 1),
+    'Banned words: one word or phrase per line. These words change to asterisks in profiles and comments',
+    'text', '', '', 70
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'sys_banned_words');
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
+    'sys_ipbl_spamhaus_enable', '',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'IP Block List' LIMIT 1),
+    'Check new members against the Spamhaus IP block list (zen.spamhaus.org)',
+    'checkbox', '', '', 40
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'sys_ipbl_spamhaus_enable');
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
+    'sys_ipbl_cleantalk_enable', '',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'IP Block List' LIMIT 1),
+    'Check new members against the CleanTalk IP block list',
+    'checkbox', '', '', 50
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'sys_ipbl_cleantalk_enable');
+
+INSERT INTO `sys_options`
+    (`Name`, `VALUE`, `kateg`, `desc`, `Type`, `check`, `err_text`, `order_in_kateg`)
+SELECT
+    'sys_ipbl_cleantalk_key', '',
+    (SELECT `ID` FROM `sys_options_cats` WHERE `name` = 'IP Block List' LIMIT 1),
+    'CleanTalk API key (needed for the CleanTalk IP check)',
+    'digit', '', '', 60
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'sys_ipbl_cleantalk_key');
+
+-- ---------------------------------------------------------------------------
+-- 7. New version number.
 -- ---------------------------------------------------------------------------
 
 UPDATE `sys_options`

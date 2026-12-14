@@ -474,7 +474,7 @@ class BxDolCmts
         if ($this->_isSpam($_REQUEST['CmtText']))
             return sprintf(_t("_sys_spam_detected"), BX_DOL_URL_ROOT . 'contact.php');
 
-        $sText = $this->_prepareTextForSave ($_REQUEST['CmtText']);
+        $sText = $this->_prepareTextForSave (bx_banned_words_filter($_REQUEST['CmtText']));
 
         //--- Add the picture that the author uploaded with the comment.
         if (!empty($_POST['CmtImage'])) {
@@ -598,7 +598,7 @@ class BxDolCmts
 		$iObjectId = $this->getId();
         $iAuthorId = $this->_getAuthorId();
 
-        $sText = $this->_prepareTextForSave ($_REQUEST['CmtText']);
+        $sText = $this->_prepareTextForSave (bx_banned_words_filter($_REQUEST['CmtText']));
 		$sTextRet = stripslashes($sText);
 
         $iCmtMood = (int)$_REQUEST['CmtMood'];

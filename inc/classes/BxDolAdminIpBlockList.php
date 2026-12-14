@@ -246,6 +246,68 @@ class BxDolAdminIpBlockList
         return $sResult . $oForm->getCode();
     }
 
+    /**
+     * Form with the extra spam services.
+     * The services check the IP address of a new member.
+     */
+    function getSpamServicesForm()
+    {
+        $sResult = '';
+        if (isset($_POST['save_spam_services'])) {
+            setParam('sys_stopforumspam_enable', isset($_POST['sys_stopforumspam_enable']) ? 'on' : '');
+            setParam('sys_ipbl_spamhaus_enable', isset($_POST['sys_ipbl_spamhaus_enable']) ? 'on' : '');
+            setParam('sys_ipbl_cleantalk_enable', isset($_POST['sys_ipbl_cleantalk_enable']) ? 'on' : '');
+            setParam('sys_ipbl_cleantalk_key', isset($_POST['sys_ipbl_cleantalk_key']) ? trim($_POST['sys_ipbl_cleantalk_key']) : '');
+            $sResult = MsgBox(_t('_adm_txt_settings_success'), 3);
+        }
+
+        $aForm = array(
+            'form_attrs' => array(
+                'name' => 'ip_spam_services_form',
+                'action' => $this->_sActionUrl,
+                'method' => 'post',
+            ),
+            'inputs' => array(
+                'sfs' => array(
+                    'type' => 'checkbox',
+                    'name' => 'sys_stopforumspam_enable',
+                    'caption' => _t('_adm_ipbl_sfs_check'),
+                    'value' => 'on',
+                    'checked' => 'on' == getParam('sys_stopforumspam_enable'),
+                ),
+                'spamhaus' => array(
+                    'type' => 'checkbox',
+                    'name' => 'sys_ipbl_spamhaus_enable',
+                    'caption' => _t('_adm_ipbl_spamhaus_check'),
+                    'value' => 'on',
+                    'checked' => 'on' == getParam('sys_ipbl_spamhaus_enable'),
+                ),
+                'cleantalk' => array(
+                    'type' => 'checkbox',
+                    'name' => 'sys_ipbl_cleantalk_enable',
+                    'caption' => _t('_adm_ipbl_cleantalk_check'),
+                    'value' => 'on',
+                    'checked' => 'on' == getParam('sys_ipbl_cleantalk_enable'),
+                ),
+                'cleantalk_key' => array(
+                    'type' => 'text',
+                    'name' => 'sys_ipbl_cleantalk_key',
+                    'caption' => _t('_adm_ipbl_cleantalk_key'),
+                    'value' => getParam('sys_ipbl_cleantalk_key'),
+                ),
+                'save_spam_services' => array(
+                    'type' => 'submit',
+                    'name' => 'save_spam_services',
+                    'value' => _t('_adm_btn_settings_save'),
+                ),
+            ),
+        );
+
+        $oForm = new BxTemplFormView($aForm);
+
+        return $sResult . '<div class="bx-def-padding-bottom">' . _t('_adm_ipbl_spam_services_info') . '</div>' . $oForm->getCode();
+    }
+
     function ActionApplyDelete()
     {
         $iID = (int)$_REQUEST['id'];

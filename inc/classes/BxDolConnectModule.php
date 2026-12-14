@@ -272,7 +272,7 @@ class BxDolConnectModule extends BxDolModule
         $oBxDolStopForumSpam = new BxDolStopForumSpam();
         if (2 == getParam('ipBlacklistMode') && bx_is_ip_blocked())
             return _t('_Sorry, your IP been banned');
-        elseif (('on' == getParam('sys_dnsbl_enable') && 'block' == getParam('sys_dnsbl_behaviour') && bx_is_ip_dns_blacklisted('', 'join oauth')) || $oBxDolStopForumSpam->isSpammer(array('email' => $aProfileFields['Email'], 'ip' => getVisitorIP(false)), 'join oauth'))
+        elseif (('on' == getParam('sys_dnsbl_enable') && 'block' == getParam('sys_dnsbl_behaviour') && bx_is_ip_dns_blacklisted('', 'join oauth')) || $oBxDolStopForumSpam->isSpammer(array('email' => $aProfileFields['Email'], 'ip' => getVisitorIP(false)), 'join oauth') || bx_ip_external_blacklisted())
             return sprintf(_t('_sys_spam_detected'), BX_DOL_URL_ROOT . 'contact.php');
 
 

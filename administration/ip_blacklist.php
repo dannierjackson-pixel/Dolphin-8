@@ -81,6 +81,8 @@ function PageCodeManage ()
 
     $s .= DesignBoxAdmin(_t('_adm_ipbl_Type' . (int)getParam('ipListGlobalType') . '_desc'), $oBxDolAdminIpBlockList->GenIPBlackListTable(), '', '', 11);
 
+    $s .= DesignBoxAdmin(_t('_adm_ipbl_spam_services'), $oBxDolAdminIpBlockList->getSpamServicesForm(), '', '', 11);
+
     return $s;
 }
 

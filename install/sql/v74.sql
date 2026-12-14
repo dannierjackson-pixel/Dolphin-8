@@ -1119,7 +1119,8 @@ INSERT INTO `sys_options` VALUES
 ('autoApproval_ifNoConfEmail', '', @iCatModeration, 'Auto-confirm profile without confirmation email', 'checkbox', '', '', 30, ''),
 ('newusernotify', 'on', @iCatModeration, 'Enable notification about new members', 'checkbox', '', '', 40, ''),
 ('unregisterusernotify', 'on', @iCatModeration, 'Enable notification about unregistered members', 'checkbox', '', '', 50, ''),
-('ban_duration', '10', @iCatModeration, 'Profile ban duration (in days)', 'digit', '', '', 60, '');
+('ban_duration', '10', @iCatModeration, 'Profile ban duration (in days)', 'digit', '', '', 60, ''),
+('sys_banned_words', '', @iCatModeration, 'Banned words: one word or phrase per line. These words change to asterisks in profiles and comments', 'text', '', '', 70, '');
 
 
 -- CAT: Site 
@@ -1219,7 +1220,10 @@ SET @iCatIPList = 22;
 INSERT INTO `sys_options` VALUES
 ('enable_member_store_ip', 'on', @iCatIPList, 'Enable member IP tracking', 'checkbox', '', '', 10, ''),
 ('ipBlacklistMode', '2', @iCatIPList, 'IP blacklist mode (1 - total block, 2 - login block)', 'digit', '', '', 20, ''),
-('ipListGlobalType', '0', @iCatIPList, 'IP list type (0 - disabled, 1 - all allowed except listed, 2 - all blocked except listed)', 'digit', '', '', 30, '');
+('ipListGlobalType', '0', @iCatIPList, 'IP list type (0 - disabled, 1 - all allowed except listed, 2 - all blocked except listed)', 'digit', '', '', 30, ''),
+('sys_ipbl_spamhaus_enable', '', @iCatIPList, 'Check new members against the Spamhaus IP block list (zen.spamhaus.org)', 'checkbox', '', '', 40, ''),
+('sys_ipbl_cleantalk_enable', '', @iCatIPList, 'Check new members against the CleanTalk IP block list', 'checkbox', '', '', 50, ''),
+('sys_ipbl_cleantalk_key', '', @iCatIPList, 'CleanTalk API key (needed for the CleanTalk IP check)', 'digit', '', '', 60, '');
 
 
 -- CAT: Antispam

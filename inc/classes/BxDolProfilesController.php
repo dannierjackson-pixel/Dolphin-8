@@ -308,8 +308,12 @@ class BxDolProfilesController
         $sRequestSet = '';
 
         foreach( $aData as $sField => $mValue ) {
-            if( is_string($mValue) )
+            if( is_string($mValue) ) {
+                // Do not change the words in the login and system fields.
+                if (!in_array($sField, array('Email', 'Password', 'Salt', 'ConfCode', 'Status', 'Role', 'Membership')))
+                    $mValue = bx_banned_words_filter($mValue);
                 $sValue = "{$GLOBALS['MySQL']->escape($mValue)}";
+            }
             elseif( is_bool($mValue) )
                 $sValue = (int)$mValue;
             elseif( is_array($mValue) ) {
