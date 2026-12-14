@@ -9,7 +9,14 @@ Dolphin version 8 development
 
 
 
-Reporting a Vulnerability may be made in the discussion area on the Reporting a Vulnerability discussion page in Discussions.  
+Reporting a Vulnerability may be made in the discussion area on the Reporting a Vulnerability discussion page in Discussions.
+
+Reporting a Vunerability
+https://github.com/dannierjackson-pixel/Dolphin-8/discussions/3
+
+Updates and Fixes
+https://github.com/dannierjackson-pixel/Dolphin-8/discussions/4
+In this discussion will be listed updates and problems encountered and fixed over time listed by date and comment.
 
 I will run the code for security updates as I go, looking for things with the aid of AI.  
 I have added some honeypots to the code, and may add other features.
