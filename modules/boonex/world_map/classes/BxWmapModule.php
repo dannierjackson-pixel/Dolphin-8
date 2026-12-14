@@ -40,7 +40,7 @@ class BxWmapModule extends BxDolModule
         $oPage = new BxWmapPageMain ($this);
         echo $oPage->getCode();
 
-        $this->_oTemplate->addJs($this->_sProto . '://www.google.com/jsapi?key=' . getParam('bx_wmap_key'));
+        $this->_addMapAssets();
         $this->_oTemplate->addJs('BxWmap.js');
         $this->_oTemplate->addCss('main.css');
         $this->_oTemplate->pageCode(_t('_bx_wmap_block_title_block_map'), false, false);
@@ -73,7 +73,7 @@ class BxWmapModule extends BxDolModule
         $oPage = new BxWmapPageEdit ($this, $aLocation);
         echo $oPage->getCode();
 
-        $this->_oTemplate->addJs($this->_sProto . '://www.google.com/jsapi?key=' . getParam('bx_wmap_key'));
+        $this->_addMapAssets();
         $this->_oTemplate->addJs('BxWmap.js');
         $this->_oTemplate->addCss('main.css');
         $this->_oTemplate->pageCode(sprintf(_t('_bx_wmap_edit'), $aLocation['title'],
@@ -160,6 +160,23 @@ class BxWmapModule extends BxDolModule
         );
 
         echo json_encode($aRet);
+    }
+
+    /**
+     * Get the address of a point as JSON. Used by the edit map.
+     */
+    function actionGetAddress($fLat, $fLng)
+    {
+        header('Content-Type: application/json');
+
+        $a = $this->_geocodeReverse((float)$fLat, (float)$fLng);
+        if (!$a) {
+            echo json_encode(array('address' => '', 'country' => ''));
+
+            return;
+        }
+
+        echo json_encode(array('address' => $a['address'], 'country' => $a['country']));
     }
 
     function actionGetData(
@@ -339,7 +356,7 @@ class BxWmapModule extends BxDolModule
                 $a['title']);
         }
 
-        $this->_oTemplate->addJsAdmin($this->_sProto . '://www.google.com/jsapi?key=' . getParam('bx_wmap_key'));
+        $this->_addMapAssetsAdmin();
         $this->_oTemplate->addJsAdmin('modules/boonex/world_map/js/|BxWmap.js');
         $this->_oTemplate->addCssAdmin('main.css');
         $this->_oTemplate->addCssAdmin('forms_adv.css');
@@ -424,7 +441,7 @@ class BxWmapModule extends BxDolModule
                 $a['title']);
         }
 
-        $this->_oTemplate->addJsAdmin($this->_sProto . '://www.google.com/jsapi?key=' . getParam('bx_wmap_key'));
+        $this->_addMapAssetsAdmin();
         $this->_oTemplate->addJsAdmin(BX_DOL_URL_MODULES . $this->_aModule['path'] . 'js/BxWmap.js');
         $this->_oTemplate->addCssAdmin('main.css');
         $this->_oTemplate->addCssAdmin('forms_adv.css');
@@ -564,7 +581,6 @@ class BxWmapModule extends BxDolModule
         }
 
         $aVars = array(
-            'msg_incorrect_google_key' => trim(_t('_bx_wmap_msg_incorrect_google_key')),
             'loading'                  => _t('_loading ...'),
             'map_control'              => getParam("bx_wmap_edit_{$sPart}_control_type"),
             'map_is_type_control'      => getParam("bx_wmap_edit_{$sPart}_is_type_control") == 'on' ? 1 : 0,
@@ -583,6 +599,7 @@ class BxWmapModule extends BxDolModule
             'save_data_url'            => BX_DOL_URL_MODULES . "?r=wmap/save_data/$iEntryId/{parts}/{zoom}/{map_type}/{lat}/{lng}/{instance}/{address}/{country}/{ts}",
             'save_location_url'        => '',
             'shadow_url'               => '',
+            'address_url'              => BX_DOL_URL_MODULES . '?r=wmap/get_address',
             'key'                      => getParam('bx_wmap_key'),
         );
         $sMap = $this->_oTemplate->parseHtmlByName('map', $aVars);
@@ -605,7 +622,7 @@ class BxWmapModule extends BxDolModule
      */
     function serviceHomepageBlock()
     {
-        $this->_oTemplate->addJs($this->_sProto . '://www.google.com/jsapi?key=' . getParam('bx_wmap_key'));
+        $this->_addMapAssets();
         $this->_oTemplate->addJs('BxWmap.js');
         $this->_oTemplate->addCss('main.css');
 
@@ -623,7 +640,7 @@ class BxWmapModule extends BxDolModule
         if (!isset($this->_aParts[$sPart])) {
             return '';
         }
-        $this->_oTemplate->addJs($this->_sProto . '://www.google.com/jsapi?key=' . getParam('bx_wmap_key'));
+        $this->_addMapAssets();
         $this->_oTemplate->addJs('BxWmap.js');
         $this->_oTemplate->addCss('main.css');
 
@@ -659,7 +676,6 @@ class BxWmapModule extends BxDolModule
         }
 
         $aVars = array(
-            'msg_incorrect_google_key' => trim(_t('_bx_wmap_msg_incorrect_google_key')),
             'loading'                  => _t('_loading ...'),
             'map_control'              => getParam($sParamPrefix . '_control_type'),
             'map_is_type_control'      => getParam($sParamPrefix . '_is_type_control') == 'on' ? 1 : 0,
@@ -679,6 +695,7 @@ class BxWmapModule extends BxDolModule
             'save_location_url'        => $this->isAdmin() ? BX_DOL_URL_MODULES . "?r=wmap/save_location_{$sSaveLocationSuffix}/{zoom}/{map_type}/{lat}/{lng}" : '',
             'shadow_url'               => $this->_oTemplate->getIconUrl('flag_icon_shadow.png'),
             'lang'                     => bx_lang_name(),
+            'address_url'              => BX_DOL_URL_MODULES . '?r=wmap/get_address',
             'key'                      => getParam('bx_wmap_key'),
         );
         $sMap = $this->_oTemplate->parseHtmlByName('map', $aVars);
@@ -729,7 +746,6 @@ class BxWmapModule extends BxDolModule
         if ($r && !empty($r['lat'])) {
 
             $aVars = array(
-                'msg_incorrect_google_key' => _t('_bx_wmap_msg_incorrect_google_key'),
                 'loading'                  => _t('_loading ...'),
                 'map_control'              => getParam($sParamPrefix . '_control_type'),
                 'map_is_type_control'      => getParam($sParamPrefix . '_is_type_control') == 'on' ? 1 : 0,
@@ -749,9 +765,10 @@ class BxWmapModule extends BxDolModule
                 'save_location_url'        => '',
                 'shadow_url'               => '',
                 'lang'                     => bx_lang_name(),
+                'address_url'              => BX_DOL_URL_MODULES . '?r=wmap/get_address',
                 'key'                      => getParam('bx_wmap_key'),
             );
-            $this->_oTemplate->addJs($this->_sProto . '://www.google.com/jsapi?key=' . getParam('bx_wmap_key'));
+            $this->_addMapAssets();
             $this->_oTemplate->addJs('BxWmap.js');
             $this->_oTemplate->addCss('main.css');
 
@@ -928,44 +945,109 @@ class BxWmapModule extends BxDolModule
 
     // ================================== other
 
+    /**
+     * Add Leaflet and OpenStreetMap files to a site page.
+     * OpenStreetMap needs no key and no account.
+     */
+    function _addMapAssets()
+    {
+        $this->_oTemplate->addCss('leaflet.css');
+        $this->_oTemplate->addJs('leaflet/leaflet.js');
+        $this->_oTemplate->addJs('BxWmap.js');
+    }
+
+    /**
+     * Add Leaflet and OpenStreetMap files to an admin page.
+     */
+    function _addMapAssetsAdmin()
+    {
+        // The module admin page can open with the site template, not the admin one.
+        $this->_addMapAssets();
+
+        if (empty($GLOBALS['oAdmTemplate']))
+            return;
+
+        $this->_oTemplate->addCssAdmin(BX_DOL_URL_ROOT . 'modules/boonex/world_map/templates/base/css/leaflet.css');
+        $this->_oTemplate->addJsAdmin(BX_DOL_URL_ROOT . 'modules/boonex/world_map/js/leaflet/leaflet.js');
+        $this->_oTemplate->addJsAdmin(BX_DOL_URL_ROOT . 'modules/boonex/world_map/js/BxWmap.js');
+    }
+
+    /**
+     * Get an address for a point. Uses the free OpenStreetMap geocoder.
+     *
+     * @return array(address, country) or false
+     */
+    function _geocodeReverse($fLat, $fLng)
+    {
+        $s = bx_file_get_contents('https://nominatim.openstreetmap.org/reverse', array(
+            'lat'            => $fLat,
+            'lon'            => $fLng,
+            'format'         => 'jsonv2',
+            'zoom'           => 10,
+            'addressdetails' => 1,
+        ), 'get', $this->_getGeocodeHeaders());
+
+        $aData = json_decode($s, true);
+        if (!is_array($aData) || empty($aData['display_name'])) {
+            return false;
+        }
+
+        return array(
+            'lat'     => isset($aData['lat']) ? $aData['lat'] : $fLat,
+            'lng'     => isset($aData['lon']) ? $aData['lon'] : $fLng,
+            'address' => $aData['display_name'],
+            'country' => !empty($aData['address']['country_code']) ? strtoupper($aData['address']['country_code']) : '',
+        );
+    }
+
+    /**
+     * Get the point of an address. Uses the free OpenStreetMap geocoder.
+     *
+     * @return array(lat, lng, country code) or false
+     */
     function _geocode($sAddress, $sCountryCode = '')
     {
-        $sStatus = false;
+        $sAddress = trim($sAddress);
 
-        $sAddress = rawurlencode($sAddress);
+        // A pair of numbers is a point, not an address.
+        if (preg_match('/^(-?[0-9.]+)\s*,\s*(-?[0-9.]+)$/', $sAddress, $aMatch)) {
+            $a = $this->_geocodeReverse($aMatch[1], $aMatch[2]);
 
-        $sUrl = bx_proto() . "://maps.googleapis.com/maps/api/geocode/json";
+            return $a ? array($a['lat'], $a['lng'], $a['country']) : false;
+        }
 
-        $s = bx_file_get_contents($sUrl, array(
-            'address' => $sAddress,
-            'sensor'  => 'false'
-        ));
+        $s = bx_file_get_contents('https://nominatim.openstreetmap.org/search', array(
+            'q'              => $sAddress,
+            'format'         => 'jsonv2',
+            'limit'          => 5,
+            'addressdetails' => 1,
+        ), 'get', $this->_getGeocodeHeaders());
 
-        $oData = json_decode($s);
-        if (null == $oData) {
+        $aData = json_decode($s, true);
+        if (!is_array($aData) || !$aData) {
             return false;
         }
 
-        if ('OK' != $oData->status) {
-            return false;
-        }
+        foreach ($aData as $aResult) {
+            $sShortNameCountry = !empty($aResult['address']['country_code']) ? strtoupper($aResult['address']['country_code']) : '';
 
-        foreach ($oData->results as $oResult) {
-            $sShortNameCountry = '';
-            foreach ($oResult->address_components as $oAddressComponent) {
-                if (in_array('country', $oAddressComponent->types)) {
-                    $sShortNameCountry = $oAddressComponent->short_name;
-                }
-            }
-
-            if (!$sCountryCode || ($sShortNameCountry && $sCountryCode == $sShortNameCountry)) {
-                $oLocation = $oResult->geometry->location;
-
-                return array($oLocation->lat, $oLocation->lng, $sShortNameCountry);
+            if (!$sCountryCode || ($sShortNameCountry && strtoupper($sCountryCode) == $sShortNameCountry)) {
+                return array($aResult['lat'], $aResult['lon'], $sShortNameCountry);
             }
         }
 
         return false;
+    }
+
+    /**
+     * OpenStreetMap asks each caller to name itself.
+     */
+    function _getGeocodeHeaders()
+    {
+        return array(
+            'User-Agent: Dolphin-8 World Map (' . BX_DOL_URL_ROOT . ')',
+            'Accept-Language: ' . bx_lang_name(),
+        );
     }
 
     function _updateLocation($iDelay, &$r)

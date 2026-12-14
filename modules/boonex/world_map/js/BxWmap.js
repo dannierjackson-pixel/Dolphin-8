@@ -1,17 +1,54 @@
-
-function BxWmap (map, sGetDataUrl, sInstanceName, sElementId) {
-    this._map = map;
+function BxWmap (oMap, sGetDataUrl, sInstanceName, sElementId, sMapType) {
+    this._oMap = oMap;
     this._sInstanceName = sInstanceName;
     this._sGetDataUrl = sGetDataUrl;
     this._sSaveDataUrl = false;
     this._sSaveLocationUrl = false;
+    this._sGetAddressUrl = false;
     this._sShadowUrl = false;
     this._sElementId = sElementId;
     this._sParts = '';
     this._sCustom = '';
+    this._sMapType = sMapType ? sMapType : 'normal';
     this._oMarkers = new Object();
     this._aOverlays = [];
+    this._oTileLayer = false;
+    this._oClickHandler = false;
+    this._oZoomHandler = false;
     this._tt = '' + new Date();
+
+    this.setMapType(this._sMapType);
+}
+
+/**
+ * Set the tile layer. OpenStreetMap needs no key.
+ */
+BxWmap.prototype.setMapType = function (sMapType) {
+
+    this._sMapType = sMapType;
+
+    var sUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+    var sAttrib = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+    var iMaxZoom = 19;
+
+    switch (sMapType) {
+        case 'satellite':
+        case 'hybrid':
+            sUrl = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
+            sAttrib = 'Imagery &copy; Esri';
+            break;
+        case 'terrain':
+            sUrl = 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png';
+            sAttrib = 'Map data &copy; OpenStreetMap contributors, SRTM | Map style &copy; OpenTopoMap (CC-BY-SA)';
+            iMaxZoom = 17;
+            break;
+    }
+
+    if (this._oTileLayer)
+        this._oMap.removeLayer(this._oTileLayer);
+
+    this._oTileLayer = L.tileLayer(sUrl, {maxZoom: iMaxZoom, attribution: sAttrib});
+    this._oTileLayer.addTo(this._oMap);
 }
 
 BxWmap.prototype.updateLocations = function () {
@@ -19,22 +56,21 @@ BxWmap.prototype.updateLocations = function () {
     this.onStartLoadMap ();    
 
     var $this = this;
-    var zoom = this._map.getZoom();
-    var center = this._map.getCenter();
-	var bounds = this._map.getBounds();
+    var zoom = this._oMap.getZoom();
+    var center = this._oMap.getCenter();
+	var bounds = this._oMap.getBounds();
 	var southWest = bounds.getSouthWest();
 	var northEast = bounds.getNorthEast();    
-	var span = bounds.toSpan();    
 
     var sUrl = this._sGetDataUrl;
     sUrl = sUrl.replace('{zoom}', zoom);
     sUrl = sUrl.replace('{instance}', this._sInstanceName);
-    sUrl = sUrl.replace('{lat_min}', southWest.lat());
-    sUrl = sUrl.replace('{lat_max}', southWest.lat()+span.lat());
-    sUrl = sUrl.replace('{lng_min}', southWest.lng());
-    sUrl = sUrl.replace('{lng_max}', southWest.lng()+span.lng());
-    sUrl = sUrl.replace('{lat_center}', center.lat());
-    sUrl = sUrl.replace('{lng_center}', center.lng());
+    sUrl = sUrl.replace('{lat_min}', southWest.lat);
+    sUrl = sUrl.replace('{lat_max}', northEast.lat);
+    sUrl = sUrl.replace('{lng_min}', southWest.lng);
+    sUrl = sUrl.replace('{lng_max}', northEast.lng);
+    sUrl = sUrl.replace('{lat_center}', center.lat);
+    sUrl = sUrl.replace('{lng_center}', center.lng);
     sUrl = sUrl.replace('{parts}', this._sParts);
     sUrl = sUrl.replace('{custom}', this._sCustom);
     sUrl = sUrl.replace('{ts}', (new Date()).getTime());
@@ -55,14 +91,15 @@ BxWmap.prototype.updateLocations = function () {
             var fLat = parseFloat(o.lat);
             var fLng = parseFloat(o.lng);
 
-            var point = new google.maps.LatLng(fLat, fLng);
+            var point = L.latLng(fLat, fLng);
             var marker = $this.createMarker(point, o.data, o.icon.url, {w:o.icon.w, h:o.icon.h});
 
-            if (o.usernames === undefined)
+            var aNames = ('undefined' != typeof o.titles) ? o.titles : o.usernames;
+            if (aNames === undefined)
                 continue;
-            var ll = o.usernames.length;
+            var ll = aNames.length;
             for (var ii=0 ; ii < ll ; ++ii )                 
-                $this._oMarkers[o.usernames[ii]] = marker;
+                $this._oMarkers[aNames[ii]] = marker;
 
          }
 
@@ -82,44 +119,22 @@ BxWmap.prototype.loading = function (b) {
 
 BxWmap.prototype.createMarker = function (point, html, image, options) {  
     var marker;
+    var oOptions = {};
 
     if (image) {
-        var markerIcon = new google.maps.MarkerImage(
-                image, 
-                // image size
-                new google.maps.Size(options.w, options.h), 
-                // origin for this image within a sprite, if any
-                new google.maps.Point(0, 0), 
-                // anchor for this image
-                new google.maps.Point(options.w/2, options.h/2)
-        );
-        
-        marker = new google.maps.Marker({
-            map: this._map,
-            position: point,
-            icon: markerIcon
-        });
-    } else {
-    	marker = new google.maps.Marker({
-            map: this._map,
-            position: point,
+        oOptions.icon = L.icon({
+            iconUrl: image,
+            iconSize: [options.w, options.h],
+            iconAnchor: [options.w / 2, options.h / 2]
         });
     }
 
-    var $this = this;
-	if (html && html.length) {        
-	    google.maps.event.addListener(marker, "click", function() {
+    marker = L.marker(point, oOptions);
 
-            if (typeof($this._oInfoWindow) != 'undefined')
-                $this._oInfoWindow.close();
-            $this._oInfoWindow = new google.maps.InfoWindow({
-                content: html,
-                maxWidth: 300
-            });
-            $this._oInfoWindow.open($this._map, marker);
+	if (html && html.length)
+        marker.bindPopup(html, {maxWidth: 300});
 
-        });
-    }
+    marker.addTo(this._oMap);
 
     this.addOverlay(marker);
 
@@ -127,11 +142,15 @@ BxWmap.prototype.createMarker = function (point, html, image, options) {
 }
 
 BxWmap.prototype.magnify = function (fLat, fLng, iZoom) {
-    this._map.setCenter(new google.maps.LatLng(fLat, fLng), iZoom);
+    this._oMap.setView([fLat, fLng], iZoom);
 }
 
 BxWmap.prototype.setShadowUrl = function (sUrl) {
     this._sShadowUrl = sUrl;
+}
+
+BxWmap.prototype.setGetAddressUrl = function (sUrl) {
+    this._sGetAddressUrl = sUrl;
 }
 
 BxWmap.prototype.setSaveLocationUrl = function (sUrl) {
@@ -142,39 +161,34 @@ BxWmap.prototype.setSaveDataUrl = function (sUrl) {
 
     this._sSaveDataUrl = sUrl;
 
-    if (false == sUrl || '' == sUrl) {
-
-		google.maps.event.clearListeners(this._map, "click");
-		google.maps.event.clearListeners(this._map, "zoomend");
-		google.maps.event.clearListeners(this._map, "maptypechanged");
-
-    } else {
-
-    	var $this = this;
-
-		var hh = function(ev) {
-			var sMapType = 'normal';
-			switch ($this._map.getMapTypeId())
-			{
-				case google.maps.MapTypeId.SATELLITE: sMapType = 'satellite'; break;
-				case google.maps.MapTypeId.HYBRID: sMapType = 'hybrid'; break;
-                case google.maps.MapTypeId.TERRAIN: sMapType = 'terrain'; break;
-			};
-            $this.saveData ('null', 'null', $this._map.getZoom(), sMapType);
-		};
-
-		var h = function(ev) {
-            if ('undefined' == typeof(ev.latLng)) 
-                return;
-            $this.saveData (ev.latLng.lat(), ev.latLng.lng(), 'null', 'null');
-		    $this.clearOverlays();
-			$this.createMarker(ev.latLng);
-		};
-
-		google.maps.event.addListener(this._map, "click", h);
-		google.maps.event.addListener(this._map, "zoom_changed", hh);
-		google.maps.event.addListener(this._map, "maptypeid_changed", hh);
+    if (this._oClickHandler) {
+        this._oMap.off('click', this._oClickHandler);
+        this._oClickHandler = false;
     }
+    if (this._oZoomHandler) {
+        this._oMap.off('zoomend', this._oZoomHandler);
+        this._oZoomHandler = false;
+    }
+
+    if (false == sUrl || '' == sUrl)
+        return;
+
+    var $this = this;
+
+    this._oClickHandler = function (ev) {
+        if ('undefined' == typeof(ev.latlng))
+            return;
+        $this.saveData (ev.latlng.lat, ev.latlng.lng, 'null', 'null');
+        $this.clearOverlays();
+        $this.createMarker(ev.latlng);
+    };
+
+    this._oZoomHandler = function () {
+        $this.saveData ('null', 'null', $this._oMap.getZoom(), $this._sMapType);
+    };
+
+    this._oMap.on('click', this._oClickHandler);
+    this._oMap.on('zoomend', this._oZoomHandler);
 }
 
 BxWmap.prototype.saveData = function (fLat, fLng, iZoom, sMapType) { 
@@ -198,56 +212,35 @@ BxWmap.prototype.saveData = function (fLat, fLng, iZoom, sMapType) {
             $this.loading(0);
         });
 
-    } else {
-
-        var geocoder = new google.maps.Geocoder();
-        var $this = this;    
-        this.loading(1);    
-        geocoder.geocode({ 'latLng': new google.maps.LatLng(fLat, fLng) }, function(results, status) {
-
-            var sAddress = 'null';
-            var sCountry = 'null';
-
-            if (status == google.maps.GeocoderStatus.OK) {                
-
-                for (var i in results) {
-                    var place = results[i];
-
-                    // get address
-                    if ('null' == sAddress) {
-                        for (var t in place.types) {
-                            if ('political' == place.types[t]) {
-                                sAddress = place.formatted_address;
-                                break;
-                            }
-                        }
-                    }
-
-                    // get country
-                    if ('null' == sCountry) {
-                        for (var t in place.types) {
-                            if ('country' == place.types[t]) {
-                                sCountry = place.address_components[0].short_name;
-                                break;
-                            }
-                        }
-                    }
-
-                    if ('null' != sAddress && 'null' != sCountry)
-                        break;
-                }
-            }
-
-            sUrl = sUrl.replace('{address}', sAddress);
-            sUrl = sUrl.replace('{country}', sCountry);
-            $.get(sUrl, function(responseText) {
-                $this.onUpdateAddress (sAddress, sCountry);
-                $this.loading(0);
-            });
-        
-        });
-
+        return;
     }
+
+    var sAddress = 'null';
+    var sCountry = 'null';
+
+    var fSave = function () {
+        sUrl = sUrl.replace('{address}', sAddress);
+        sUrl = sUrl.replace('{country}', sCountry);
+        $.get(sUrl, function(responseText) {
+            $this.onUpdateAddress ('null' != sAddress ? decodeURIComponent(sAddress) : '');
+            $this.loading(0);
+        });
+    };
+
+    this.loading(1);
+
+    // Get the address of the clicked point from our own server,
+    // which uses the free OpenStreetMap geocoder.
+    $.getJSON(this._sGetAddressUrl + '/' + fLat + '/' + fLng, function (o) {
+        if (o && o.address && o.address.length) {
+            sAddress = encodeURIComponent(o.address);
+            if (o.country && o.country.length)
+                sCountry = encodeURIComponent(o.country);
+        }
+        fSave();
+    }).fail(function () {
+        fSave();
+    });
 }
 
 BxWmap.prototype.saveLocation = function () {
@@ -255,18 +248,13 @@ BxWmap.prototype.saveLocation = function () {
     if (!this._sSaveLocationUrl || '' == this._sSaveLocationUrl)
         return false;
 
+    var oCenter = this._oMap.getCenter();
     var sUrl = this._sSaveLocationUrl;
-    var sMapType = 'normal';
 
-	switch (this._map.getMapTypeId())	{
-		case google.maps.MapTypeId.SATELLITE: sMapType = 'satellite'; break;
-		case google.maps.MapTypeId.HYBRID: sMapType = 'hybrid'; break;
-        case google.maps.MapTypeId.TERRAIN: sMapType = 'terrain'; break;
-	};        
-    sUrl = sUrl.replace('{zoom}', this._map.getZoom());
-    sUrl = sUrl.replace('{map_type}', sMapType);
-    sUrl = sUrl.replace('{lat}', this._map.getCenter().lat());
-    sUrl = sUrl.replace('{lng}', this._map.getCenter().lng());
+    sUrl = sUrl.replace('{zoom}', this._oMap.getZoom());
+    sUrl = sUrl.replace('{map_type}', this._sMapType);
+    sUrl = sUrl.replace('{lat}', oCenter.lat);
+    sUrl = sUrl.replace('{lng}', oCenter.lng);
     sUrl = sUrl.replace('{instance}', this._sInstanceName);
     sUrl = sUrl.replace('{parts}', this._sParts);
     sUrl = sUrl.replace('{ts}', (new Date()).getTime());
@@ -315,7 +303,7 @@ BxWmap.prototype.addOverlay = function (o) {
 
 BxWmap.prototype.clearOverlays = function () {
     while(this._aOverlays[0])
-        this._aOverlays.pop().setMap(null);
+        this._oMap.removeLayer(this._aOverlays.pop());
 }
 
 function bx_map_loading (sId, b) {
