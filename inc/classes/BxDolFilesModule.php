@@ -834,6 +834,10 @@ class BxDolFilesModule extends BxDolModule
                 $iValue = (int)$iValue;
                 switch (true) {
                     case isset($_POST['action_delete']):
+                        //--- A protected album stays. Do not remove its pictures either.
+                        if ($this->oAlbums->isProtectedAlbum($iValue))
+                            break;
+
                         $iCount = $this->_deleteAlbumUnits($iValue);
                         if ($iCount == 0) {
                             $this->oAlbums->removeAlbum($iValue);
@@ -917,6 +921,10 @@ class BxDolFilesModule extends BxDolModule
     {
         $sLangPref  = '_' . $this->_oConfig->getMainPrefix();
         $aAlbumInfo = $this->oAlbums->getAlbumInfo(array('fileUri' => $sAlbumUri));
+        if (!empty($aAlbumInfo) && $this->oAlbums->isProtectedAlbum($aAlbumInfo['ID'])) {
+            echo MsgBox(_t('_Access denied'));
+            exit;
+        }
         if (!$this->isAllowedDeleteAlbum($aAlbumInfo['ID'], $aAlbumInfo)) {
             $sMessage = _t($sLangPref . '_access_denied');
         } else {
@@ -2233,7 +2241,7 @@ class BxDolFilesModule extends BxDolModule
             'show_empty' => true
         ), 0, 0, true);
         foreach ($aDataEntries as $aValue) {
-            $this->oAlbums->removeAlbum($aValue['ID']);
+            $this->oAlbums->removeAlbum($aValue['ID'], true); // the profile is gone, remove every album
         }
     }
 

@@ -15,6 +15,7 @@
 class BxDolCmtsImage
 {
     const ALBUM_NAME = 'My Memes';
+    const ALBUM_URI = 'My-Memes'; // uriFilter('My Memes')
     const MAX_SIZE = 8388608; // 8 MB
 
     /**
@@ -148,6 +149,43 @@ class BxDolCmtsImage
     }
 
     /**
+     * Give the album "My Memes" of the author.
+     * Make the album again if it is missing, so the album always exists.
+     * The album is a normal album, but a member cannot delete it (see BxDolAlbums::isProtectedAlbum).
+     * @return int album id, or 0 on error
+     */
+    public static function ensureAlbum ($iOwner)
+    {
+        $iOwner = (int)$iOwner;
+        if (!$iOwner)
+            return 0;
+
+        bx_import('BxDolAlbums');
+        $oAlbums = new BxDolAlbums('bx_photos');
+
+        $aAlbum = $oAlbums->getAlbumInfo(array('fileUri' => self::ALBUM_URI, 'owner' => $iOwner), array('ID', 'AllowAlbumView', 'Status'));
+        if (is_array($aAlbum) && !empty($aAlbum['ID'])) {
+            $iAlbumId = (int)$aAlbum['ID'];
+
+            //--- Put back the standard settings if the album was changed.
+            if ($aAlbum['AllowAlbumView'] != BX_DOL_PG_ALL || $aAlbum['Status'] != 'active')
+                $oAlbums->updateAlbumById($iAlbumId, array(
+                    'Owner'          => $iOwner,
+                    'AllowAlbumView' => BX_DOL_PG_ALL,
+                    'Status'         => 'active',
+                ));
+
+            return $iAlbumId;
+        }
+
+        return (int)$oAlbums->addAlbum(array(
+            'caption'        => self::ALBUM_NAME,
+            'owner'          => $iOwner,
+            'AllowAlbumView' => BX_DOL_PG_ALL,
+        ), false);
+    }
+
+    /**
      * Put the picture in the album "My Memes" of the author.
      */
     protected static function _addToAlbum ($iId, $iOwner)
@@ -157,18 +195,7 @@ class BxDolCmtsImage
         if (!$oAlbums)
             return;
 
-        $sUri = uriFilter(self::ALBUM_NAME);
-        $aAlbum = $oAlbums->getAlbumInfo(array('fileUri' => $sUri, 'owner' => $iOwner), array('ID'));
-        if (is_array($aAlbum) && !empty($aAlbum['ID'])) {
-            $iAlbumId = (int)$aAlbum['ID'];
-        } else {
-            $iAlbumId = (int)$oAlbums->addAlbum(array(
-                'caption'        => self::ALBUM_NAME,
-                'owner'          => $iOwner,
-                'AllowAlbumView' => BX_DOL_PG_ALL,
-            ), false);
-        }
-
+        $iAlbumId = self::ensureAlbum($iOwner);
         if ($iAlbumId)
             $oAlbums->addObject($iAlbumId, (int)$iId, true);
     }

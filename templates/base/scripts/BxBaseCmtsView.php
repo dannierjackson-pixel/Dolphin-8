@@ -411,15 +411,16 @@ class BxBaseCmtsView extends BxDolCmts
 
 		//--- The picture button is for a new comment only. An edited comment keeps the picture inside its text.
 		//--- A guest cannot upload, so a guest does not see the button.
+		//--- The file box is hidden. The "Add Photo" button opens it. It stands to the right of the Post button.
+		//--- The address of the chosen file shows after the "Add Photo" button.
 		$sImageBox = '';
 		if($sType != 'edit' && $this->_getAuthorId()) {
 			$sImageBox = '
-				<div class="cmt-post-reply-image">
 					<input type="hidden" name="CmtImage" value="" />
-					<input type="file" class="cmt-image-file" id="' . $sTextareaId . '_file" accept="image/*" onchange="' . $this->_sJsObjName . '.uploadImage(this);" />
+					<input type="file" class="cmt-image-file" id="' . $sTextareaId . '_file" accept="image/*" style="display:none;" onchange="' . $this->_sJsObjName . '.uploadImage(this);" />
 					<label class="cmt-image-add bx-btn bx-btn-small" for="' . $sTextareaId . '_file"><i class="sys-icon picture-o"></i> ' . _t('_Add Photo') . '</label>
-					<div class="cmt-image-preview"></div>
-				</div>';
+					<span class="cmt-image-name"></span>
+					<div class="cmt-image-preview"></div>';
 		}
 
 		$sContent = '
@@ -430,8 +431,7 @@ class BxBaseCmtsView extends BxDolCmts
 					<textarea class="cmt-text-' . $sType . ' bx-def-round-corners-with-border" id="' . $sTextareaId . '" name="CmtText">' . $sCmtText . '</textarea>
 				</div>
 				<div class="cmt-post-reply-video">' . $sVideoRecorder . '</div>
-				' . $sImageBox . '
-				<div class="cmt-post-reply-post"><button class="bx-btn bx-btn-small" type="submit">' . _t('_Submit Comment') . '</button></div>
+				<div class="cmt-post-reply-post"><button class="bx-btn bx-btn-small" type="submit">' . _t('_Submit Comment') . '</button>' . $sImageBox . '</div>
 				' . $sMood . '
 			</form>';
 

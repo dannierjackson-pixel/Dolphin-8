@@ -566,6 +566,7 @@ BxDolCmts.prototype.uploadImage = function (oInput)
     oData.append('image', oInput.files[0]);
 
     $form.find('.cmt-image-preview').html('...');
+    $form.find('.cmt-image-name').text('');
 
     jQuery.ajax({
         url: this._sActionsUrl,
@@ -577,6 +578,7 @@ BxDolCmts.prototype.uploadImage = function (oInput)
         success: function (oResult) {
             if (oResult && oResult.url) {
                 $form.find('input[name=CmtImage]').val(oResult.id);
+                $form.find('.cmt-image-name').text(oResult.url);
                 $form.find('.cmt-image-preview').empty().append(jQuery('<img />').attr('src', oResult.url).attr('alt', ''));
             } else {
                 $form.find('.cmt-image-preview').empty();
@@ -594,6 +596,7 @@ BxDolCmts.prototype.uploadImage = function (oInput)
 BxDolCmts.prototype.clearImage = function (f)
 {
     $(f).find('input[name=CmtImage]').val('');
+    $(f).find('.cmt-image-name').text('');
     $(f).find('.cmt-image-preview').empty();
 };
 
@@ -613,6 +616,10 @@ BxDolCmts.prototype.submitComment = function (f)
 		$this._disableButton(eSubmit, false);
 		return; // get and check form elements    
 	}
+
+	//--- Send the picture id with the comment. Do not depend on the form element list.
+	if (!isVideoComment)
+		oData['CmtImage'] = $(f).find('input[name=CmtImage]').val() || '';
 
 	// submit form
 

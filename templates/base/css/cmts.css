@@ -323,19 +323,17 @@
     div.cmt-post-reply-text {
         margin-bottom: 10px;
     }
-    div.cmt-post-reply-image {
-        margin-bottom: 10px;
-        position: relative;
-    }
-    div.cmt-post-reply-image input.cmt-image-file {
-        position: absolute;
-        left: -9999px;
-        width: 1px;
-        height: 1px;
-        opacity: 0;
-    }
-    label.cmt-image-add {
+    /*--- The "Add Photo" button stands to the right of the Post button. ---*/
+    div.cmt-post-reply-post .cmt-image-add {
+        margin-left: 10px;
         cursor: pointer;
+    }
+    /*--- The address of the chosen picture. ---*/
+    span.cmt-image-name {
+        margin-left: 8px;
+        font-size: 11px;
+        color: #888888;
+        word-break: break-all;
     }
     div.cmt-image-preview img {
         display: block;

@@ -236,9 +236,35 @@ class BxDolAlbums
         return $mixedResult;
     }
 
-    function removeAlbum ($iAlbumId)
+    /**
+     * Some albums are part of the site: the code makes them again, and a member must not delete them.
+     * The list holds the album type and the album uri. Every other album is not protected.
+     */
+    function isProtectedAlbum ($mixedAlbum, $iOwner = 0)
+    {
+        $aProtected = array('bx_photos' => array('My-Memes')); // "My Memes": the pictures of comments
+        if (!isset($aProtected[$this->sType]))
+            return false;
+
+        if (is_array($mixedAlbum))
+            $sUri = isset($mixedAlbum['Uri']) ? (string)$mixedAlbum['Uri'] : '';
+        elseif ((int)$mixedAlbum > 0)
+            $sUri = (string)$GLOBALS['MySQL']->getOne("SELECT `Uri` FROM `{$this->sAlbumTable}` WHERE `ID` = ? AND `Type` = ? LIMIT 1", array((int)$mixedAlbum, $this->sType));
+        else {
+            $iOwner = $iOwner ? (int)$iOwner : $this->iOwnerId;
+            $sUri = (string)$GLOBALS['MySQL']->getOne("SELECT `Uri` FROM `{$this->sAlbumTable}` WHERE `Uri` = ? AND `Owner` = ? AND `Type` = ? LIMIT 1", array((string)$mixedAlbum, $iOwner, $this->sType));
+        }
+
+        return $sUri != '' && in_array($sUri, $aProtected[$this->sType]);
+    }
+
+    function removeAlbum ($iAlbumId, $bForce = false)
     {
         $iAlbumId = (int)$iAlbumId;
+
+        //--- A member cannot delete a protected album. The site can, when it removes a profile.
+        if (!$bForce && $this->isProtectedAlbum($iAlbumId))
+            return false;
 
         $aObj = $this->getAlbumObjList($iAlbumId);
         $this->removeObject($iAlbumId, $aObj);
