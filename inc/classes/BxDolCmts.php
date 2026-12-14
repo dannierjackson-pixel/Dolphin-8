@@ -125,6 +125,8 @@ class BxDolCmts
             'CmtParent'	=> array ( 'reg' => '^[0-9]+$', 'msg' => str_replace('"', '\\"', trim(_t('_bad comment parent id'))) ),
             'CmtText' 	=> array ( 'reg' => '^.{3,2048}$', 'msg' => str_replace('"', '\\"', trim(_t('_Please enter 3-2048 characters'))) ),
             'CmtMood' 	=> array ( 'reg' => '^-?[0-9]?$', 'msg' => str_replace('"', '\\"', trim(_t('_You need to select the mood'))) ),
+            //--- The id of the picture that the author added to the comment. No rule is needed.
+            'CmtImage'	=> array ( 'reg' => '', 'msg' => '' ),
         );
 
         $this->_aSystems =& $this->getSystems ();
