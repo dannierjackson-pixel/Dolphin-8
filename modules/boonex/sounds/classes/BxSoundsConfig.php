@@ -7,7 +7,14 @@
  */
 
 require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolFilesConfig.php');
-require_once(BX_DIRECTORY_PATH_ROOT . "flash/modules/mp3/inc/constants.inc.php");
+if(!defined("TEMP_FILE_NAME")) define("TEMP_FILE_NAME", "_temp");
+if(!defined("MP3_EXTENSION")) define("MP3_EXTENSION", ".mp3");
+if(!defined("SCREENSHOT_EXT")) define("SCREENSHOT_EXT", ".jpg");
+if(!defined("STATUS_APPROVED")) define("STATUS_APPROVED", "approved");
+if(!defined("STATUS_DISAPPROVED")) define("STATUS_DISAPPROVED", "disapproved");
+if(!defined("STATUS_PENDING")) define("STATUS_PENDING", "pending");
+if(!defined("STATUS_PROCESSING")) define("STATUS_PROCESSING", "processing");
+if(!defined("STATUS_FAILED")) define("STATUS_FAILED", "failed");
 
 class BxSoundsConfig extends BxDolFilesConfig
 {

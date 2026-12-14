@@ -234,3 +234,10 @@ WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'sys_ipbl_cleantalk
 UPDATE `sys_options`
 SET `VALUE` = '8.0.0'
 WHERE `Name` = 'sys_tmp_version';
+
+-- ---------------------------------------------------------------------------
+-- 8. Remove the old Flash integration injection.
+-- ---------------------------------------------------------------------------
+
+DELETE FROM `sys_injections` WHERE `name` = 'flash_integration';
+DELETE FROM `sys_injections_admin` WHERE `name` = 'flash_integration';

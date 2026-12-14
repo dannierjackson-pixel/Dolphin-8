@@ -7,7 +7,20 @@
  */
 
 require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolFilesConfig.php');
-require_once(BX_DIRECTORY_PATH_ROOT . "flash/modules/video/inc/constants.inc.php");
+if(!defined("TEMP_FILE_NAME")) define("TEMP_FILE_NAME", "_temp");
+if(!defined("THUMB_FILE_NAME")) define("THUMB_FILE_NAME", "_small");
+if(!defined("MOBILE_EXTENSION")) define("MOBILE_EXTENSION", ".mp4");
+if(!defined("FLV_EXTENSION")) define("FLV_EXTENSION", ".flv");
+if(!defined("M4V_EXTENSION")) define("M4V_EXTENSION", ".m4v");
+if(!defined("IMAGE_EXTENSION")) define("IMAGE_EXTENSION", ".jpg");
+if(!defined("VIDEO_SIZE_4_3")) define("VIDEO_SIZE_4_3", "480x360");
+if(!defined("VIDEO_SIZE_16_9")) define("VIDEO_SIZE_16_9", "640x360");
+if(!defined("VIDEO_SIZE_9_16")) define("VIDEO_SIZE_9_16", "360x640");
+if(!defined("STATUS_APPROVED")) define("STATUS_APPROVED", "approved");
+if(!defined("STATUS_DISAPPROVED")) define("STATUS_DISAPPROVED", "disapproved");
+if(!defined("STATUS_PENDING")) define("STATUS_PENDING", "pending");
+if(!defined("STATUS_PROCESSING")) define("STATUS_PROCESSING", "processing");
+if(!defined("STATUS_FAILED")) define("STATUS_FAILED", "failed");
 
 class BxVideosConfig extends BxDolFilesConfig
 {

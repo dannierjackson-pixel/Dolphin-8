@@ -268,8 +268,6 @@ mb_internal_encoding('UTF-8');
 mb_regex_encoding('UTF-8');
 
 require_once(BX_DIRECTORY_PATH_INC . "version.inc.php");
-require_once(BX_DIRECTORY_PATH_ROOT . "flash/modules/global/inc/header.inc.php");
-require_once(BX_DIRECTORY_PATH_ROOT . "flash/modules/global/inc/content.inc.php");
 require_once(BX_DIRECTORY_PATH_CLASSES . "BxDolService.php");
 require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolAlerts.php');
 require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolExceptionHandler.php');

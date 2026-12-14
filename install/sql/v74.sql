@@ -3354,7 +3354,6 @@ CREATE TABLE `sys_injections` (
 -- Dumping data for table `sys_injections`
 --
 INSERT INTO `sys_injections` (`name`, `page_index`, `key`, `type`, `data`, `replace`, `active`) VALUES 
-('flash_integration', '0', 'injection_header', 'php', 'return getRayIntegrationJS(true);', '0', '1'),
 ('banner_bottom', 0, 'banner_bottom', 'php', 'return banner_put_nv(4);', 0, 1),
 ('banner_right', 0, 'banner_right', 'php', 'return banner_put_nv(3);', 0, 1),
 ('banner_top', 0, 'banner_top', 'php', 'return banner_put_nv(1);', 0, 1),
@@ -3385,7 +3384,6 @@ CREATE TABLE `sys_injections_admin` (
 -- Dumping data for table `sys_injections`
 --
 INSERT INTO `sys_injections_admin` (`name`, `page_index`, `key`, `type`, `data`, `replace`, `active`) VALUES 
-('flash_integration', '0', 'injection_header', 'php', 'return getRayIntegrationJS();', '0', '1'),
 ('sys_confirm_popup', '0', 'injection_footer', 'php', 'return $GLOBALS[''oSysTemplate'']->parseHtmlByName(''transBoxConfirm.html'', array());', '0', '1'),
 ('sys_prompt_popup', '0', 'injection_footer', 'php', 'return $GLOBALS[''oSysTemplate'']->parseHtmlByName(''transBoxPrompt.html'', array());', '0', '1');
 
