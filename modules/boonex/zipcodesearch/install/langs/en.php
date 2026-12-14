@@ -16,14 +16,8 @@ $aLangContent = array(
     '_bx_zip_help' => 'Help',
     '_bx_zip_help_text' => '
 <p>
-Search powered by <b>Geonames</b> is a free geocoding service and the maximum search radius is always limited to 30km. 
-To use it please <a href="http://www.geonames.org/login" target="_blank">register at Geonames website</a>, 
-then <a href="http://www.geonames.org/manageaccount" target="_blank">enable free services in your Geonames account</a>, 
-then enter your Geonames username here.
-</p>
-<hr />
-<p>
-Search powered by <b>Google</b> is working when "World Map" module from BoonEx is installed and profile positions are geocoded.
+The zip code is found with <b>OpenStreetMap</b>, the free map service. It needs no key and no account.
+The distance search then uses the profile points that the <b>World Map</b> module keeps, so that module must stay installed.
 </p>
 <hr />
 <p>
@@ -32,4 +26,5 @@ To enable search by ZIP code in profiles\' search forms go to: <br />
 You need to drag "Country" and "Location" fields, at least. Please remove any other location related blocks like "zip code" and/or "city".
 </p>
 ',
+    '_bx_zip_err_no_wmap' => 'The World Map module must be installed for the ZIP code search.',
 );

@@ -10,9 +10,6 @@ bx_import('BxDolModule');
 
 class BxZIPModule extends BxDolModule
 {
-    var $_server = 'http://ws.geonames.org'; // geonames server to use for geocoding
-    var $_style = 'SHORT'; // SHORT,MEDIUM,LONG,FULL
-    var $_maxRows = 500; // max number of zip codes to return
     var $_error = '';
 
     function __construct(&$aModule)
@@ -20,6 +17,13 @@ class BxZIPModule extends BxDolModule
         parent::__construct($aModule);
     }
 
+    /**
+     * Keep only the profiles inside the chosen distance of a zip code.
+     *
+     * The zip code is turned into a point by the free OpenStreetMap geocoder,
+     * which needs no key and no account. The distance search then uses the
+     * locations that the World Map module keeps.
+     */
     function serviceGetSqlParts ($mixedCountry, $sZip, $sMetric, $iDistance, &$sJoin, &$aWhere)
     {
         if (!getParam('bx_zip_enabled'))
@@ -28,92 +32,57 @@ class BxZIPModule extends BxDolModule
         $sWhere = '';
 
         // check input fields
-        $sZip = process_db_input( strtoupper( trim($sZip) ), BX_TAGS_STRIP);
-        $sMetric = process_db_input( $sMetric, BX_TAGS_STRIP);
+        $sZip = process_db_input(strtoupper(trim($sZip)), BX_TAGS_STRIP);
+        $sMetric = process_db_input($sMetric, BX_TAGS_STRIP);
         $iDistance = (int)$iDistance;
         if (is_array($mixedCountry)) {
-            $sCountry = process_db_input( $mixedCountry[0], BX_TAGS_STRIP); // no reason to search by zipcode in different countries
+            $sCountry = process_db_input($mixedCountry[0], BX_TAGS_STRIP);
         } else {
-            $sCountry = process_db_input( $mixedCountry, BX_TAGS_STRIP);
+            $sCountry = process_db_input($mixedCountry, BX_TAGS_STRIP);
         }
 
-        // check GB and CA zipcodes
-        if ('CA' == $sCountry) {
-            $sZip = substr($sZip, 0, 3);
-        } elseif ('GB' == $sCountry) {
-            $sZip = strlen($sZip) > 4 ? trim(substr($sZip, 0, -3)) : trim($sZip);
-        }
+        do {
+            if (!$this->_oDb->isModule('wmap')) {
+                $this->_setError(_t('_bx_zip_err_no_wmap'));
+                break;
+            }
 
-        // search using google - Worls Maps module needs to be installed and configured
-        if ('Google' == getParam('bx_zip_mode') && $this->_oDb->isModule('wmap')) {
-            if ($sMetric == 'km')
+            if (!$sZip || !$sCountry) {
+                $this->_setError(_t('_No zip codes found'));
+                break;
+            }
+
+            // The distance helper counts in miles.
+            if ('km' == $sMetric)
                 $iDistance *= 0.62;
+            $iDistance = max(1, $iDistance);
 
-            do {
-                $sAddress = "$sZip " . str_replace('_', '', $GLOBALS['aPreValues']['Country'][$sCountry]['LKey']);
-                if (200 != $this->_geocodeGoogle ($sAddress, $fLat, $fLng, $sCountry)) {
-                    $this->_setError (_t('_No zip codes found'));
-                    break;
-                }
+            $sAddress = $sZip . ' ' . $this->_getCountryName($sCountry);
+            if (!$this->_geocode($sAddress, $fLat, $fLng, $sCountry)) {
+                $this->_setError(_t('_No zip codes found'));
+                break;
+            }
 
-                if (!class_exists('RadiusAssistant'))
-                    require_once( BX_DIRECTORY_PATH_INC . 'RadiusAssistant.inc.php' );
+            if (!class_exists('RadiusAssistant'))
+                require_once(BX_DIRECTORY_PATH_INC . 'RadiusAssistant.inc.php');
 
-                $zcdRadius = new RadiusAssistant( $fLat, $fLng, $iDistance );
-                $minLat = $zcdRadius->MinLatitude();
-                $maxLat = $zcdRadius->MaxLatitude();
-                $minLong = $zcdRadius->MinLongitude();
-                $maxLong = $zcdRadius->MaxLongitude();
+            $oRadius = new RadiusAssistant($fLat, $fLng, $iDistance);
 
-                $sWhere = " `Profiles`.`Country` = '$sCountry' AND `bx_wmap_locations`.`country` = '$sCountry' AND `bx_wmap_locations`.`failed` = 0 AND `bx_wmap_locations`.`lat` >= {$minLat} AND `bx_wmap_locations`.`lat` <= {$maxLat} AND `bx_wmap_locations`.`lng` >= {$minLong} AND `bx_wmap_locations`.`lng` <= {$maxLong} ";
-                $sJoin .= " INNER JOIN `bx_wmap_locations` ON (`bx_wmap_locations`.`part` = 'profiles' AND  `bx_wmap_locations`.`id` = `Profiles`.`ID`) ";
-
-            } while (0);
-        }
-        // search using geonames
-        else {
-            if ($sMetric != 'km')
-                $iDistance *= 1.61;
-
-            if ($iDistance > 30 ) // free service don't allow to search more than 30 km
-                $iDistance = 30;
-
-            do {
-                $s = $this->_readFromUrl($this->_server . "/findNearbyPostalCodes?postalcode={$sZip}&country={$sCountry}&radius={$iDistance}&style={$this->_style}&maxRows={$this->_maxRows}&username=" . trim(getParam('bx_zip_geonames_username')));
-                if (!$s) {
-                    $this->_setError (_t('_Server is too busy'));
-                    break;
-                }
-
-                if (!$this->_getStatusMessage  ($s))
-                    break;
-
-                if (false === ($aZips = $this->_getZipCodesArray ($s)))
-                    break;
-
-                foreach ($aZips as $k => $s)
-                    $aZips[$k] = strtoupper($s);
-
-                if ('GB' == $sCountry) {
-                    $sWhere = " `Country` = '$sCountry' AND (";
-                    foreach ($aZips as $s)
-                        $sWhere .= " UPPER(IF(LENGTH(`Profiles`.`zip`) > 4,TRIM(SUBSTRING(`Profiles`.`zip`,1,LENGTH(`Profiles`.`zip`)-3)),`Profiles`.`zip`)) = '$s' OR ";
-                    $sWhere = substr($sWhere, 0, -4);
-                    $sWhere .= ")";
-                } elseif ('CA' == $sCountry)
-                    $sWhere = " `Country` = '$sCountry' AND (UPPER(SUBSTRING(`Profiles`.`zip`,1,3)) = '" . join ("' OR UPPER(SUBSTRING(`Profiles`.`zip`,1,3)) = '", $aZips) . "') ";
-                else
-                    $sWhere = " `Country` = '$sCountry' AND (UPPER(`Profiles`.`zip`) = '" . join ("' OR UPPER(`Profiles`.`zip`) = '", $aZips) . "') ";
-            } while (0);
-
-        }
+            $sWhere = " `Profiles`.`Country` = '$sCountry' AND `bx_wmap_locations`.`country` = '$sCountry'"
+                . " AND `bx_wmap_locations`.`failed` = 0"
+                . " AND `bx_wmap_locations`.`lat` >= " . $oRadius->MinLatitude()
+                . " AND `bx_wmap_locations`.`lat` <= " . $oRadius->MaxLatitude()
+                . " AND `bx_wmap_locations`.`lng` >= " . $oRadius->MinLongitude()
+                . " AND `bx_wmap_locations`.`lng` <= " . $oRadius->MaxLongitude() . " ";
+            $sJoin .= " INNER JOIN `bx_wmap_locations` ON (`bx_wmap_locations`.`part` = 'profiles' AND `bx_wmap_locations`.`id` = `Profiles`.`ID`) ";
+        } while (0);
 
         if ($s = $this->getError()) {
             $aWhere[] = ' 0 ';
         } else {
             foreach ($aWhere as $k => $v)
                 if (preg_match('/`zip`/', $v) || preg_match('/`Country`/', $v))
-                    unset ($aWhere[$k]);
+                    unset($aWhere[$k]);
             $aWhere[] = $sWhere ? $sWhere : ' 0 ';
         }
 
@@ -130,7 +99,7 @@ class BxZIPModule extends BxDolModule
         $this->_oTemplate->pageStart();
 
         $iId = $this->_oDb->getSettingsCategory();
-        if(empty($iId)) {
+        if (empty($iId)) {
             echo MsgBox(_t('_sys_request_page_not_found_cpt'));
             $this->_oTemplate->pageCodeAdmin (_t('_bx_zip_administration'));
             return;
@@ -139,7 +108,7 @@ class BxZIPModule extends BxDolModule
         bx_import('BxDolAdminSettings');
 
         $mixedResult = '';
-        if(isset($_POST['save']) && isset($_POST['cat'])) {
+        if (isset($_POST['save']) && isset($_POST['cat'])) {
             $oSettings = new BxDolAdminSettings($iId);
             $mixedResult = $oSettings->saveChanges($_POST);
         }
@@ -147,21 +116,21 @@ class BxZIPModule extends BxDolModule
         $oSettings = new BxDolAdminSettings($iId);
         $sResult = $oSettings->getForm();
 
-        if($mixedResult !== true && !empty($mixedResult))
+        if ($mixedResult !== true && !empty($mixedResult))
             $sResult = $mixedResult . $sResult;
 
-        $aVars = array (
+        $aVars = array(
             'content' => $sResult,
         );
-        echo $this->_oTemplate->adminBlock ($this->_oTemplate->parseHtmlByName('default_padding', $aVars), _t('_bx_zip_administration'));
+        echo $this->_oTemplate->adminBlock($this->_oTemplate->parseHtmlByName('default_padding', $aVars), _t('_bx_zip_administration'));
 
-        $aVars = array (
+        $aVars = array(
             'content' => _t('_bx_zip_help_text'),
         );
-        echo $this->_oTemplate->adminBlock ($this->_oTemplate->parseHtmlByName('default_padding', $aVars), _t('_bx_zip_help'));
+        echo $this->_oTemplate->adminBlock($this->_oTemplate->parseHtmlByName('default_padding', $aVars), _t('_bx_zip_help'));
 
-        $this->_oTemplate->addCssAdmin ('forms_adv.css');
-        $this->_oTemplate->pageCodeAdmin (_t('_bx_zip_administration'));
+        $this->_oTemplate->addCssAdmin('forms_adv.css');
+        $this->_oTemplate->pageCodeAdmin(_t('_bx_zip_administration'));
     }
 
     function isAdmin ()
@@ -169,74 +138,43 @@ class BxZIPModule extends BxDolModule
         return $GLOBALS['logged']['admin'] ? true : false;
     }
 
-    function _readFromUrl ($sUrl)
+    /**
+     * English name of a country code, for the geocoder.
+     */
+    function _getCountryName($sCountry)
     {
-        if (function_exists('curl_init')) {
-                $curl = curl_init();
-
-                curl_setopt($curl, CURLOPT_URL, $sUrl);
-                curl_setopt($curl, CURLOPT_RETURNTRANSFER, true);
-                curl_setopt($curl, CURLOPT_HEADER, false);
-
-                $s = curl_exec($curl);
-
-                curl_close($curl);
-
-                if (true === $s) $s = '';
-        } else {
-            $s = @file_get_contents($sUrl);
+        if (!empty($GLOBALS['aPreValues']['Country'][$sCountry]['LKey'])) {
+            $sName = _t($GLOBALS['aPreValues']['Country'][$sCountry]['LKey']);
+            if ($sName && 0 !== strpos($sName, '_'))
+                return $sName;
+            return str_replace('_', ' ', $GLOBALS['aPreValues']['Country'][$sCountry]['LKey']);
         }
-        return $s;
+
+        return $sCountry;
     }
 
-    function _getTotalResultsNum (&$s)
+    /**
+     * Find a point for an address. Uses the free OpenStreetMap geocoder.
+     */
+    function _geocode($sAddress, &$fLat, &$fLng, $sCountryCode)
     {
-        if (preg_match('/<totalResultsCount>(\d+)<\/totalResultsCount>/', $s, $m)) {
-            return $m[1];
-        }
-        return 0;
-    }
+        // Build the address here: the site helper does not encode spaces.
+        $sUrl = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1'
+            . '&q=' . rawurlencode($sAddress)
+            . '&countrycodes=' . rawurlencode(strtolower($sCountryCode));
 
-    function _getLat (&$s)
-    {
-        if (preg_match('/<lat>([0-9\.-]+)<\/lat>/', $s, $m)) {
-            return $m[1];
-        }
-        return false;
-    }
+        $s = bx_file_get_contents($sUrl, array(), 'get', array(
+            'User-Agent: Dolphin-8 ZIP Code Search (' . BX_DOL_URL_ROOT . ')',
+        ));
 
-    function _getLng (&$s)
-    {
-        if (preg_match('/<lng>([0-9\.-]+)<\/lng>/', $s, $m)) {
-            return $m[1];
-        }
-        return false;
-    }
-
-    function _getStatusMessage  (&$s)
-    {
-        if (preg_match('/<status\s+message="(.*)"\s+value="(\d+)"\s*\/>/', $s, $m)) {
-            $this->_setError ($m[1]);
+        $aData = json_decode($s, true);
+        if (!is_array($aData) || empty($aData[0]['lat']))
             return false;
-        }
+
+        $fLat = $aData[0]['lat'];
+        $fLng = $aData[0]['lon'];
+
         return true;
-    }
-
-    function _getZipCodesArray (&$s)
-    {
-        if (!preg_match_all('/<postalcode>(.*)<\/postalcode>/', $s, $m)) {
-            $this->_setError (_t('_No zip codes found'));
-            return false;
-        }
-        return array_unique($m[1]);
-    }
-
-    function _getCountriesArray (&$s)
-    {
-        if (!preg_match_all('/<countryCode>(.*)<\/countryCode>/', $s, $m)) {
-            return array ();
-        }
-        return array_unique($m[1]);
     }
 
     function _setError ($s)
@@ -247,41 +185,5 @@ class BxZIPModule extends BxDolModule
     function getError ()
     {
         return $this->_error;
-    }
-
-    function _geocodeGoogle ($sAddress, &$fLatitude, &$fLongitude, &$sCountryCode)
-    {
-        $sAddress = rawurlencode($sAddress);
-
-        $sUrl = "http://maps.googleapis.com/maps/api/geocode/json";
-
-        $s = bx_file_get_contents($sUrl, array(
-            'address' => $sAddress,
-            'sensor' => 'false'
-        ));
-
-        $oData = json_decode($s);
-        if (null == $oData)
-            return 404;
-
-        if ('OK' != $oData->status)
-            return 404;
-
-        foreach ($oData->results as $oResult) {
-
-            $sShortNameCountry = '';
-            foreach ($oResult->address_components as $oAddressComponent)
-                if (in_array('country', $oAddressComponent->types))
-                    $sShortNameCountry = $oAddressComponent->short_name;
-
-            if (!$sCountryCode || ($sShortNameCountry && $sCountryCode == $sShortNameCountry)) {
-                $fLatitude = $oResult->geometry->location->lat;
-                $fLongitude = $oResult->geometry->location->lng;
-                $sCountryCode = $sShortNameCountry;
-                return 200;
-            }
-        }
-
-        return 404;
     }
 }

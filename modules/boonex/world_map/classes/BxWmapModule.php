@@ -1013,12 +1013,11 @@ class BxWmapModule extends BxDolModule
             return $a ? array($a['lat'], $a['lng'], $a['country']) : false;
         }
 
-        $s = bx_file_get_contents('https://nominatim.openstreetmap.org/search', array(
-            'q'              => $sAddress,
-            'format'         => 'jsonv2',
-            'limit'          => 5,
-            'addressdetails' => 1,
-        ), 'get', $this->_getGeocodeHeaders());
+        // Build the address here: the site helper does not encode spaces.
+        $sUrl = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1'
+            . '&q=' . rawurlencode($sAddress);
+
+        $s = bx_file_get_contents($sUrl, array(), 'get', $this->_getGeocodeHeaders());
 
         $aData = json_decode($s, true);
         if (!is_array($aData) || !$aData) {
