@@ -1,0 +1,2 @@
+
+   These are some of the new theme images for use with Dolphin 8, the concept being to provide something that is visually striking and impressive for when new users join.  And also, the default profile images will serve to keep the network from looking drab and bland when new users have not yet decided what profile picture and cover picture they want.  
