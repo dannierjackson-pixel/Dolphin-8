@@ -156,7 +156,7 @@ class BxSitesModule extends BxDolTwigModule
 
         header('Content-Type: text/html; charset=utf-8');
         if (!$this->isAllowedDelete($aSite)) {
-            echo MsgBox(_t('_bx_events_msg_access_denied')) . genAjaxyPopupJS($iSiteId, 'ajaxy_popup_result_div');
+            echo MsgBox(_t('_bx_sites_msg_access_denied')) . genAjaxyPopupJS($iSiteId, 'ajaxy_popup_result_div');
             exit;
         }
 
@@ -277,7 +277,7 @@ class BxSitesModule extends BxDolTwigModule
 
         header('Content-Type: text/html; charset=utf-8');
         if (!$this->isAllowedMarkAsFeatured($aSite)) {
-            echo MsgBox(_t('_bx_events_msg_access_denied')) . genAjaxyPopupJS($iSiteId, 'ajaxy_popup_result_div');
+            echo MsgBox(_t('_bx_sites_msg_access_denied')) . genAjaxyPopupJS($iSiteId, 'ajaxy_popup_result_div');
             exit;
         }
 

@@ -154,6 +154,7 @@ $aLangContent = array(
     '_bx_sounds_top_menu_tags' => 'Tags',
     '_bx_sounds_top_menu_top' => 'Top Sounds',
     '_bx_sounds_undefined' => 'Undefined',
+    '_bx_sounds_emb_err' => 'Embedding failed',
     '_bx_sounds_upl_err' => 'Sound upload failed (failed to accept information)',
     '_bx_sounds_upl_succ' => 'Sound has been uploaded',
     '_bx_sounds_upload' => 'Sounds',

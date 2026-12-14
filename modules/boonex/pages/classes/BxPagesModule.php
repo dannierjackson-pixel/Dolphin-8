@@ -293,14 +293,16 @@ class BxPagesModule extends BxDolModule
             }
         }
 
-        if ($iId) {
-            $sAvatarUrl = $this->_avatarUrl($aPage);
-            if ($sAvatarUrl)
-                $sCode .= '<div class="bx-pages-edit-media"><span class="bx-def-font-small">' . _t('_bx_pages_avatar') . '</span><img class="bx-pages-edit-avatar" src="' . $sAvatarUrl . '" alt="" /></div>';
+        //--- Show the picture the page has now, or the default picture of its kind.
+        $sKindPreview = $iId ? ($aPage['Kind'] == 'band' ? 'band' : 'business') : $sKind;
 
-            if (!empty($aPage['Cover']) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage['Cover']))
-                $sCode .= '<div class="bx-pages-edit-media"><span class="bx-def-font-small">' . _t('_bx_pages_cover') . '</span><img class="bx-pages-edit-cover" src="' . BX_DOL_URL_ROOT . $aPage['Cover'] . '" alt="" /></div>';
-        }
+        $sAvatarUrl = $iId ? $this->_avatarUrl($aPage) : $this->_defaultImageUrl($sKindPreview, 'avatar');
+        if ($sAvatarUrl)
+            $sCode .= '<div class="bx-pages-edit-media"><span class="bx-def-font-small">' . _t('_bx_pages_avatar') . '</span><img class="bx-pages-edit-avatar" src="' . $sAvatarUrl . '" alt="" /></div>';
+
+        $sCoverUrl = ($iId && !empty($aPage['Cover']) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage['Cover'])) ? BX_DOL_URL_ROOT . $aPage['Cover'] : $this->_defaultImageUrl($sKindPreview, 'cover');
+        if ($sCoverUrl)
+            $sCode .= '<div class="bx-pages-edit-media"><span class="bx-def-font-small">' . _t('_bx_pages_cover') . '</span><img class="bx-pages-edit-cover" src="' . $sCoverUrl . '" alt="" /></div>';
 
         //--- The editor uploads a picture into the album of the page owner.
         $sCode .= '<script>window.bxPostPhotoOwner = ' . (int)($iId ? $aPage['Owner'] : $iOwner) . ';</script>';
@@ -486,7 +488,8 @@ class BxPagesModule extends BxDolModule
     /**
      * Web address of the profile picture of a page.
      * Old pages have a logo only. The avatar wins when both are set.
-     * @return string empty string when the page has no picture
+     * A page without a picture shows the default picture of its kind.
+     * @return string empty string when there is no picture at all
      */
     function _avatarUrl($aPage)
     {
@@ -495,7 +498,33 @@ class BxPagesModule extends BxDolModule
                 return BX_DOL_URL_ROOT . $aPage[$sColumn];
         }
 
-        return '';
+        return $this->_defaultImageUrl($aPage['Kind'], 'avatar');
+    }
+
+    /**
+     * Web address of the default picture of a kind of page.
+     * The pictures are in templates/dolphin-8/images/.
+     * @param string $sKind  business or band
+     * @param string $sType  avatar or cover
+     * @return string empty string when the file is missing
+     */
+    function _defaultImageUrl($sKind, $sType)
+    {
+        $aFiles = array(
+            'business' => array(
+                'avatar' => 'default-business-profile.jpeg',
+                'cover' => 'default-business-page-cover.jpeg',
+            ),
+            'band' => array(
+                'avatar' => 'default-band-profile.jpg',
+                'cover' => 'default-band-page-cover.jpeg',
+            ),
+        );
+
+        $sKind = $sKind == 'band' ? 'band' : 'business';
+        $sFile = 'templates/dolphin-8/images/' . $aFiles[$sKind][$sType];
+
+        return file_exists(BX_DIRECTORY_PATH_ROOT . $sFile) ? BX_DOL_URL_ROOT . $sFile : '';
     }
 
     /**
@@ -515,10 +544,16 @@ class BxPagesModule extends BxDolModule
      */
     function _coverHtml($aPage)
     {
+        $sUrl = '';
         if (!empty($aPage['Cover']) && file_exists(BX_DIRECTORY_PATH_ROOT . $aPage['Cover']))
-            return '<div class="bx-pages-view-cover" style="background-image:url(\'' . bx_html_attribute(BX_DOL_URL_ROOT . $aPage['Cover']) . '\');"></div>';
+            $sUrl = BX_DOL_URL_ROOT . $aPage['Cover'];
+        else
+            $sUrl = $this->_defaultImageUrl($aPage['Kind'], 'cover');
 
-        return '<div class="bx-pages-view-cover bx-pages-view-cover-empty"></div>';
+        if (!$sUrl)
+            return '<div class="bx-pages-view-cover bx-pages-view-cover-empty"></div>';
+
+        return '<div class="bx-pages-view-cover" style="background-image:url(\'' . bx_html_attribute($sUrl) . '\');"></div>';
     }
 
     /**
