@@ -522,9 +522,21 @@ class BxPagesModule extends BxDolModule
         );
 
         $sKind = $sKind == 'band' ? 'band' : 'business';
-        $sFile = 'templates/dolphin-8/images/' . $aFiles[$sKind][$sType];
+        $sFile = 'images/' . $aFiles[$sKind][$sType];
 
-        return file_exists(BX_DIRECTORY_PATH_ROOT . $sFile) ? BX_DOL_URL_ROOT . $sFile : '';
+        //--- The theme folder first, then the shared Dolphin 8 image folder.
+        $aDirs = array();
+        $sTemplate = getParam('template');
+        if ($sTemplate)
+            $aDirs[] = 'templates/tmpl_' . $sTemplate . '/';
+        $aDirs[] = 'templates/dolphin-8/';
+
+        foreach ($aDirs as $sDir) {
+            if (file_exists(BX_DIRECTORY_PATH_ROOT . $sDir . $sFile))
+                return BX_DOL_URL_ROOT . $sDir . $sFile;
+        }
+
+        return '';
     }
 
     /**

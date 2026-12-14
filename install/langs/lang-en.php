@@ -2499,7 +2499,6 @@ You can do this by:
   '__Rarely' => 'Rarely',
   '__Often' => 'Often',
   '__Very often' => 'Very often',
-  '_tags_home' => 'Tags',
   '_tags_popular' => 'Popular Tags',
   '_categ_caption_founded_categ' => 'Search Results',
   '_WARNING' => 'Warning',

@@ -169,6 +169,11 @@ div.sys_logo_wrapper div.sys_logo_wrapper_cnt a.mainLogoText {
 		width: 100% !important;
 	}
 
+	/*--- Breadcrumb: not needed on a phone ---*/
+	div.sys_breadcrumb {
+		display: none;
+	}
+
 	/*--- Header ---*/
 	div.sys_main_logo .mainLogoText,
 	div.sys_main_logo .mainLogoText:visited {
