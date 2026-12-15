@@ -14,14 +14,7 @@ bx_import('BxDolCategories');
 bx_import('BxDolAlbums');
 bx_import('BxDolModule');
 
-global $sModulesPath;
-global $sModulesUrl;
-$sModule = "photo";
-global $sFilesPath;
-global $sFilesUrl;
-require_once($sModulesPath . $sModule . '/inc/header.inc.php');
-require_once($sModulesPath . $sModule . '/inc/constants.inc.php');
-require_once($sModulesPath . $sModule . '/inc/functions.inc.php');
+// The old Flash photo inc files are not part of Dolphin 8. The module config gives the file paths.
 
 class BxPhotosUploader extends BxDolFilesUploader
 {
@@ -142,9 +135,10 @@ class BxPhotosUploader extends BxDolFilesUploader
         switch($sType) {
             case 'embed':
             case 'record':
-                global $sFilesPath;
-                $iPhotoId = (int)$this->performPhotoUpload($sFilesPath . $iAuthorId . IMAGE_EXTENSION, array(), false, false);
-                removeFiles($iAuthorId);
+                $sFilesPath = $this->oModule->_oConfig->getFilesPath();
+                $iPhotoId = (int)$this->performPhotoUpload($sFilesPath . $iAuthorId . '.jpg', array(), false, false);
+                @unlink($sFilesPath . $iAuthorId . '.jpg');
+                @unlink($sFilesPath . $iAuthorId . '_small.jpg');
                 break;
 
             case 'upload':
@@ -180,7 +174,14 @@ class BxPhotosUploader extends BxDolFilesUploader
     {
         $sAuthorCheck = $this->checkAuthorBeforeAdd();
         if(empty($sAuthorCheck)) {
-            $sEmbedThumbUrl = photo_getEmbedThumbnail($this->_getAuthorId(), $sImage);
+            $iAuthorId = $this->_getAuthorId();
+            $sFilesPath = $this->oModule->_oConfig->getFilesPath();
+            $sFilePath = $sFilesPath . $iAuthorId . '.jpg';
+            $sEmbedThumbUrl = false;
+            if(@copy($sImage, $sFilePath)) {
+                @chmod($sFilePath, 0644);
+                $sEmbedThumbUrl = $this->oModule->_oConfig->getFilesUrl() . $iAuthorId . '.jpg';
+            }
             if($sEmbedThumbUrl) {
                 $aDefault = array('photo' => $sPhotoId, 'title' => $sTitle, 'description' => $sDesc, 'tags' => $sTags, 'image' => $sEmbedThumbUrl, 'type' => "embed");
                 return $this->GenSendFileInfoForm(1, $aDefault);
@@ -249,8 +250,10 @@ class BxPhotosUploader extends BxDolFilesUploader
     {
         $sAuthorCheck = $this->checkAuthorBeforeAdd();
         if(empty($sAuthorCheck)) {
-            global $sFilesPath;
-            $sRecordThumbUrl = photo_getRecordThumbnail($this->_getAuthorId());
+            $sFilesPath = $this->oModule->_oConfig->getFilesPath();
+            $sRecordThumbUrl = false;
+            if(file_exists($sFilesPath . $this->_getAuthorId() . '_small.jpg'))
+                $sRecordThumbUrl = $this->oModule->_oConfig->getFilesUrl() . $this->_getAuthorId() . '_small.jpg';
             if($sRecordThumbUrl) {
                 $aDefault = array('image' => $sRecordThumbUrl, 'type' => "record");
                 return $this->GenSendFileInfoForm(1, $aDefault);

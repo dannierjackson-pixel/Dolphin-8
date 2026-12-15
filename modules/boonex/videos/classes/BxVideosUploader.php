@@ -11,21 +11,7 @@ bx_import('BxDolCategories');
 bx_import('BxDolAlbums');
 bx_import('BxDolModule');
 
-global $sIncPath;
-global $sModulesPath;
-global $sFilesPath;
-global $sFilesUrl;
-global $oDb;
-require_once($sIncPath . 'db.inc.php');
-
-$sModule = "video";
-$sModulePath = $sModulesPath . $sModule . '/inc/';
-
-global $sModulesUrl;
-require_once($sModulesPath . $sModule . '/inc/header.inc.php');
-require_once($sModulesPath . $sModule . '/inc/constants.inc.php');
-require_once($sModulesPath . $sModule . '/inc/functions.inc.php');
-require_once($sModulesPath . $sModule . '/inc/customFunctions.inc.php');
+// The old Flash video inc files are not part of Dolphin 8.
 
 class BxVideosUploader extends BxDolFilesUploader
 {
@@ -229,9 +215,6 @@ class BxVideosUploader extends BxDolFilesUploader
             return array('error' => _t('_Access denied'));
 
         // perform upload
-
-        $GLOBALS['sModule'] = 'video';
-        include($GLOBALS['sModulesPath'] . $GLOBALS['sModule'] . '/inc/header.inc.php');
 
         $this->sTempFilename = pathinfo($sRealFilename, PATHINFO_FILENAME);
         if (!($iMID = uploadVideo(process_db_input($sFilePath), $iOwner, $isMoveUploadedFile, '', process_db_input($sRealFilename), $this->oModule->_oConfig->aFilesConfig)))

@@ -11,24 +11,7 @@ bx_import('BxDolCategories');
 bx_import('BxDolModule');
 bx_import('BxDolAlbums');
 
-global $sIncPath;
-global $sModulesPath;
-global $sModule;
-global $sFilesPath;
-global $oDb;
-require_once($sIncPath . 'db.inc.php');
-
-$sModule = "mp3";
-$sModulePath = $sModulesPath . $sModule . '/inc/';
-
-global $sFilesPathMp3;
-
-global $sModulesPath;
-$sModule = "mp3";
-require_once($sModulesPath . $sModule . '/inc/header.inc.php');
-require_once($sModulesPath . $sModule . '/inc/constants.inc.php');
-require_once($sModulesPath . $sModule . '/inc/functions.inc.php');
-require_once($sModulesPath . $sModule . '/inc/customFunctions.inc.php');
+// The old Flash mp3 inc files are not part of Dolphin 8.
 
 class BxSoundsUploader extends BxDolFilesUploader
 {
@@ -167,9 +150,6 @@ class BxSoundsUploader extends BxDolFilesUploader
             return array('error' => _t('_Access denied'));
 
         // perform upload
-
-        $GLOBALS['sModule'] = 'mp3';
-        include($GLOBALS['sModulesPath'] . $GLOBALS['sModule'] . '/inc/header.inc.php');
 
         $this->sTempFilename = pathinfo($sRealFilename, PATHINFO_FILENAME);
         if (!($iMID = uploadMusic(process_db_input($sFilePath), $iOwner, process_db_input($sRealFilename), $isMoveUploadedFile)))
