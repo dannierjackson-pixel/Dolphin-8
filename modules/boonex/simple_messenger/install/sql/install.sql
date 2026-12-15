@@ -1,10 +1,8 @@
 
     INSERT INTO 
-        `sys_objects_actions` 
-    SET
-        `Caption` = '_Simle Messenger', 
-        `Eval`    = 'return BxDolService::call(''simple_messenger'', ''get_messenger_field'', array({ID}));', 
-        `Type` = 'Profile';
+        `sys_objects_actions` (`Caption`, `Icon`, `Url`, `Script`, `Eval`, `Order`, `Type`) 
+    VALUES
+        ('{evalResult}', 'comments-o', '', '', 'return BxDolService::call(''simple_messenger'', ''get_messenger_field'', array({ID}));', 12, 'Profile');
 
     INSERT INTO 
         `sys_injections`
@@ -190,8 +188,8 @@
     -- chart
 
     SET @iMaxOrderCharts = (SELECT MAX(`order`)+1 FROM `sys_objects_charts`);
-    INSERT INTO `sys_objects_charts` (`object`, `title`, `table`, `field_date_ts`, `field_date_dt`, `query`, `active`, `order`) VALUES
-    ('bx_simple_messenger', '_simple_messenger_chart', 'bx_simple_messenger_messages', '', 'Date', '', 1, @iMaxOrderCharts);
+    INSERT INTO `sys_objects_charts` (`object`, `title`, `table`, `field_date_ts`, `field_date_dt`, `query`, `active`, `order`, `type`, `options`) VALUES
+    ('bx_simple_messenger', '_simple_messenger_chart', 'bx_simple_messenger_messages', '', 'Date', '', 1, @iMaxOrderCharts, '', '');
 
 
     -- export

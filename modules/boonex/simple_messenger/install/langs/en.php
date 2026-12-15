@@ -23,6 +23,7 @@
         '_simple_messenger_recipient_max_allowed_windows' => 'Recipient has the maximum number of chat windows opened, please try again later',
         '_simple_messenger_chat_now'                      => 'Chat',
         '_simple_messenger_privacy_disallow'              => 'The recipient\'s privacy settings don\'t allow you to send messages',
+        '_simple_messenger_access_denied'                 => 'You are not allowed to use the messenger',
         '_simple_messenger_privacy_page_select_group'     => 'Who can <br />contact you',
         '_simple_messenger_privacy_page_submit_value'     => 'Save',
         '_simple_messenger_privacy_page_group_created'    => 'The settings were successfully saved',

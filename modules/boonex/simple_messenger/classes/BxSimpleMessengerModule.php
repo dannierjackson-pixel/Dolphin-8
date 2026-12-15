@@ -227,7 +227,10 @@ class BxSimpleMessengerModule extends BxDolModule
                     ? urldecode($_POST['message'])
                     : '';
 
-                if ($this->oPrivacy->check('contact', $iRecipientId, $this->iLoggedMemberId)) {
+                if (!$this->isMessengerAlowed($this->iLoggedMemberId) || !$this->isMessengerAlowed($iRecipientId)) {
+                    header('Content-Type: text/html; charset=utf-8');
+                    echo _t('_simple_messenger_access_denied');
+                } else if ($this->oPrivacy->check('contact', $iRecipientId, $this->iLoggedMemberId)) {
                     // get array with all sender's chat boxes;
                     $aActiveSenderChatBoxes = $this->_oDb->getChatBoxesCount($this->iLoggedMemberId);
                     $bSenderSendAllow       = false;
@@ -444,7 +447,7 @@ class BxSimpleMessengerModule extends BxDolModule
                 break;
 
             case 'close_window' :
-                if ($this->_oDb->closeChatWindow($this->iLoggedMemberId, $iRecipientId)) {
+                if ($this->_oDb->closeChatWindow($iRecipientId, $this->iLoggedMemberId)) {
                     echo 'closed';
                 }
                 break;
@@ -457,7 +460,7 @@ class BxSimpleMessengerModule extends BxDolModule
 
             case 'get_status' :
                 $oUserStatus = new BxDolUserStatusView();
-                echo getTemplateIcon($oUserStatus->getStatusIcon($iRecipientId));
+                echo $oUserStatus->getStatusIcon($iRecipientId);
                 break;
 
             case 'get_sender_thumb' :

@@ -1,9 +1,9 @@
     DELETE FROM 
         `sys_objects_actions` 
     WHERE
-        `Caption` = '_Simle Messenger'
-            AND 
-        `Type` = 'Profile';
+        `Type` = 'Profile'
+            AND
+        `Eval` = 'return BxDolService::call(''simple_messenger'', ''get_messenger_field'', array({ID}));';
 
     DELETE FROM 
         `sys_injections`

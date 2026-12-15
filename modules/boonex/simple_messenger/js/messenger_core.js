@@ -44,7 +44,7 @@
                     e.preventDefault(); 
                 else
                     e.returnValue = false;
-                var sMessage = $.trim($(evElement).attr('value'));
+                var sMessage = $.trim($(evElement).val());
                 if ( !sMessage ) {
                     alert(this.systemMessages.emptyMessage);
                 }
@@ -657,9 +657,9 @@
 
             // get new status image path;
             $.get(this.chatBoxSettings.sPageReceiver + '/get_status/' + iSenderId, {_r : _sRandom}, 
-                function(sImgPath)
+                function(sStatusClass)
                 {
-                    $('#' + self.chatBoxSettings.sHistoryBlockPrefix + iSenderId).parent().find('.sender_status').attr('src', sImgPath);
+                    $('#' + self.chatBoxSettings.sHistoryBlockPrefix + iSenderId).parent().find('.sender_status').attr('class', 'sender_status sys-icon ' + sStatusClass);
                     self.getSenderThumbnail(iSenderId);
                 }
             );

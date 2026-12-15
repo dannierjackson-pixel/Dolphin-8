@@ -82,7 +82,6 @@ $aConfig = array(
      * Dependencies Section
      */
     'dependencies' => array(
-       'messenger' => 'Messenger Module'
     ),
 
     /**

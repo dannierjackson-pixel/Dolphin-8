@@ -23,6 +23,7 @@
         '_simple_messenger_recipient_max_allowed_windows' => 'У получателя открыто максимально разрешенное количество окон чата, повторите попытку позже',
         '_simple_messenger_chat_now'                      => 'Чат',
         '_simple_messenger_privacy_disallow'              => 'Настройки конфиденциальности не позволяют Вам отправлять сообщения',
+        '_simple_messenger_access_denied'                 => 'Вам не разрешено использовать мессенджер',
         '_simple_messenger_privacy_page_select_group'     => 'Cвязь с Вами<br />доступна',
         '_simple_messenger_privacy_page_submit_value'     => 'Сохранить',
         '_simple_messenger_privacy_page_group_created'    => 'Настройки были сохранены',
