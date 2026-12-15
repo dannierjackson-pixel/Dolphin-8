@@ -44,7 +44,7 @@ class BxSctrConfig extends BxDolConfig
     function isEnabled()
     {
     	global $oSysTemplate;
-		return $this->_bEnabled && in_array($oSysTemplate->getCode(), array('uni', 'alt', 'evo'));
+		return $this->_bEnabled && in_array($oSysTemplate->getCode(), array('uni', 'alt', 'evo', 'sky'));
     }
 
 	function getOpenKey()

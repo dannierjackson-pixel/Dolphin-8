@@ -393,10 +393,14 @@ class BxDolInstaller extends BxDolInstallerUtils
         $aPermissions = $bInstall ? $this->_aConfig['install_permissions'] : $this->_aConfig['uninstall_permissions'];
 
         $aResult = $aChangeItems = array();
-        foreach($aPermissions as $sPermissions => $aFiles) {
-            $sCheckFunction = 'is' . ucfirst($sPermissions);
-            foreach($aFiles as $sFile) {
-            	$sPath = bx_ltrim_str($this->_sModulePath . $sFile, BX_DIRECTORY_PATH_ROOT);
+        		foreach($aPermissions as $sPermissions => $aFiles) {
+			$sCheckFunction = 'is' . ucfirst($sPermissions);
+			foreach($aFiles as $sFile) {
+            	$sFullPath = $this->_sModulePath . $sFile;
+            	if(!file_exists($sFullPath))
+            		@mkdir(rtrim($sFullPath, '/\\'), 0777, true);
+
+            	$sPath = bx_ltrim_str($sFullPath, BX_DIRECTORY_PATH_ROOT);
             	if(BxDolInstallerUtils::$sCheckFunction($sPath))
             		continue;
 
