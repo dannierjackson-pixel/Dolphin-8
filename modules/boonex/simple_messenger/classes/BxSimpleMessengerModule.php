@@ -563,7 +563,8 @@ class BxSimpleMessengerModule extends BxDolModule
             'sender_id'         => $iSender,
 
             'bx_if:video_messenger' => array(
-                'condition' => ($oModuleDb->isModule('messenger')),
+                // The video messenger used the Flash server, removed in Dolphin 8.
+                'condition' => false,
                 'content'   => array(
                     'sender_id'       => $this->iLoggedMemberId,
                     'sender_passw'    => getPassword($this->iLoggedMemberId),

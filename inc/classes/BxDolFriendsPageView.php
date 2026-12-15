@@ -444,7 +444,8 @@ class BxDolFriendsPageView extends BxDolPageView
                 'head_line'    => $sHeadline,
 
                 'bx_if:video_messenger' => array (
-                        'condition' =>  ( $oModuleDb -> isModule('messenger') ),
+                        // The video messenger used the Flash server, removed in Dolphin 8.
+                        'condition' => false,
                         'content'   => array(
                             'sender_id'       => $iMemberId,
                             'sender_passw'    => getPassword($iMemberId),

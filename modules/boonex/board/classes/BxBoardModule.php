@@ -27,19 +27,7 @@ class BxBoardModule extends BxDolModule
     }
     function getContent($iId, $iSavedId = 0)
     {
-        if ($iId > 0) {
-            $sPassword = $_COOKIE['memberPassword'];
-
-            $aResult = checkAction($iId, ACTION_ID_USE_BOARD, true);
-            if($aResult[CHECK_ACTION_RESULT] == CHECK_ACTION_RESULT_ALLOWED)
-                $sResult = getApplicationContent('board', 'user', array('id' => $iId, 'password' => $sPassword, 'saved' => $iSavedId), true);
-            else
-                $sResult = MsgBox($aResult[CHECK_ACTION_MESSAGE]);
-
-            $sResult = DesignBoxContent(_t('_board_box_caption'), $sResult, 11);
-        } else
-            $sResult = DesignBoxContent(_t('_board_box_caption'), MsgBox(_t('_board_err_not_logged_in')), 11);
-
-        return $sResult;
+        // The old whiteboard used the Flash server. Dolphin 8 removed that server.
+        return DesignBoxContent(_t('_board_box_caption'), MsgBox('Whiteboard is not available in Dolphin 8. The old Flash server is removed.'), 11);
     }
 }

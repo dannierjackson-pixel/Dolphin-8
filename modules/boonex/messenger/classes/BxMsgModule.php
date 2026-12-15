@@ -90,16 +90,8 @@ class BxMsgModule extends BxDolModule
 
     function getMessenger($iSndId, $sSndPassword, $iRspId)
     {
-        if(!empty($iSndId) && !empty($sSndPassword) && !empty($iRspId)) {
-            $aResult = checkAction($iSndId, ACTION_ID_USE_MESSENGER, true);
-            if($aResult[CHECK_ACTION_RESULT] == CHECK_ACTION_RESULT_ALLOWED)
-                $sResult = getApplicationContent('im', 'user', array('sender' => $iSndId, 'password' => $sSndPassword, 'recipient' => $iRspId), false);
-            else
-                $sResult = MsgBox($aResult[CHECK_ACTION_MESSAGE]);
-        } else
-            $sResult = MsgBox(_t('_messenger_err_not_logged_in'));
-
-        return $sResult;
+        // The old video chat used the Flash server. Dolphin 8 removed that server.
+        return MsgBox('Messenger is not available in Dolphin 8. The old Flash server is removed.');
     }
 
     function actionGetThumbnail($iId)
@@ -109,48 +101,13 @@ class BxMsgModule extends BxDolModule
 
     function serviceGetInvitation()
     {
-        global $sRayXmlUrl;
-
-        $iId = isset($_COOKIE['memberID']) ? (int)$_COOKIE['memberID'] : 0;
-        $sPassword = isset($_COOKIE['memberPassword']) ? $_COOKIE['memberPassword'] : '';
-
-        $sResult = '';
-        if(!empty($iId) && !empty($sPassword)) {
-            $aResult = checkAction($iId, ACTION_ID_USE_MESSENGER);
-            if($aResult[CHECK_ACTION_RESULT] == CHECK_ACTION_RESULT_ALLOWED) {
-                $sHomeUrl = $this->_oConfig->getHomeUrl();
-                ob_start();
-?>
-<script language="javascript" type="text/javascript">
-<!--
-    var BxMsgTopMargin = 25;
-    var BxMsgUpdateInterval = <?=rayGetSettingValue("im", "updateInterval") * 1000?>;
-    if(isNaN(BxMsgUpdateInterval)) BxMsgUpdateInterval = 30000;
-    var sBxMsgMemberId = "<?=$iId?>";
-    var sBxMsgMemberPassword = "<?=$sPassword?>";
-    var sBxMsgSiteUrl = "<?=BX_DOL_URL_ROOT?>";
-    var sBxMsgGetUrl = "<?=BX_DOL_URL_ROOT . $this->_oConfig->getBaseUri()?>";
-    var sBxMsgUpdateUrl = "<?=$sRayXmlUrl?>?module=im&action=updateInvite&recipient=<?=$iId?>";
-    BxMsgUpdate();
--->
-</script>
-<?php
-                $this->_oTemplate->addCss("invitation.css");
-                $this->_oTemplate->addJs("invite.js");
-
-                $sResult .= ob_get_clean();
-            }
-        }
-        return $sResult;
+        // The old invitation poll used the Flash server. Do not add it to pages.
+        return '';
     }
+
     function serviceGetActionLink($iMemberId, $iProfileId)
     {
-        $aResult = checkAction($iMemberId, ACTION_ID_USE_MESSENGER);
-        if($iMemberId > 0 && get_user_online_status($iProfileId) && $aResult[CHECK_ACTION_RESULT] == CHECK_ACTION_RESULT_ALLOWED && $iMemberId != $iProfileId && !isBlocked($iProfileId, $iMemberId))
-            $sResult = _t('_messenger_actions_item');
-        else
-            $sResult = '';
-
-        return $sResult;
+        // The old video chat action used the Flash server.
+        return '';
     }
 }
