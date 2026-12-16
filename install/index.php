@@ -1080,7 +1080,7 @@ function StartInstall()
 
     return <<<EOF
 <div class="bx-install-step-startInstall-dolphin-pic">
-    <img src="../administration/templates/base/images/dolphin.svg" />
+    <img src="./images/Dolphin-Installation-logo.png" />
 </div>
 
 <div class="bx-install-buttons">
