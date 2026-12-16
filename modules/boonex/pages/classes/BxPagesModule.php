@@ -106,7 +106,7 @@ class BxPagesModule extends BxDolModule
             'kind' => $sKindCaption,
             'category' => htmlspecialchars_adv($aPage['Category']),
             'owner' => htmlspecialchars_adv(getUsername((int)$aPage['Owner'])),
-            'description' => process_html_output($aPage['Description']),
+            'description' => wrap_responsive_iframes(process_html_output($aPage['Description'])),
             'date' => getLocaleDate((int)$aPage['Date'], BX_DOL_LOCALE_DATE),
             'views' => (int)$aPage['Views'],
             'links' => $sLinks,

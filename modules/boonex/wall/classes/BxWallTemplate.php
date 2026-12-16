@@ -251,6 +251,8 @@ class BxWallTemplate extends BxDolModuleTemplate
         	'content' => $aResult['content'],
 		), $aTmplVars));		
 
+        $aResult['content'] = wrap_responsive_iframes($aResult['content']);
+
         return $aResult;
     }
 

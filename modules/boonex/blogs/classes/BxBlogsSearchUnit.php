@@ -324,6 +324,8 @@ EOF;
             $sPostText = htmlspecialchars_adv($sPostText) . $sLinkMore;
         }
 
+        $sPostText = wrap_responsive_iframes($sPostText);
+
         $aUnitReplace = array(
             'checkbox' => $sAdminCheck,
             'post_caption' => $sPostCaptionHref,

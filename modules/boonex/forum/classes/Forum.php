@@ -384,6 +384,7 @@ EOF;
 
         $files = $this->_getAttachmentsXML ($r['post_id']);
 
+        $r['post_text'] = wrap_responsive_iframes($r['post_text']);
         encode_post_text ($r['post_text'], false, true);
 
         $r['when'] = orca_format_date($r['when']);
@@ -532,6 +533,7 @@ EOF;
 
             $files = $this->_getAttachmentsXML ($r['post_id']);
 
+            $r['post_text'] = wrap_responsive_iframes($r['post_text']);
             encode_post_text ($r['post_text'], false, true);
 
             $r['when'] = orca_format_date($r['when']);

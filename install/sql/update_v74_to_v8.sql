@@ -134,14 +134,15 @@ FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `sys_options` WHERE `Name` = 'theme_body_background_mode');
 
 -- ---------------------------------------------------------------------------
--- 4. Safe iframe: Rumble was added to the default list.
--- Only the old default value is replaced. A value the admin wrote stays.
+-- 4. Safe iframe: Rumble, Bitchute, Banned Video, TikTok and Facebook
+-- were added to the default list. Only the old default value is replaced.
+-- A value the admin wrote stays.
 -- ---------------------------------------------------------------------------
 
 UPDATE `sys_options`
-SET `VALUE` = '%^(https?:)?//(www\\.youtube(?:-nocookie)?\\.com/embed/|player\\.vimeo\\.com/video/|(?:www\\.)?rumble\\.com/embed/)%'
+SET `VALUE` = '%^(https?:)?//(www\\.youtube(?:-nocookie)?\\.com/embed/|player\\.vimeo\\.com/video/|(?:www\\.)?rumble\\.com/embed/|www\\.bitchute\\.com/embed/|banned\\.video/embed/|www\\.tiktok\\.com/player/v1/|www\\.facebook\\.com/plugins/video\\.php\\?)%'
 WHERE `Name` = 'sys_safe_iframe_regexp'
-    AND `VALUE` NOT LIKE '%rumble%';
+    AND `VALUE` NOT LIKE '%tiktok%';
 
 -- ---------------------------------------------------------------------------
 -- 5. Uploaders: the record button was added to the list.

@@ -1805,7 +1805,7 @@ EOF;
             $iViews             = (int)$aSqlResStr['Views'];
 
             $sOwnerThumb = get_member_thumbnail($aSqlResStr['IDProfile'], 'none', true);
-            $sAdsMessage = process_html_output($aSqlResStr['Message']);
+            $sAdsMessage = wrap_responsive_iframes(process_html_output($aSqlResStr['Message']));
 
             $sCategLink  = ($this->bUseFriendlyLinks) ? BX_DOL_URL_ROOT . 'ads/cat/' . $aSqlResStr['CEntryUri'] : "{$this->sCurrBrowsedFile}?bClassifiedID={$aSqlResStr['CatID']}";
             $sSCategLink = ($this->bUseFriendlyLinks) ? BX_DOL_URL_ROOT . 'ads/subcat/' . $aSqlResStr['SEntryUri'] : "{$this->sCurrBrowsedFile}?bSubClassifiedID={$aSqlResStr['SubID']}";

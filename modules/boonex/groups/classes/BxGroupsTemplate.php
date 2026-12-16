@@ -68,7 +68,7 @@ class BxGroupsTemplate extends BxDolTwigTemplate
     function blockDesc (&$aDataEntry)
     {
         $aVars = array (
-            'description' => $aDataEntry['desc'],
+            'description' => wrap_responsive_iframes($aDataEntry['desc']),
         );
         return $this->parseHtmlByName('block_description', $aVars);
     }

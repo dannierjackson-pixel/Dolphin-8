@@ -702,7 +702,7 @@ function clear_xss($val)
             $oConfig->set('HTML.Nofollow', 'true');
         }
 
-        if ($sSafeIframeRegexp = getParam('sys_safe_iframe_regexp')) {
+        if ($sSafeIframeRegexp = get_safe_iframe_regexp()) {
             $oConfig->set('HTML.SafeIframe', 'true');
             $oConfig->set('URI.SafeIframeRegexp', $sSafeIframeRegexp);
         }
@@ -751,6 +751,117 @@ function clear_xss($val)
     $oZ->alert();
 
     return $val;
+}
+
+/**
+ * Returns the clean iframe URL pattern from the Security settings.
+ * It also repairs a pattern pasted with line breaks or extra backslashes.
+ */
+function get_safe_iframe_regexp()
+{
+    $sDefault = '%^(https?:)?//(www\.youtube(?:-nocookie)?\.com/embed/|player\.vimeo\.com/video/|(?:www\.)?rumble\.com/embed/|www\.bitchute\.com/embed/|banned\.video/embed/|www\.tiktok\.com/player/v1/|www\.facebook\.com/plugins/video\.php\?)%';
+    $sRegexp = function_exists('getParam') ? getParam('sys_safe_iframe_regexp') : '';
+    if (!$sRegexp)
+        return $sDefault;
+
+    $sRegexp = trim($sRegexp);
+    $sRegexp = str_replace(array('\r', '\n'), '', $sRegexp);
+    $sRegexp = preg_replace('/\s+/', '', $sRegexp);
+    $sRegexp = str_replace(array('\\\\.', '\\\\?'), array('\\.', '\\?'), $sRegexp);
+
+    $bValid = false;
+    $aTestUrls = array(
+        'https://www.youtube.com/embed/test',
+        'https://player.vimeo.com/video/1',
+        'https://www.rumble.com/embed/1',
+        'https://www.bitchute.com/embed/1',
+        'https://banned.video/embed/1',
+        'https://www.tiktok.com/player/v1/1',
+        'https://www.facebook.com/plugins/video.php?href=x',
+    );
+    foreach ($aTestUrls as $sUrl) {
+        if (@preg_match($sRegexp, $sUrl) === 1) {
+            $bValid = true;
+            break;
+        }
+    }
+
+    return $bValid ? $sRegexp : $sDefault;
+}
+
+/**
+ * Wraps trusted video iframes in a responsive container.
+ * Untrusted iframes and content without iframes are not changed.
+ */
+function wrap_responsive_iframes($sHtml)
+{
+    if (!is_string($sHtml) || stripos($sHtml, '<iframe') === false)
+        return $sHtml;
+
+    $sRegexp = get_safe_iframe_regexp();
+
+    $bPrev = libxml_use_internal_errors(true);
+    $oDoc = new DOMDocument('1.0', 'UTF-8');
+    $oDoc->loadHTML('<?xml encoding="utf-8" ?><div id="bx-video-content">' . $sHtml . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+    libxml_use_internal_errors($bPrev);
+
+    $oXpath = new DOMXPath($oDoc);
+    $aIframes = $oXpath->query('//iframe');
+    $aNodes = array();
+    foreach ($aIframes as $oIframe)
+        $aNodes[] = $oIframe;
+
+    $bChanged = false;
+    foreach ($aNodes as $oIframe) {
+        $sSrc = trim($oIframe->getAttribute('src'));
+        if ($sSrc === '' || @preg_match($sRegexp, $sSrc) !== 1)
+            continue;
+
+        $oParent = $oIframe->parentNode;
+        if (!($oParent instanceof DOMElement))
+            continue;
+
+        $aClasses = preg_split('/\s+/', trim($oParent->getAttribute('class')));
+        if (in_array('video-container', $aClasses) || in_array('responsive-iframe', $aClasses))
+            continue;
+
+        $bVertical = false;
+        $sWidth = $oIframe->getAttribute('width');
+        $sHeight = $oIframe->getAttribute('height');
+        if (preg_match('/^\d+$/', $sWidth) && preg_match('/^\d+$/', $sHeight) && (int)$sHeight > (int)$sWidth)
+            $bVertical = true;
+
+        $sQuery = parse_url($sSrc, PHP_URL_QUERY);
+        if ($sQuery) {
+            $aQuery = array();
+            parse_str($sQuery, $aQuery);
+            if (isset($aQuery['width'], $aQuery['height']) && preg_match('/^\d+$/', (string)$aQuery['width']) && preg_match('/^\d+$/', (string)$aQuery['height']) && (int)$aQuery['height'] > (int)$aQuery['width'])
+                $bVertical = true;
+        }
+
+        if (preg_match('%^(https?:)?//(www\.)?tiktok\.com/player/v1/%i', $sSrc))
+            $bVertical = true;
+
+        $oWrapper = $oDoc->createElement('div');
+        $oWrapper->setAttribute('class', 'video-container' . ($bVertical ? ' video-container-vertical' : ''));
+        $oParent->replaceChild($oWrapper, $oIframe);
+        $oWrapper->appendChild($oIframe);
+        $bChanged = true;
+    }
+
+    if (!$bChanged)
+        return $sHtml;
+
+    $oRoot = $oDoc->getElementById('bx-video-content');
+    if (!$oRoot)
+        return $sHtml;
+
+    $sResult = '';
+    foreach ($oRoot->childNodes as $oChild)
+        $sResult .= $oDoc->saveHTML($oChild);
+
+    return $sResult;
 }
 
 function _format_when($iSec, $bShort = false)

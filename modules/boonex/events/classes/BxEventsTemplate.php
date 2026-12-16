@@ -89,7 +89,7 @@ class BxEventsTemplate extends BxDolTwigTemplate
     function blockDesc (&$aEvent)
     {
         $aVars = array (
-            'description' => $aEvent['Description'],
+            'description' => wrap_responsive_iframes($aEvent['Description']),
         );
         return $this->parseHtmlByName('block_description', $aVars);
     }
