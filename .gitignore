@@ -13,6 +13,14 @@
 *.log
 /logs/
 
+# Local installation settings and generated language files
+/inc/header.inc.php
+/langs/lang-*.php
+/modules/boonex/forum/classes/en/
+/modules/boonex/forum/js/en/
+/modules/boonex/forum/layout/base_en/
+/modules/boonex/forum/layout/uni_en/
+
 # The old Flash modules. They are commercial BoonEx code and Dolphin 8 does
 # not use them. The release zip still has them.
 /flash/
