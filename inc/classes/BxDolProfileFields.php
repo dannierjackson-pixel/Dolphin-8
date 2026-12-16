@@ -703,7 +703,7 @@ class BxDolProfileFields extends Thing
                 return nl2br(htmlspecialchars_adv($sValue));
 
             case 'html_area':
-                return $sValue;
+                return wrap_responsive_iframes($sValue);
 
             case 'date':
                 return $this -> getViewableDate($sValue);

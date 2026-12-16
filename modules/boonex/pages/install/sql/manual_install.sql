@@ -6,6 +6,8 @@
 -- the site installer uses the first .sql file of that folder for the site schema.
 -- After the run, delete the menu cache files in the cache folder:
 --   cache/db_sys_menu_top*   cache/db_sys_menu_member*   cache/db_sys_menu_admin*
+-- Also compile the language again, so the new text keys load:
+--   Admin > Tools > Languages > Compile, or delete langs/lang-en.php.
 -- A fresh install does not need this file. Use Admin > Modules > Pages > Install there.
 
 -- tables
@@ -26,6 +28,17 @@ CREATE TABLE IF NOT EXISTS `bx_pages_main` (
   UNIQUE KEY `Uri` (`Uri`),
   KEY `Owner` (`Owner`),
   KEY `Kind` (`Kind`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+-- timeline posts
+CREATE TABLE IF NOT EXISTS `bx_pages_posts` (
+  `ID` int(10) unsigned NOT NULL auto_increment,
+  `PageID` int(10) unsigned NOT NULL default '0',
+  `Author` int(10) unsigned NOT NULL default '0',
+  `Content` text NOT NULL,
+  `Date` int(11) NOT NULL default '0',
+  PRIMARY KEY (`ID`),
+  KEY `PageID` (`PageID`,`Date`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
 -- An older site has the table without the two picture columns. Add them.
@@ -113,6 +126,15 @@ SET @iPagesAdmOrder := (SELECT MAX(`order`) FROM `sys_menu_admin` WHERE `parent_
 INSERT INTO `sys_menu_admin` (`parent_id`, `name`, `title`, `url`, `description`, `icon`, `order`) VALUES
 (2, 'bx_pages', '_bx_pages', '{siteUrl}modules/?r=pages/administration/', 'Pages module', 'flag', IFNULL(@iPagesAdmOrder, 0) + 1);
 
+-- follow subscription and email for timeline posts
+INSERT INTO `sys_sbs_types` (`unit`, `action`, `template`, `params`)
+SELECT 'bx_pages', '', 'bx_pages_sbs', 'return BxDolService::call(''pages'', ''get_subscription_params'', array($arg2, $arg3));'
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_sbs_types` WHERE `unit` = 'bx_pages' AND `action` = '');
+
+INSERT INTO `sys_email_templates` (`Name`, `Subject`, `Body`, `Desc`, `LangID`)
+SELECT 'bx_pages_sbs', 'New post on <EntryTitle>', '<bx_include_auto:_email_header.html />\r\n\r\n<p>Hello <NickName>,</p>\r\n\r\n<p><a href="<ViewLink>"><EntryTitle></a> has a new post:</p>\r\n<p><PostText></p>\r\n<hr>\r\n<p>Cancel this subscription: <a href="<UnsubscribeLink>"><UnsubscribeLink></a></p>\r\n\r\n<bx_include_auto:_email_footer.html />', 'Pages timeline post', 0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_email_templates` WHERE `Name` = 'bx_pages_sbs');
+
 -- language keys and strings
 INSERT IGNORE INTO `sys_localization_categories` (`Name`) VALUES ('Dolphin 8 Pages');
 SET @iPagesLangCat := (SELECT `ID` FROM `sys_localization_categories` WHERE `Name` = 'Dolphin 8 Pages' LIMIT 1);
@@ -147,6 +169,17 @@ INSERT INTO `bx_pages_lang` (`k`, `v`) VALUES
 ('_bx_pages_category_err', 'The category should be up to {0} symbols in length'),
 ('_bx_pages_description', 'About the page'),
 ('_bx_pages_description_err', 'The text should be up to {0} symbols in length'),
+('_bx_pages_about_card', 'About The Page'),
+('_bx_pages_description_empty', 'No text yet. Edit the page to add text.'),
+('_bx_pages_timeline_title', 'Timeline'),
+('_bx_pages_timeline_write', 'Write a post'),
+('_bx_pages_timeline_post', 'Post'),
+('_bx_pages_timeline_empty', 'There are no posts yet.'),
+('_bx_pages_follow', 'Follow'),
+('_bx_pages_unfollow', 'Unfollow'),
+('_bx_pages_followers', 'Followers: {0}'),
+('_bx_pages_follow_subscription', 'Posts from {0}'),
+('_sbs_txt_title_bx_pages', 'Pages'),
 ('_bx_pages_logo', 'Logo'),
 ('_bx_pages_logo_err', 'The logo must be a JPG, PNG or GIF picture up to 3 MB.'),
 ('_bx_pages_avatar', 'Profile picture'),

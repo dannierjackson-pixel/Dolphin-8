@@ -18,6 +18,16 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]main` (
   KEY `Kind` (`Kind`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
+CREATE TABLE IF NOT EXISTS `[db_prefix]posts` (
+  `ID` int(10) unsigned NOT NULL auto_increment,
+  `PageID` int(10) unsigned NOT NULL default '0',
+  `Author` int(10) unsigned NOT NULL default '0',
+  `Content` text NOT NULL,
+  `Date` int(11) NOT NULL default '0',
+  PRIMARY KEY (`ID`),
+  KEY `PageID` (`PageID`,`Date`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
 -- top menu
 SET @iPagesMenuOrder := (SELECT `Order` + 1 FROM `sys_menu_top` WHERE `Parent` = 0 ORDER BY `Order` DESC LIMIT 1);
 INSERT INTO `sys_menu_top` (`Parent`, `Name`, `Caption`, `Link`, `Order`, `Visible`, `Target`, `Onclick`, `Check`, `Editable`, `Deletable`, `Active`, `Type`, `Picture`, `Icon`, `BQuickLink`, `Statistics`) VALUES
@@ -38,3 +48,9 @@ INSERT INTO `sys_menu_member` (`Caption`, `Name`, `Icon`, `Link`, `Script`, `Eva
 SET @iPagesAdmOrder := (SELECT MAX(`order`) FROM `sys_menu_admin` WHERE `parent_id` = '2');
 INSERT IGNORE INTO `sys_menu_admin` (`parent_id`, `name`, `title`, `url`, `description`, `icon`, `order`) VALUES
 (2, 'bx_pages', '_bx_pages', '{siteUrl}modules/?r=pages/administration/', 'Pages module', 'flag', IFNULL(@iPagesAdmOrder, 0) + 1);
+
+-- email template and follow subscription for timeline posts
+INSERT INTO `sys_email_templates` (`Name`, `Subject`, `Body`, `Desc`, `LangID`) VALUES
+('bx_pages_sbs', 'New post on <EntryTitle>', '<bx_include_auto:_email_header.html />\r\n\r\n<p>Hello <NickName>,</p>\r\n\r\n<p><a href="<ViewLink>"><EntryTitle></a> has a new post:</p>\r\n<p><PostText></p>\r\n<hr>\r\n<p>Cancel this subscription: <a href="<UnsubscribeLink>"><UnsubscribeLink></a></p>\r\n\r\n<bx_include_auto:_email_footer.html />', 'Pages timeline post', 0);
+INSERT INTO `sys_sbs_types` (`unit`, `action`, `template`, `params`) VALUES
+('bx_pages', '', 'bx_pages_sbs', 'return BxDolService::call(''pages'', ''get_subscription_params'', array($arg2, $arg3));');

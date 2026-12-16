@@ -1,5 +1,11 @@
 -- tables
 DROP TABLE IF EXISTS `[db_prefix]main`;
+DROP TABLE IF EXISTS `[db_prefix]posts`;
+
+-- follow subscriptions and email template
+DELETE FROM `sys_sbs_entries` USING `sys_sbs_types`, `sys_sbs_entries` WHERE `sys_sbs_types`.`id`=`sys_sbs_entries`.`subscription_id` AND `sys_sbs_types`.`unit`='bx_pages';
+DELETE FROM `sys_sbs_types` WHERE `unit`='bx_pages';
+DELETE FROM `sys_email_templates` WHERE `Name`='bx_pages_sbs';
 
 -- top menu
 DELETE FROM `sys_menu_top` WHERE `Name` IN ('PagesAll', 'PagesBands', 'PagesMine');

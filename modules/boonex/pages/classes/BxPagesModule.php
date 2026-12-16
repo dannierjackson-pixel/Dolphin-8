@@ -97,6 +97,13 @@ class BxPagesModule extends BxDolModule
         if (isAdmin())
             $sLinks .= '<a class="bx-btn bx-btn-small" href="' . $this->_deleteUrl($iId) . '" onclick="return confirm(\'' . bx_js_string(_t('_bx_pages_delete_confirm'), BX_ESCAPE_STR_APOS) . '\');">' . _t('_bx_pages_delete') . '</a>';
 
+        bx_import('BxDolSubscription');
+        $oSubscription = BxDolSubscription::getInstance();
+
+        $sDescription = trim(str_replace('&nbsp;', ' ', strip_tags($aPage['Description']))) !== ''
+            ? wrap_responsive_iframes(process_html_output($aPage['Description']))
+            : '<span class="bx-def-font-grayed">' . _t('_bx_pages_description_empty') . '</span>';
+
         $sKindCaption = _t($aPage['Kind'] == 'band' ? '_bx_pages_kind_band' : '_bx_pages_kind_business');
 
         $sContent = $this->_oTemplate->parseHtmlByName('view.html', array(
@@ -106,10 +113,15 @@ class BxPagesModule extends BxDolModule
             'kind' => $sKindCaption,
             'category' => htmlspecialchars_adv($aPage['Category']),
             'owner' => htmlspecialchars_adv(getUsername((int)$aPage['Owner'])),
-            'description' => wrap_responsive_iframes(process_html_output($aPage['Description'])),
+            'description' => $sDescription,
+            'about_title' => _t('_bx_pages_about_card'),
             'date' => getLocaleDate((int)$aPage['Date'], BX_DOL_LOCALE_DATE),
             'views' => (int)$aPage['Views'],
             'links' => $sLinks,
+            'follow' => $this->_followHtml($aPage, $oSubscription),
+            'follow_data' => $oSubscription->getData(),
+            'timeline_title' => _t('_bx_pages_timeline_title'),
+            'timeline' => $this->_timelineHtml($aPage),
         ));
 
         $this->_oTemplate->addCss('pages.css');
@@ -405,6 +417,64 @@ class BxPagesModule extends BxDolModule
     //------------------------------------------------------------ services
 
     /**
+     * Add a post to the timeline of one page. Only the owner or the admin can do this.
+     */
+    function actionPost($mixedId = 0)
+    {
+        $iId = (int)$mixedId;
+        $aPage = $this->_oDb->getPage($iId);
+
+        if (!$aPage) {
+            $this->_oTemplate->defaultPage(_t('_bx_pages_not_found'), MsgBox(_t('_bx_pages_not_found')));
+            return;
+        }
+
+        if (!isLogged() || (!$this->_isOwner($aPage) && !isAdmin())) {
+            $this->_oTemplate->defaultPage(_t('_bx_pages_timeline_post'), MsgBox(_t('_bx_pages_no_rights')));
+            return;
+        }
+
+        $sText = isset($_POST['Text']) ? trim($_POST['Text']) : '';
+        if (trim(str_replace('&nbsp;', ' ', strip_tags($sText))) !== '') {
+            $sText = clear_xss($sText);
+            $iPostId = $this->_oDb->addPost($iId, getLoggedId(), $sText);
+            if ($iPostId) {
+                bx_import('BxDolSubscription');
+                $oSubscription = BxDolSubscription::getInstance();
+                $oSubscription->send('bx_pages', '', $iId);
+            }
+        }
+
+        header('Location: ' . $this->_viewUrl($iId));
+        exit;
+    }
+
+    /**
+     * Subscription data for a page. The Follow button and the email use this.
+     */
+    function serviceGetSubscriptionParams($sAction, $iObjectId)
+    {
+        $aPage = $this->_oDb->getPage((int)$iObjectId);
+        $sTitle = $aPage ? htmlspecialchars_adv($aPage['Title']) : '';
+
+        $sPostText = '';
+        $aPost = $this->_oDb->getLatestPost((int)$iObjectId);
+        if ($aPost) {
+            $sPostText = preg_replace('/\s+/', ' ', strip_tags(str_replace(array('<br>', '<br />', '</p>', '</div>'), ' ', $aPost['Content'])));
+            $sPostText = htmlspecialchars_adv(trim($sPostText));
+        }
+
+        return array(
+            'template' => array(
+                'Subscription' => _t('_bx_pages_follow_subscription', $sTitle),
+                'ViewLink' => $this->_viewUrl((int)$iObjectId),
+                'EntryTitle' => $sTitle,
+                'PostText' => $sPostText,
+            ),
+        );
+    }
+
+    /**
      * Member menu item "Add Content > Add Page".
      */
     function serviceGetMemberMenuItemAddContent($sIcon = 'flag')
@@ -454,6 +524,85 @@ class BxPagesModule extends BxDolModule
 
         $this->_oTemplate->addCss('pages.css');
         $this->_oTemplate->defaultPage($sTitle, DesignBoxContent($sTitle, $sContent));
+    }
+
+    /**
+     * Build the Follow button and the number of followers of one page.
+     */
+    function _followHtml($aPage, &$oSubscription)
+    {
+        $aButton = $oSubscription->getButton(getLoggedId(), 'bx_pages', '', (int)$aPage['ID']);
+        $bFollow = strpos($aButton['script'], '.unsubscribe(') === false;
+        $sIcon = $bFollow ? 'plus' : 'check';
+        $sLabel = $bFollow ? _t('_bx_pages_follow') : _t('_bx_pages_unfollow');
+
+        $sFollow = '<a class="bx-btn bx-btn-small bx-pages-follow" href="javascript:void(0);" onclick="javascript:' . bx_html_attribute($aButton['script']) . '; return false;"><i class="sys-icon ' . $sIcon . '"></i>' . $sLabel . '</a>';
+
+        $iFollowers = $this->_oDb->getFollowersCount((int)$aPage['ID']);
+        return $sFollow . '<span class="bx-pages-followers bx-def-font-small">' . _t('_bx_pages_followers', $iFollowers) . '</span>';
+    }
+
+    /**
+     * Build the timeline of one page: the post form and the list of posts.
+     */
+    function _timelineHtml($aPage)
+    {
+        $sForm = '';
+        if (isLogged() && ($this->_isOwner($aPage) || isAdmin()))
+            $sForm = $this->_postFormHtml($aPage);
+
+        $sPosts = '';
+        $aPosts = $this->_oDb->getPosts((int)$aPage['ID']);
+        foreach ($aPosts as $aPost) {
+            $sPosts .= '<div class="bx-pages-post">'
+                . '<div class="bx-pages-post-meta bx-def-font-small">'
+                . '<a href="' . bx_html_attribute(getProfileLink((int)$aPost['Author'])) . '">' . htmlspecialchars_adv(getNickName((int)$aPost['Author'])) . '</a>'
+                . '<span class="sys-bullet"></span>' . defineTimeInterval((int)$aPost['Date'])
+                . '</div>'
+                . '<div class="bx-pages-post-text">' . wrap_responsive_iframes(process_html_output($aPost['Content'])) . '</div>'
+                . '</div>';
+        }
+
+        if (!$sPosts)
+            $sPosts = '<div class="bx-pages-post-empty bx-def-font-grayed">' . _t('_bx_pages_timeline_empty') . '</div>';
+
+        return $sForm . '<div class="bx-pages-timeline-list">' . $sPosts . '</div>';
+    }
+
+    /**
+     * Build the TinyMCE form to add a post to the timeline of one page.
+     */
+    function _postFormHtml($aPage)
+    {
+        bx_import('BxTemplFormView');
+
+        $aForm = array(
+            'form_attrs' => array(
+                'id' => 'bx_pages_post_form',
+                'name' => 'bx_pages_post_form',
+                'action' => $this->_baseUrl() . 'post/' . (int)$aPage['ID'],
+                'method' => 'post',
+                'enctype' => 'multipart/form-data',
+            ),
+            'params' => array(),
+            'inputs' => array(
+                'Text' => array(
+                    'type' => 'textarea',
+                    'name' => 'Text',
+                    'caption' => _t('_bx_pages_timeline_write'),
+                    'value' => '',
+                    'html' => 2,
+                ),
+                'save' => array(
+                    'type' => 'submit',
+                    'name' => 'save',
+                    'value' => _t('_bx_pages_timeline_post'),
+                ),
+            ),
+        );
+
+        $oForm = new BxTemplFormView($aForm);
+        return '<script>window.bxPostPhotoOwner = ' . (int)$aPage['Owner'] . ';</script>' . $oForm->getCode();
     }
 
     /**

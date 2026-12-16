@@ -9,6 +9,7 @@
 require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolModuleDb.php');
 
 define('BX_PAGES_TABLE', 'bx_pages_main');
+define('BX_PAGES_POSTS_TABLE', 'bx_pages_posts');
 
 /**
  * Pages module data.
@@ -118,7 +119,56 @@ class BxPagesDb extends BxDolModuleDb
     }
 
     /**
-     * Delete a page and its pictures.
+     * Get the timeline posts of one page. Newest first.
+     */
+    function getPosts($iPageId)
+    {
+        return $this->getAll("SELECT * FROM `" . BX_PAGES_POSTS_TABLE . "` WHERE `PageID` = ? ORDER BY `Date` DESC, `ID` DESC", array((int)$iPageId));
+    }
+
+    /**
+     * Get the last post of one page.
+     */
+    function getLatestPost($iPageId)
+    {
+        return $this->getRow("SELECT * FROM `" . BX_PAGES_POSTS_TABLE . "` WHERE `PageID` = ? ORDER BY `Date` DESC, `ID` DESC LIMIT 1", array((int)$iPageId));
+    }
+
+    /**
+     * Add a post to the timeline of one page.
+     */
+    function addPost($iPageId, $iAuthor, $sContent)
+    {
+        $bResult = $this->query("INSERT INTO `" . BX_PAGES_POSTS_TABLE . "` (`PageID`, `Author`, `Content`, `Date`) VALUES (?, ?, ?, ?)", array((int)$iPageId, (int)$iAuthor, $sContent, time()));
+        return $bResult ? (int)$this->lastId() : 0;
+    }
+
+    /**
+     * Delete all timeline posts of one page.
+     */
+    function deletePosts($iPageId)
+    {
+        return $this->query("DELETE FROM `" . BX_PAGES_POSTS_TABLE . "` WHERE `PageID` = ?", array((int)$iPageId));
+    }
+
+    /**
+     * Number of people who follow one page.
+     */
+    function getFollowersCount($iPageId)
+    {
+        return (int)$this->getOne("SELECT COUNT(*) FROM `sys_sbs_entries` AS `e` INNER JOIN `sys_sbs_types` AS `t` ON `t`.`id` = `e`.`subscription_id` WHERE `t`.`unit` = 'bx_pages' AND `t`.`action` = '' AND `e`.`object_id` = ?", array((int)$iPageId));
+    }
+
+    /**
+     * Remove the follow subscriptions of one page.
+     */
+    function deleteFollowers($iPageId)
+    {
+        return $this->query("DELETE `e` FROM `sys_sbs_entries` AS `e` INNER JOIN `sys_sbs_types` AS `t` ON `t`.`id` = `e`.`subscription_id` WHERE `t`.`unit` = 'bx_pages' AND `t`.`action` = '' AND `e`.`object_id` = ?", array((int)$iPageId));
+    }
+
+    /**
+     * Delete a page, its pictures and its timeline.
      */
     function deletePage($iId)
     {
@@ -130,6 +180,9 @@ class BxPagesDb extends BxDolModuleDb
             if (!empty($aPage[$sColumn]))
                 @unlink(BX_DIRECTORY_PATH_ROOT . $aPage[$sColumn]);
         }
+
+        $this->deletePosts($iId);
+        $this->deleteFollowers($iId);
 
         return $this->query("DELETE FROM `" . BX_PAGES_TABLE . "` WHERE `ID` = ? LIMIT 1", array((int)$iId));
     }
