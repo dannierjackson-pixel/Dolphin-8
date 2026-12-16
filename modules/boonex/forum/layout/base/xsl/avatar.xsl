@@ -45,7 +45,7 @@
 
         <xsl:choose>
             <xsl:when test="string-length($thumb) &gt; 0">
-                <img class="thumbnail_image_file bx-def-thumbnail bx-def-shadow" alt="{$username}" style="background-image:url({$thumb}); width:{$size}px; height:{$size}px;" src="{/root/urls/img}sp.gif"/>
+                <img class="thumbnail_image_file bx-def-thumbnail bx-def-shadow" alt="{$username}" style="background-image:url({$thumb}); background-size:cover; background-position:center; background-repeat:no-repeat; width:{$size}px; height:{$size}px;" src="{/root/urls/img}sp.gif"/>
             </xsl:when>
             <xsl:otherwise>
 			    <p style="width:{$size}px; height:{$size}px; font-size:{$size*0.65}px; line-height:{$size}px;" class="thumbnail_image_letter bx-def-border bx-def-thumbnail bx-def-shadow"><xsl:value-of select="substring($fullname,1,1)"/></p>

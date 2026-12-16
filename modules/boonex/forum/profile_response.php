@@ -6,7 +6,7 @@
  * Coding assistant: Freebuff AI
  */
 
-if ($_GET['orca_integration'] && preg_match('/^[0-9a-z]+$/', $_GET['orca_integration'])) {
+if (isset($_GET['orca_integration']) && $_GET['orca_integration'] && preg_match('/^[0-9a-z]+$/', $_GET['orca_integration'])) {
     define('BX_ORCA_INTEGRATION', $_GET['orca_integration']);
 } else {
     define('BX_ORCA_INTEGRATION', 'dolphin');
