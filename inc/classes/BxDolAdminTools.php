@@ -655,7 +655,7 @@ EOF;
     </li>
     <li>
         <b>ffmpeg</b>
-        <pre class="code"><?php echo `{$sDolphinPath}flash/modules/global/app/ffmpeg.exe 2>&1`;?></pre>
+        <pre class="code"><?php echo shell_exec($sDolphinPath . 'flash/modules/global/app/ffmpeg.exe 2>&1');?></pre>
         if you don't know if output is correct then <a href="#manual_audit">manual server audit</a> may be reqired.
     </li>
     <li>
@@ -673,7 +673,7 @@ EOF;
     </li>
     <li>
         <b>cronjobs</b>
-        <pre class="code"><?php echo `crontab -l 2>&1`;?></pre>
+        <pre class="code"><?php echo shell_exec('crontab -l 2>&1');?></pre>
         if you are unsure if output is correct then <a href="#manual_audit">manual server audit</a> may be reqired.
     </li>
     <li>
@@ -892,19 +892,19 @@ EOF;
 
         } else {
 
-            $sApachectlPath = trim(`which apachectl`);
+            $sApachectlPath = trim((string)shell_exec('which apachectl'));
             if (!$sApachectlPath)
-                $sApachectlPath = trim(`which apache2ctl`);
+                $sApachectlPath = trim((string)shell_exec('which apache2ctl'));
             if (!$sApachectlPath)
-                $sApachectlPath = trim(`which /usr/local/apache/bin/apachectl`);
+                $sApachectlPath = trim((string)shell_exec('which /usr/local/apache/bin/apachectl'));
             if (!$sApachectlPath)
-                $sApachectlPath = trim(`which /usr/local/apache/bin/apache2ctl`);
+                $sApachectlPath = trim((string)shell_exec('which /usr/local/apache/bin/apache2ctl'));
             if (!$sApachectlPath)
                 return '<b class="undef">UNDEFINED</b> (try to check manually: apachectl -M 2>&1 | grep ' . $sModule . ')';
 
-            $ret = (boolean)`$sApachectlPath -M 2>&1 | grep $sModule`;
+            $ret = (bool)shell_exec($sApachectlPath . ' -M 2>&1 | grep ' . $sModule);
             if (!$ret)
-                $ret = (boolean)`$sApachectlPath -l 2>&1 | grep $sNameCompiledName`;
+                $ret = (bool)shell_exec($sApachectlPath . ' -l 2>&1 | grep ' . $sNameCompiledName);
         }
 
         return $ret ? '<b class="ok">OK</b>' : '<b class="fail">FAIL</b> (You will need to install ' . $sModule . ' for Apache)';

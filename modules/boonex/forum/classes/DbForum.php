@@ -985,7 +985,7 @@ class DbForum extends BxDb
         $sChars = "abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         do {
             $s = '';
-            srand((double)microtime() * 1000000);
+            srand((int)((float)microtime() * 1000000));
             for ($i = 0; $i < 10; $i++) {
                 $x = mt_rand(0, strlen($sChars) - 1);
                 $s .= $sChars[$x];

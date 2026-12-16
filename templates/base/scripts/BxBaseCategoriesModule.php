@@ -34,7 +34,7 @@ class BxBaseCategoriesModule extends BxDolPageView
             'common' => true
         );
 
-        return $oCateg->display($aParam, $iBlockId, '', !(boolean)$isDisableOrderPanel, 1, $this->_sUrl);
+        return $oCateg->display($aParam, $iBlockId, '', !(bool)$isDisableOrderPanel, 1, $this->_sUrl);
     }
 
     function getBlockCode_All($iBlockId)

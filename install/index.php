@@ -60,7 +60,7 @@ if (!function_exists('bx_ini_is_on')) {
 $aErrors   = array();
 $aErrors[] = bx_ini_is_on('register_globals') ? '<font color="red">register_globals is On (warning, you should have this param in the Off state, or your site will be unsafe)</font>' : '';
 $aErrors[] = bx_ini_is_on('safe_mode') ? '<font color="red">safe_mode is On, disable it</font>' : '';
-$aErrors[] = (version_compare(PHP_VERSION, '7.4.0', '<')) ? '<font color="red">PHP version too old, please update to PHP 7.4.0 at least. PHP 8.0 - 8.2 are supported.</font>' : '';
+$aErrors[] = (version_compare(PHP_VERSION, '7.4.0', '<')) ? '<font color="red">PHP version too old, please update to PHP 7.4.0 at least. PHP 8.0 - 8.5 are supported.</font>' : '';
 $aErrors[] = bx_ini_is_on('allow_url_include') ? '<font color="red">allow_url_include is On (warning, you should have this param in the Off state, or your site will be unsafe)</font>' : '';
 $aErrors[] = ($iMemoryLimitBytes == -1 || $iMemoryLimitBytes >= 128 * 1024 * 1024) ? '' : '<font color="red"><b>memory_limit</b> must be at least 128M</font>';
 
@@ -195,7 +195,7 @@ if (defined('CHECK_DOLPHIN_REQUIREMENTS')) {
     \$aErrors = array();
     \$aErrors[] = bx_ini_is_on('register_globals') ? '<font color=red>register_globals is On (warning, you should have this param in the Off state, or your site will be unsafe)</font>' : '';
     \$aErrors[] = bx_ini_is_on('safe_mode') ? '<font color=red>safe_mode is On, disable it</font>' : '';
-    \$aErrors[] = (version_compare(PHP_VERSION, '7.4.0', '<')) ? '<font color=red>PHP version too old, please update to PHP 7.4.0 at least. PHP 8.0 - 8.2 are supported.</font>' : '';
+    \$aErrors[] = (version_compare(PHP_VERSION, '7.4.0', '<')) ? '<font color=red>PHP version too old, please update to PHP 7.4.0 at least. PHP 8.0 - 8.5 are supported.</font>' : '';
     \$aErrors[] = (!extension_loaded( 'mbstring')) ? '<font color=red>mbstring extension not installed. <b>Warning!</b> Dolphin cannot work without <b>mbstring</b> extension.</font>' : '';
     \$aErrors[] = bx_ini_is_on('allow_url_include') ? '<font color=red>allow_url_include is On (warning, you should have this param in the Off state, or your site will be unsafe)</font>' : '';
 
@@ -261,7 +261,7 @@ EOJ;
 
 // set error reporting level
 // only show errors, hide notices, deprecated and strict warnings
-error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT & ~E_WARNING);
+error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_WARNING);
 
 // set default encoding for multibyte functions
 mb_internal_encoding('UTF-8');
@@ -1311,7 +1311,7 @@ function RunSQL($sAdminName, $sAdminPassword)
             $aDbConf['user'],
             $aDbConf['passwd'],
             [
-                PDO::MYSQL_ATTR_INIT_COMMAND => 'SET sql_mode=""',
+                (defined('Pdo\\Mysql::ATTR_INIT_COMMAND') ? \Pdo\Mysql::ATTR_INIT_COMMAND : \PDO::MYSQL_ATTR_INIT_COMMAND) => 'SET sql_mode=""',
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false
@@ -1448,7 +1448,7 @@ function CheckSQLParams()
             $aDbConf['user'],
             $aDbConf['passwd'],
             [
-                PDO::MYSQL_ATTR_INIT_COMMAND => 'SET sql_mode=""',
+                (defined('Pdo\\Mysql::ATTR_INIT_COMMAND') ? \Pdo\Mysql::ATTR_INIT_COMMAND : \PDO::MYSQL_ATTR_INIT_COMMAND) => 'SET sql_mode=""',
                 PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                 PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                 PDO::ATTR_EMULATE_PREPARES   => false
@@ -1462,5 +1462,5 @@ function CheckSQLParams()
 }
 
 // set error reporting level
-error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
+error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);
 

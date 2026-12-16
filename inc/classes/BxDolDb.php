@@ -103,7 +103,7 @@ class BxDolDb
                 $this->user,
                 $this->password,
                 [
-                    PDO::MYSQL_ATTR_INIT_COMMAND => 'SET sql_mode=""',
+                    (defined('Pdo\\Mysql::ATTR_INIT_COMMAND') ? \Pdo\Mysql::ATTR_INIT_COMMAND : \PDO::MYSQL_ATTR_INIT_COMMAND) => 'SET sql_mode=""',
                     PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
                     PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
                     PDO::ATTR_EMULATE_PREPARES   => false,
