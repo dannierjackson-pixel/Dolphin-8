@@ -184,6 +184,36 @@
     padding: 4px 0;
 }
 
+/*--- Page post in the home page timeline ---*/
+
+.bx-pages-wall-avatar {
+    float: left;
+    margin-right: 10px;
+}
+
+.bx-pages-wall-avatar img {
+    display: block;
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+.bx-pages-wall-name {
+    margin-bottom: 4px;
+    font-weight: bold;
+}
+
+.bx-pages-wall-text {
+    line-height: 20px;
+    word-wrap: break-word;
+}
+
+.bx-pages-wall-text img {
+    max-width: 100%;
+    height: auto;
+}
+
 /*--- Edit page: current pictures ---*/
 
 .bx-pages-edit-media {

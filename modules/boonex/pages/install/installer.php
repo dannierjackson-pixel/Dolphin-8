@@ -14,4 +14,25 @@ class BxPagesInstaller extends BxDolInstaller
     {
         parent::__construct($aConfig);
     }
+
+    function install($aParams)
+    {
+        $aResult = parent::install($aParams);
+
+        if (!$aResult['result'])
+            return $aResult;
+
+        if (BxDolRequest::serviceExists('wall', 'update_handlers'))
+            BxDolService::call('wall', 'update_handlers', array($this->_aConfig['home_uri'], true));
+
+        return $aResult;
+    }
+
+    function uninstall($aParams)
+    {
+        if (BxDolRequest::serviceExists('wall', 'update_handlers'))
+            BxDolService::call('wall', 'update_handlers', array($this->_aConfig['home_uri'], false));
+
+        return parent::uninstall($aParams);
+    }
 }

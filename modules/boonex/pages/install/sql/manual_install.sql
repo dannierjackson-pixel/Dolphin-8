@@ -135,6 +135,18 @@ INSERT INTO `sys_email_templates` (`Name`, `Subject`, `Body`, `Desc`, `LangID`)
 SELECT 'bx_pages_sbs', 'New post on <EntryTitle>', '<bx_include_auto:_email_header.html />\r\n\r\n<p>Hello <NickName>,</p>\r\n\r\n<p><a href="<ViewLink>"><EntryTitle></a> has a new post:</p>\r\n<p><PostText></p>\r\n<hr>\r\n<p>Cancel this subscription: <a href="<UnsubscribeLink>"><UnsubscribeLink></a></p>\r\n\r\n<bx_include_auto:_email_footer.html />', 'Pages timeline post', 0
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_email_templates` WHERE `Name` = 'bx_pages_sbs');
 
+-- Timeline feed: show page posts in the home page timeline to followers.
+-- Clear the site cache after the run, so the new alert is loaded.
+INSERT INTO `bx_wall_handlers` (`alert_unit`, `alert_action`, `module_uri`, `module_class`, `module_method`, `groupable`, `group_by`, `timeline`, `outline`)
+SELECT 'bx_pages', 'post', 'pages', 'Module', 'get_wall_post', 0, '', 1, 0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `bx_wall_handlers` WHERE `alert_unit` = 'bx_pages' AND `alert_action` = 'post' AND `module_uri` = 'pages' AND `module_class` = 'Module' AND `module_method` = 'get_wall_post');
+
+INSERT INTO `sys_alerts` (`unit`, `action`, `handler_id`)
+SELECT 'bx_pages', 'post', h.`id`
+FROM `sys_alerts_handlers` AS h
+WHERE h.`name` = 'bx_wall'
+  AND NOT EXISTS (SELECT 1 FROM `sys_alerts` AS a WHERE a.`unit` = 'bx_pages' AND a.`action` = 'post' AND a.`handler_id` = h.`id`);
+
 -- language keys and strings
 INSERT IGNORE INTO `sys_localization_categories` (`Name`) VALUES ('Dolphin 8 Pages');
 SET @iPagesLangCat := (SELECT `ID` FROM `sys_localization_categories` WHERE `Name` = 'Dolphin 8 Pages' LIMIT 1);

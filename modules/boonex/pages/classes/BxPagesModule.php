@@ -442,6 +442,11 @@ class BxPagesModule extends BxDolModule
                 bx_import('BxDolSubscription');
                 $oSubscription = BxDolSubscription::getInstance();
                 $oSubscription->send('bx_pages', '', $iId);
+
+                //--- Put the post in the home page timeline for followers.
+                bx_import('BxDolAlerts');
+                $oAlert = new BxDolAlerts('bx_pages', 'post', $iPostId, getLoggedId());
+                $oAlert->alert();
             }
         }
 
@@ -471,6 +476,68 @@ class BxPagesModule extends BxDolModule
                 'EntryTitle' => $sTitle,
                 'PostText' => $sPostText,
             ),
+        );
+    }
+
+    /**
+     * Register the page post handler with the Timeline module.
+     */
+    function serviceGetWallData()
+    {
+        return array(
+            'handlers' => array(
+                array(
+                    'alert_unit' => 'bx_pages',
+                    'alert_action' => 'post',
+                    'module_uri' => 'pages',
+                    'module_class' => 'Module',
+                    'module_method' => 'get_wall_post',
+                    'groupable' => 0,
+                    'group_by' => '',
+                    'timeline' => 1,
+                    'outline' => 0,
+                ),
+            ),
+            'alerts' => array(
+                array('unit' => 'bx_pages', 'action' => 'post'),
+            ),
+        );
+    }
+
+    /**
+     * Show one page post in the home page timeline.
+     * Only the page owner, an admin and the followers see it.
+     */
+    function serviceGetWallPost($aEvent)
+    {
+        $aPost = $this->_oDb->getPost((int)$aEvent['object_id']);
+        if (!$aPost)
+            return array('perform_delete' => true);
+
+        $aPage = $this->_oDb->getPage((int)$aPost['PageID']);
+        if (!$aPage)
+            return array('perform_delete' => true);
+
+        if (!$this->_isOwner($aPage) && !isAdmin() && !$this->_oDb->isFollower((int)$aPage['ID'], getLoggedId()))
+            return '';
+
+        $sCss = '';
+        if (!empty($aEvent['js_mode']))
+            $sCss = $this->_oTemplate->addCss('pages.css', true);
+        else
+            $this->_oTemplate->addCss('pages.css');
+
+        $sPlain = preg_replace('/\s+/', ' ', strip_tags(str_replace(array('<br>', '<br />', '</p>', '</div>'), ' ', $aPost['Content'])));
+
+        return array(
+            'title' => $aPage['Title'] . ' - ' . _t('_bx_pages_timeline_post'),
+            'description' => trim($sPlain),
+            'content' => $sCss . $this->_oTemplate->parseHtmlByName('wall_post.html', array(
+                'avatar' => $this->_logoHtml($aPage, 48),
+                'page_url' => bx_html_attribute($this->_viewUrl((int)$aPage['ID'])),
+                'page_title' => htmlspecialchars_adv($aPage['Title']),
+                'content' => wrap_responsive_iframes(process_html_output($aPost['Content'])),
+            )),
         );
     }
 

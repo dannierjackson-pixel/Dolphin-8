@@ -280,21 +280,27 @@ switch (true) {
         }
 
     case (isset($_POST['adm-dnsbl-activate'])):
-        foreach($_POST['rules'] as $iRuleId)
-            db_res("UPDATE `sys_dnsbl_rules` SET `active` = 1 WHERE `id` = " . (int)$iRuleId);
+        if (!empty($_POST['rules']) && is_array($_POST['rules']))
+            foreach($_POST['rules'] as $iRuleId)
+                db_res("UPDATE `sys_dnsbl_rules` SET `active` = 1 WHERE `id` = " . (int)$iRuleId);
         $oBxDolDNSBlacklists->clearCache();
+        $sGlMsg = MsgBox(_t('_sys_sucess_result'));
         break;
 
     case (isset($_POST['adm-dnsbl-deactivate'])):
-        foreach($_POST['rules'] as $iRuleId)
-            db_res("UPDATE `sys_dnsbl_rules` SET `active` = 0 WHERE `id` = " . (int)$iRuleId);
+        if (!empty($_POST['rules']) && is_array($_POST['rules']))
+            foreach($_POST['rules'] as $iRuleId)
+                db_res("UPDATE `sys_dnsbl_rules` SET `active` = 0 WHERE `id` = " . (int)$iRuleId);
         $oBxDolDNSBlacklists->clearCache();
+        $sGlMsg = MsgBox(_t('_sys_sucess_result'));
         break;
 
     case (isset($_POST['adm-dnsbl-delete'])):
-        foreach($_POST['rules'] as $iRuleId)
-            db_res("DELETE FROM `sys_dnsbl_rules` WHERE `id` = " . (int)$iRuleId);
+        if (!empty($_POST['rules']) && is_array($_POST['rules']))
+            foreach($_POST['rules'] as $iRuleId)
+                db_res("DELETE FROM `sys_dnsbl_rules` WHERE `id` = " . (int)$iRuleId);
         $oBxDolDNSBlacklists->clearCache();
+        $sGlMsg = MsgBox(_t('_sys_sucess_result'));
         break;
 
     case (isset($_GET['action']) && 'dnsbl_add' == $_GET['action'] && $_POST['dnsbl_add']):
@@ -387,6 +393,8 @@ function PageCodeDNSBL($aChains, $sMode)
     $aRules = $GLOBALS['MySQL']->getAll("SELECT * FROM `sys_dnsbl_rules` WHERE `chain` IN($sPlaceholders) ORDER BY `chain`, `added` ", $aChains);
     foreach ($aRules as $k => $r) {
         $aRules[$k]['comment'] = bx_html_attribute ($r['comment']);
+        $aRules[$k]['status'] = $r['active'] ? _t('_sys_adm_enabled') : _t('_sys_adm_disabled');
+        $aRules[$k]['status_class'] = $r['active'] ? 'sys-adm-enabled' : 'sys-adm-disabled';
     }
 
     $bMode = getParam($aPages[$sMode]['option']) == 'on';
@@ -402,7 +410,8 @@ function PageCodeDNSBL($aChains, $sMode)
             'bx_repeat:items' => $aRules,
             'controls' => $sControls,
             'global_message' => $GLOBALS['sGlMsg'],
-            'mode' => $sMode
+            'mode' => $sMode,
+            'admin_url' => BX_DOL_URL_ADMIN
         ));
     } else {
         $s = $GLOBALS['oAdmTemplate']->parseHtmlByName('antispam_manage_dnsbl.html', array(
@@ -410,7 +419,8 @@ function PageCodeDNSBL($aChains, $sMode)
             'bx_repeat:items' => array(),
             'controls' => '',
             'global_message' => MsgBox(_t('_Empty')),
-            'mode' => $sMode
+            'mode' => $sMode,
+            'admin_url' => BX_DOL_URL_ADMIN
         ));
     }
 

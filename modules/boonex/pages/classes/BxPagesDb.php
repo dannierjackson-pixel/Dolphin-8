@@ -135,6 +135,25 @@ class BxPagesDb extends BxDolModuleDb
     }
 
     /**
+     * Get one timeline post by its ID.
+     */
+    function getPost($iId)
+    {
+        return $this->getRow("SELECT * FROM `" . BX_PAGES_POSTS_TABLE . "` WHERE `ID` = ? LIMIT 1", array((int)$iId));
+    }
+
+    /**
+     * True when the member follows the page.
+     */
+    function isFollower($iPageId, $iUserId)
+    {
+        if (!$iPageId || !$iUserId)
+            return false;
+
+        return (int)$this->getOne("SELECT COUNT(*) FROM `sys_sbs_entries` AS `e` INNER JOIN `sys_sbs_types` AS `t` ON `t`.`id` = `e`.`subscription_id` WHERE `t`.`unit` = 'bx_pages' AND `t`.`action` = '' AND `e`.`object_id` = ? AND `e`.`subscriber_id` = ? AND `e`.`subscriber_type` = 1", array((int)$iPageId, (int)$iUserId)) > 0;
+    }
+
+    /**
      * Add a post to the timeline of one page.
      */
     function addPost($iPageId, $iAuthor, $sContent)
