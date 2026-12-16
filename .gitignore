@@ -5,6 +5,7 @@
 !/cache_public/.htaccess
 /tmp/*
 !/tmp/.htaccess
+!/tmp/index.html
 /backup/*
 !/backup/.htaccess
 

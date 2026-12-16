@@ -33,7 +33,7 @@ class BxDolIO
 
     function getPermissions($sFileName)
     {
-        $sPath = $GLOBALS['logged']['admin'] == true ? BX_DIRECTORY_PATH_ROOT : '../';
+        $sPath = !empty($GLOBALS['logged']['admin']) ? BX_DIRECTORY_PATH_ROOT : '../';
 
         clearstatcache();
         $hPerms = @fileperms($sPath . $sFileName);

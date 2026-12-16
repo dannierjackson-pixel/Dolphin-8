@@ -812,9 +812,9 @@ EOF;
 </form>
 
 <div class="bx-install-buttons bx-def-margin-top">
-    <button class="bx-btn" onclick="$('#bx-install-form-postInstallPerm-check').submit()">Reload</button>
-    <button class="bx-btn" onclick="$('#bx-install-form-postInstallPerm-skip').submit()">Skip</button>
-    <button class="bx-btn bx-btn-primary" onclick="$('#bx-install-form-postInstallPerm-next').submit()">Next</button>
+    <button type="submit" class="bx-btn" form="bx-install-form-postInstallPerm-check">Reload</button>
+    <button type="submit" class="bx-btn" form="bx-install-form-postInstallPerm-skip">Skip</button>
+    <button type="submit" class="bx-btn bx-btn-primary" form="bx-install-form-postInstallPerm-next">Next</button>
 </div>
 
 EOF;
@@ -1067,8 +1067,8 @@ function genPreInstallPermissionTable($sErrorMessage = '')
 </form>
 
 <div class="bx-install-buttons bx-def-margin-top">
-    <button class="bx-btn" onclick="$('#bx-install-form-preInstall-check').submit()">Reload</button>
-    <button class="bx-btn bx-btn-primary" onclick="$('#bx-install-form-preInstall-next').submit()">Next</button>
+    <button type="submit" class="bx-btn" form="bx-install-form-preInstall-check">Reload</button>
+    <button type="submit" class="bx-btn bx-btn-primary" form="bx-install-form-preInstall-next">Next</button>
 </div>
 
 EOF;
