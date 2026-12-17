@@ -36,6 +36,11 @@ Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section b
   of course it is progressing towards that vision incrementally.  Running down and fixing
   errors as they are found or occur.
 
+  As of this date, there have been 6 versions downloaded from the repository to install
+  and test.  The process has been towards creating a stable installer although
+  much of Dolphin on the inside is progressing nicely.  The latest installer update
+  was due to upgrading from PHP 8 to 8.5.13
+
 ## Requirements
 
 - PHP 8.0 or newer with MySQLi, GD and mbstring
