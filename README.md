@@ -1,6 +1,6 @@
 # Dolphin 8
 
-Dolphin 8 is Dolphin 7.4.2 changed to run on PHP 8. It has a phone site, HTML5 chat and no Flash.
+Dolphin 8 is Dolphin 7.4.2 changed to run on PHP 8.5.13 It has a phone site, HTML5 chat and no Flash.
 
 Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section below.
 
