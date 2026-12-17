@@ -6,7 +6,7 @@ Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section b
 
 ## What is different from Dolphin 7.4.2
 
-- The code runs on PHP 8. No PHP 5 code paths and no PHP 8 errors.
+- The code runs on PHP 8.5.13 No PHP 5 code paths and no PHP 8 errors.
 - No Flash. The chat, the messenger and the other players use HTML5.
 - A phone site. The server finds a phone browser and sends the phone layout.
   Tablets keep the PC layout.
