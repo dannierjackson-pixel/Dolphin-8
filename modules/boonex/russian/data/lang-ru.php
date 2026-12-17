@@ -1339,7 +1339,9 @@ $LANG= array(
     </li>
 </ol>
 ',
+  '_adm_txt_dashboard_help_close' => 'Закрыть раздел',
   '_adm_txt_dashboard_help_dont_show' => 'Больше не показывать',
+  '_adm_txt_dashboard_help_open' => 'Открыть раздел',
   '_adm_txt_dashboard_update_now' => 'сейчас!',
   '_adm_txt_dashboard_update_to' => 'Обновить до',
   '_adm_txt_default' => 'По умолчанию',

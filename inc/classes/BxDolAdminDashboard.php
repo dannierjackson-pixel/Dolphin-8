@@ -29,14 +29,8 @@ class BxDolAdminDashboard
      */
     function __construct()
     {
-        if (isset($_POST['hide_admin_help']) && $_POST['hide_admin_help']) {
-            setParam('sys_show_admin_help', '');
-            echo '1';
-            exit;
-        }
-
         $this->aBlocks = array(
-            'help' => 'on' == getParam('sys_show_admin_help') ? true : false,
+            'help' => true,
         	'links' => true,
             'charts' => true,
             'stats' => true,

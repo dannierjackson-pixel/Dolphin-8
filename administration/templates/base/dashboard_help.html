@@ -1,15 +1,21 @@
 <div class="adm-dashboard-help">
-	__content__
-	<div class="adm-ds-help-btn bx-def-margin-sec-top">
-		<script>
-			function bx_adm_hide_help() {
-			    $.post('<bx_url_admin />', {hide_admin_help:1}, function(data) {
-			        $(".adm-ds-help").parents().filter(".disignBoxFirst:first").slideUp(function () {
-			            $(this).remove();
-			        });
-			    });
-			}
-		</script>
-		<button class="bx-btn bx-btn-small" onclick="bx_adm_hide_help()"><bx_text:_adm_txt_dashboard_help_dont_show /></button>
+	<div class="adm-ds-help-content">
+		__content__
 	</div>
+	<div class="adm-ds-help-btn bx-def-margin-sec-top">
+		<button type="button" class="bx-btn bx-btn-small" onclick="bx_adm_toggle_help()">
+			<span class="bx-adm-help-label-close"><bx_text:_adm_txt_dashboard_help_close /></span>
+			<span class="bx-adm-help-label-open" style="display:none;"><bx_text:_adm_txt_dashboard_help_open /></span>
+		</button>
+	</div>
+	<script>
+		function bx_adm_toggle_help() {
+			var oBox = $(".adm-dashboard-help");
+			var bClose = !oBox.hasClass("adm-ds-help-closed");
+			oBox.toggleClass("adm-ds-help-closed", bClose);
+			oBox.find(".adm-ds-help-content").stop(true, true).slideToggle(200);
+			oBox.find(".bx-adm-help-label-close").toggle(!bClose);
+			oBox.find(".bx-adm-help-label-open").toggle(bClose);
+		}
+	</script>
 </div>

@@ -1352,7 +1352,9 @@ For any further information please <a href="{1}contact.php">contact us</a>
     </li>
 </ol>
 ',
+  '_adm_txt_dashboard_help_close' => 'Close this Section',
   '_adm_txt_dashboard_help_dont_show' => 'Don\'t show it anymore',
+  '_adm_txt_dashboard_help_open' => 'Open Section',
   '_adm_txt_dashboard_update_now' => 'now!',
   '_adm_txt_dashboard_update_to' => 'Update to',
   '_adm_txt_default' => 'Default',
