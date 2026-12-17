@@ -32,6 +32,10 @@ Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section b
   from the front end to the Dashboard do not ask for a license key. The License
   page in the Admin Panel says that this Pro copy needs no key.
 
+  16/Dec/2026 These are the initial days of testing, above is the vision being strived for,
+  of course it is progressing towards that vision incrementally.  Running down and fixing
+  errors as they are found or occur.
+
 ## Requirements
 
 - PHP 8.0 or newer with MySQLi, GD and mbstring
