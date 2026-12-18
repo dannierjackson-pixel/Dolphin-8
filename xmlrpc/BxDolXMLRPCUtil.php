@@ -8,7 +8,7 @@
 
 class BxDolXMLRPCUtil
 {
-    function getContacts($sUser, $sPwd)
+    static function getContacts($sUser, $sPwd)
     {
         $aRet = array ();
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -67,7 +67,7 @@ class BxDolXMLRPCUtil
         return new xmlrpcval ($aContacts, "array");
     }
 
-    function getCountries($sUser, $sPwd, $sLang)
+    static function getCountries($sUser, $sPwd, $sLang)
     {
         $aRet = array ();
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -264,12 +264,12 @@ class BxDolXMLRPCUtil
         require_once( BX_DIRECTORY_PATH_ROOT . "langs/lang-{$sCurrentLanguage}.php" );
     }
 
-    function concat($s1, $s2)
+    static function concat($s1, $s2)
     {
         return new xmlrpcval($s1.$s2);
     }
 
-    function service ($sModuleUri, $sMethod, $aParams = array(), $sClass = 'Module')
+    static function service ($sModuleUri, $sMethod, $aParams = array(), $sClass = 'Module')
     {
         $a =  array (
             'facebook_connect|login' => 1,
@@ -281,7 +281,7 @@ class BxDolXMLRPCUtil
         return self::_xmlrpcval_auto($mixed);
     }
 
-    function _xmlrpcval_auto ($mixed) {
+    static function _xmlrpcval_auto ($mixed) {
         if (is_array($mixed)) {
             foreach ($mixed as $k => $v) {
                 if (is_array($v))

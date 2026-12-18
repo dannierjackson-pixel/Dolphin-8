@@ -9,27 +9,27 @@
 class BxDolXMLRPCMessages
 {
 
-    function getMessagesInbox($sUser, $sPwd)
+    static function getMessagesInbox($sUser, $sPwd)
     {
         return BxDolXMLRPCMessages::_getMessages($sUser, $sPwd, true);
     }
 
-    function getMessagesSent($sUser, $sPwd)
+    static function getMessagesSent($sUser, $sPwd)
     {
         return BxDolXMLRPCMessages::_getMessages($sUser, $sPwd, false);
     }
 
-    function getMessageInbox($sUser, $sPwd, $iMsgId)
+    static function getMessageInbox($sUser, $sPwd, $iMsgId)
     {
         return BxDolXMLRPCMessages::_getMessage($sUser, $sPwd, $iMsgId, true);
     }
 
-    function getMessageSent($sUser, $sPwd, $iMsgId)
+    static function getMessageSent($sUser, $sPwd, $iMsgId)
     {
         return BxDolXMLRPCMessages::_getMessage($sUser, $sPwd, $iMsgId, false);
     }
 
-    function sendMessage($sUser, $sPwd, $sRecipient, $sSubj, $sText, $sSendTo)
+    static function sendMessage($sUser, $sPwd, $sRecipient, $sSubj, $sText, $sSendTo)
     {
         $aRet = array ();
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))

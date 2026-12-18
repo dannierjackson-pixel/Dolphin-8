@@ -8,7 +8,7 @@
 
 class BxDolXMLRPCFriends
 {
-    function getFriends($sUser, $sPwd, $sNick, $sLang)
+    static function getFriends($sUser, $sPwd, $sNick, $sLang)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -40,7 +40,7 @@ class BxDolXMLRPCFriends
         return new xmlrpcval ($aProfiles, "array");
     }
 
-    function getFriendRequests($sUser, $sPwd, $sLang)
+    static function getFriendRequests($sUser, $sPwd, $sLang)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
@@ -60,7 +60,7 @@ class BxDolXMLRPCFriends
         return new xmlrpcval ($aProfiles, "array");
     }
 
-    function declineFriendRequest($sUser, $sPwd, $sNick)
+    static function declineFriendRequest($sUser, $sPwd, $sNick)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -75,7 +75,7 @@ class BxDolXMLRPCFriends
         return new xmlrpcval ('ok');
     }
 
-    function acceptFriendRequest($sUser, $sPwd, $sNick)
+    static function acceptFriendRequest($sUser, $sPwd, $sNick)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -90,7 +90,7 @@ class BxDolXMLRPCFriends
         return new xmlrpcval ('ok');
     }
 
-    function removeFriend($sUser, $sPwd, $sNick)
+    static function removeFriend($sUser, $sPwd, $sNick)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -105,7 +105,7 @@ class BxDolXMLRPCFriends
         return new xmlrpcval ('ok');
     }
 
-    function addFriend($sUser, $sPwd, $sNick, $sLang)
+    static function addFriend($sUser, $sPwd, $sNick, $sLang)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))

@@ -15,7 +15,7 @@ class BxDolXMLRPCMedia
 
     static function _getMediaAlbums ($sType, $iIdProfile, $iIdProfileViewer, $isShowEmptyAlbums = false)
     {
-        $aAlbums = (new BxDolXMLRPCMedia)->_getMediaAlbumsArray ($sType, $iIdProfile, $iIdProfileViewer, $isShowEmptyAlbums);
+        $aAlbums = self::_getMediaAlbumsArray ($sType, $iIdProfile, $iIdProfileViewer, $isShowEmptyAlbums);
 
         $aXmlRpc = array ();
 
@@ -32,16 +32,16 @@ class BxDolXMLRPCMedia
         return new xmlrpcval ($aXmlRpc, "array");
     }
 
-    function _getMediaCount ($sType, $iIdProfile, $iIdProfileViewer)
+    static function _getMediaCount ($sType, $iIdProfile, $iIdProfileViewer)
     {
-        $a = (new BxDolXMLRPCMedia)->_getMediaAlbumsArray ($sType, $iIdProfile, $iIdProfileViewer);
+        $a = self::_getMediaAlbumsArray ($sType, $iIdProfile, $iIdProfileViewer);
         $iNum = 0;
         foreach ($a as $r)
             $iNum += $r['Num'];
         return $iNum;
     }
 
-    function _getMediaAlbumsArray ($sType, $iIdProfile, $iIdProfileViewer, $isShowEmptyAlbums = false)
+    static function _getMediaAlbumsArray ($sType, $iIdProfile, $iIdProfileViewer, $isShowEmptyAlbums = false)
     {
         switch ($sType) {
             case 'photo':

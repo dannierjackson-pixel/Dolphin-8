@@ -89,10 +89,10 @@ class BxDolXMLRPCProfileView extends BxBaseProfileGenerator
         $aRet = array ();
         foreach( $aItems as $aItem ) {
 
-            $sValue1 = htmlspecialchars_decode($this->oPF->getViewableValue($aItem, $this->_aProfile[$aItem['Name']]), ENT_COMPAT);
-
             if ($aItem['Name'] == 'Age')
-                $sValue1 = (isset($this->_aProfile['DateOfBirth'])) ? age($this->_aProfile['DateOfBirth']) : _t("_uknown");
+                $sValue1 = (!empty($this->_aProfile['DateOfBirth']) && $this->_aProfile['DateOfBirth'] != '0000-00-00') ? age($this->_aProfile['DateOfBirth']) : _t("_uknown");
+            else
+                $sValue1 = htmlspecialchars_decode($this->oPF->getViewableValue($aItem, $this->_aProfile[$aItem['Name']]), ENT_COMPAT);
 
             if( !$sValue1 ) //if empty, do not draw
                 continue;
@@ -105,9 +105,10 @@ class BxDolXMLRPCProfileView extends BxBaseProfileGenerator
 
             if ($this->bCouple) {
                 if (!in_array( $aItem['Name'], $this->aCoupleMutualItems)) {
-                    $sValue2 = htmlspecialchars_decode($this->oPF->getViewableValue($aItem, $this->_aCouple[$aItem['Name']]), ENT_COMPAT);
                     if ($aItem['Name'] == 'Age')
-                        $sValue2 = (isset($this->_aCouple['DateOfBirth'])) ? age($this->_aCouple['DateOfBirth']) : _t("_uknown");
+                        $sValue2 = (!empty($this->_aCouple['DateOfBirth']) && $this->_aCouple['DateOfBirth'] != '0000-00-00') ? age($this->_aCouple['DateOfBirth']) : _t("_uknown");
+                    else
+                        $sValue2 = htmlspecialchars_decode($this->oPF->getViewableValue($aItem, $this->_aCouple[$aItem['Name']]), ENT_COMPAT);
                     $aStruct['Value2'] = new xmlrpcval (strip_tags($sValue2));
                 }
             }

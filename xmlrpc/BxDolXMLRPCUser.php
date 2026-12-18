@@ -10,13 +10,13 @@ define('BX_XMLRPC_PROTOCOL_VER', 5);
 
 class BxDolXMLRPCUser
 {
-    function login($sUser, $sPwd)
+    static function login($sUser, $sPwd)
     {
         $iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd);
         return new xmlrpcresp(new xmlrpcval($iId, "int"));
     }
 
-    function login4($sUser, $sPwdClear)
+    static function login4($sUser, $sPwdClear)
     {        
         $iId = 0;
         $aProfileInfo = getProfileInfo(getID($sUser));
@@ -33,7 +33,7 @@ class BxDolXMLRPCUser
         ), "struct"));
     }
 
-    function login2($sUser, $sPwd)
+    static function login2($sUser, $sPwd)
     {
         $iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd);
         return new xmlrpcresp(new xmlrpcval(array(
@@ -42,7 +42,7 @@ class BxDolXMLRPCUser
         ), "struct"));
     }
 
-    function updateUserLocation ($sUser, $sPwd, $sLat, $sLng, $sZoom, $sMapType)
+    static function updateUserLocation ($sUser, $sPwd, $sLat, $sLng, $sZoom, $sMapType)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)) || !preg_match('/^[A-Za-z0-9]*$/', $sMapType))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
@@ -52,7 +52,7 @@ class BxDolXMLRPCUser
         return new xmlrpcresp(new xmlrpcval(false === $iRet || 404 == $iRet || 403 == $iRet ? false : true));
     }
 
-    function getUserLocation ($sUser, $sPwd, $sNick)
+    static function getUserLocation ($sUser, $sPwd, $sNick)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
@@ -74,7 +74,7 @@ class BxDolXMLRPCUser
         ), 'struct');
     }
 
-    function getHomepageInfo($sUser, $sPwd)
+    static function getHomepageInfo($sUser, $sPwd)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
@@ -88,7 +88,7 @@ class BxDolXMLRPCUser
         return new xmlrpcval ($aRet, "struct");
     }
 
-    function getHomepageInfo2($sUser, $sPwd, $sLang)
+    static function getHomepageInfo2($sUser, $sPwd, $sLang)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
@@ -111,7 +111,7 @@ class BxDolXMLRPCUser
         return new xmlrpcval ($aRet, "struct");
     }
 
-    function getUserInfo2($sUser, $sPwd, $sNick, $sLang)
+    static function getUserInfo2($sUser, $sPwd, $sNick, $sLang)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -137,7 +137,7 @@ class BxDolXMLRPCUser
         return new xmlrpcval ($aRet, "struct");
     }
 
-    function getUserInfo($sUser, $sPwd, $sNick, $sLang)
+    static function getUserInfo($sUser, $sPwd, $sNick, $sLang)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -182,7 +182,7 @@ class BxDolXMLRPCUser
         return true;
     }
 
-    function getUserInfoExtra($sUser, $sPwd, $sNick, $sLang)
+    static function getUserInfoExtra($sUser, $sPwd, $sNick, $sLang)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -194,7 +194,7 @@ class BxDolXMLRPCUser
         return $o->getProfileInfoExtra();
     }
 
-    function updateStatusMessage ($sUser, $sPwd, $sStatusMsg)
+    static function updateStatusMessage ($sUser, $sPwd, $sStatusMsg)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
