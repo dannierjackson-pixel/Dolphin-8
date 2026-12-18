@@ -272,7 +272,7 @@ INSERT IGNORE INTO `sys_menu_admin` (`parent_id`, `name`, `title`, `url`, `descr
 (2, '[db_prefix]', '_[db_prefix]', '{siteUrl}modules/?r=sounds/administration', 'Sounds module by BoonEx', 'music', @iMax+1);
 
 INSERT INTO `sys_cron_jobs` (`name`, `time`, `class`, `file`, `eval`) VALUES
-('[db_prefix]', '*/5', 'BxDolCronMp3', 'flash/modules/mp3/inc/classes/BxDolCronMp3.php', '');
+('[db_prefix]', '*/5', 'BxDolCronMp3', 'modules/boonex/sounds/classes/BxDolCronMp3.php', '');
 
 INSERT INTO `sys_objects_actions`(`Caption`, `Icon`, `Url`, `Script`, `Eval`, `Order`, `Type`, `bDisplayInSubMenuHeader`) VALUES
 ('{sbs_[db_prefix]_title}', 'paperclip', '', '{sbs_[db_prefix]_script}', '', 7, '[db_prefix]', 0);
