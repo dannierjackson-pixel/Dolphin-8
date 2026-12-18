@@ -228,33 +228,6 @@ class BxH5avModule extends BxDolModule
     }
 
     /**
-     * Video Convert
-     */
-    function serviceResponseVideoConvert ($oAlert)
-    {
-
-        if (!($iFileId = (int)$oAlert->iObject))
-            return false;
-
-        if (!$oAlert->aExtras['result'])
-            return true;
-
-        $sFfmpegPath = $oAlert->aExtras['ffmpeg'];
-        $sTempFile = $oAlert->aExtras['tmp_file'];
-        $iBitrate = $oAlert->aExtras['bitrate'];
-        $sSize = $oAlert->aExtras['size'];
-        $sPlayFile = $sTempFile . '.webm';
-
-        if (!file_exists($sTempFile))
-            $sTempFile .= '.flv';
-
-        $sCommand = $sFfmpegPath . " -y -i " . $sTempFile . " -acodec libvorbis -b:a 128k -ar 44100 -b:v {$iBitrate}k -s {$sSize} " . $sPlayFile;
-        popen($sCommand, "r");
-
-        return true;
-    }
-
-    /**
      * Video Delete
      */
     function serviceResponseVideoDelete ($oAlert)
@@ -355,28 +328,6 @@ class BxH5avModule extends BxDolModule
     }
     
     /**
-     * Audio Convert
-     */
-    function serviceResponseAudioConvert ($oAlert)
-    {
-        if (!($iFileId = (int)$oAlert->iObject))
-            return false;
-
-        if (!$oAlert->aExtras['result'])
-            return true;
-
-        $sFfmpegPath = $oAlert->aExtras['ffmpeg'];
-        $sTempFile = $oAlert->aExtras['tmp_file'];
-        $iBitrate = $oAlert->aExtras['bitrate'];
-        $sPlayFile = $sTempFile . '.ogg';
-
-        $sCommand = $sFfmpegPath . " -y -i " . $sTempFile . '.mp3' . " -vn -b:a " . $iBitrate . "k -acodec libvorbis " . $sPlayFile;
-        popen($sCommand, "r");
-
-        return true;
-    }
-
-    /**
      * Audio Delete
      */
     function serviceResponseAudioDelete ($oAlert)
@@ -453,30 +404,6 @@ class BxH5avModule extends BxDolModule
 
         if ($sPlayer || $sMessage)
             $oAlert->aExtras['data'] = ($sPlayer ? $sPlayer : $this->_oTemplate->addCss(array('default.css', 'common.css', 'general.css'), true) . MsgBox($sMessage));
-
-        return true;
-    }
-
-    /**
-     * Cmts Convert
-     */
-    function serviceResponseCmtsConvert ($oAlert)
-    {
-
-        if (!($iFileId = (int)$oAlert->iObject))
-            return false;
-
-        if (!$oAlert->aExtras['result'])
-            return true;
-
-        $sFfmpegPath = $oAlert->aExtras['ffmpeg'];
-        $sTempFile = $oAlert->aExtras['tmp_file'];
-        $iBitrate = $oAlert->aExtras['bitrate'];
-        $sSize = $oAlert->aExtras['size'];
-        $sPlayFile = $sTempFile . '.webm';
-
-        $sCommand = $sFfmpegPath . " -y -i " . $sTempFile . " -acodec libvorbis -b:a 128k -ar 44100 -b:v {$iBitrate}k -s {$sSize} " . $sPlayFile;
-        popen($sCommand, "r");
 
         return true;
     }

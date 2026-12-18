@@ -62,13 +62,10 @@ Files:
 
 6. Video thumbnails
 -------------------
-- Dolphin needs ffmpeg on the server to cut video thumbnails.
-- The file flash/modules/global/app/ffmpeg.exe is a Linux 32-bit program.
-  It needs the exec bit: chmod 755.
-- If ffmpeg does not run, video upload still works. The camera recorder
-  sends a poster picture with the video instead.
-- To cut thumbnails, install ffmpeg on the host and point the video
-  module to its full path.
+- Dolphin does not need ffmpeg.
+- For an uploaded video file, Dolphin makes a simple poster image.
+- For a YouTube link, Dolphin uses the YouTube thumbnail when it can get it.
+- Videos play in the browser with the HTML5 video player.
 
 Page builder: show a block on PC, on phone, or on both
 ------------------------------------------------------

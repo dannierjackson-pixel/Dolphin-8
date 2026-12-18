@@ -637,17 +637,6 @@ EOF;
         Please <a href="javascript:void(0);" onclick="switchAdmPage($('#main_menu1'));">click here</a> to find out if dolphin permissions are correct.
     </li>
     <li>
-        <b>ffmpeg</b>
-        <pre class="code"><?php
-            $sFfmpegOutput = trim((string)shell_exec('ffmpeg -version 2>&1'));
-            if ('' === $sFfmpegOutput || preg_match('/(not recognized|not found|no such file|command not found)/i', $sFfmpegOutput))
-                echo '<b class="undef">UNDEFINED</b> (FFmpeg was not found on the server PATH)';
-            else
-                echo htmlspecialchars($sFfmpegOutput, ENT_QUOTES, 'UTF-8');
-        ?></pre>
-        if you don't know if output is correct then <a href="#manual_audit">manual server audit</a> may be reqired.
-    </li>
-    <li>
         <script language="javascript">
             function bx_sys_adm_audit_test_email()
             {
