@@ -706,20 +706,20 @@ class BxDolInstaller extends BxDolInstallerUtils
         //--- Installation ---//
         if($bInstall)
             foreach($aLangContent as $sKey => $sValue) {
-                $iLangKeyId = (int)db_value("SELECT `ID` FROM `sys_localization_keys` WHERE `IDCategory`='" . $iCategoryId . "' AND `Key`='" . $sKey . "' LIMIT 1");
+                $iLangKeyId = (int)db_value("SELECT `ID` FROM `sys_localization_keys` WHERE `Key`= ? LIMIT 1", [$sKey]);
                 if($iLangKeyId == 0) {
-                    $res = db_res("INSERT INTO `sys_localization_keys`(`IDCategory`, `Key`) VALUES('" . $iCategoryId . "', '" . $sKey . "')");
+                    $res = db_res("INSERT INTO `sys_localization_keys`(`IDCategory`, `Key`) VALUES(?, ?)", [$iCategoryId, $sKey]);
                     if(db_affected_rows($res) <= 0)
                         continue;
 
                     $iLangKeyId = db_last_id();
                 }
-                db_res("INSERT IGNORE INTO `sys_localization_strings`(`IDKey`, `IDLanguage`, `String`) VALUES('" . $iLangKeyId . "', '" . $aLanguage['id'] . "', '" . addslashes($sValue) . "')");
+                db_res("INSERT IGNORE INTO `sys_localization_strings`(`IDKey`, `IDLanguage`, `String`) VALUES(?, ?, ?)", [$iLangKeyId, $aLanguage['id'], $sValue]);
             }
         //--- Uninstallation ---//
         else
             foreach($aLangContent as $sKey => $sValue)
-                db_res("DELETE FROM `sys_localization_keys`, `sys_localization_strings` USING `sys_localization_keys`, `sys_localization_strings` WHERE `sys_localization_keys`.`ID`=`sys_localization_strings`.`IDKey` AND `sys_localization_keys`.`Key`='" . $sKey . "'");
+                db_res("DELETE FROM `sys_localization_keys`, `sys_localization_strings` USING `sys_localization_keys`, `sys_localization_strings` WHERE `sys_localization_keys`.`ID`=`sys_localization_strings`.`IDKey` AND `sys_localization_keys`.`Key`= ? AND `sys_localization_keys`.`IDCategory`= ?", [$sKey, $iCategoryId]);
 
         return true;
     }
