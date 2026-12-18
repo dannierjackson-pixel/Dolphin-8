@@ -9,7 +9,7 @@
 class BxDolXMLRPCImages extends BxDolXMLRPCMedia
 {
 
-    function removeImage ($sUser, $sPwd, $iImageId)
+    static function removeImage ($sUser, $sPwd, $iImageId)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
@@ -19,7 +19,7 @@ class BxDolXMLRPCImages extends BxDolXMLRPCMedia
         return new xmlrpcval ("fail");
     }
 
-    function makeThumbnail ($sUser, $sPwd, $iImageId)
+    static function makeThumbnail ($sUser, $sPwd, $iImageId)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
@@ -37,7 +37,7 @@ class BxDolXMLRPCImages extends BxDolXMLRPCMedia
         return new xmlrpcval ("fail");
     }
 
-    function getImageAlbums ($sUser, $sPwd, $sNick)
+    static function getImageAlbums ($sUser, $sPwd, $sNick)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -60,12 +60,12 @@ class BxDolXMLRPCImages extends BxDolXMLRPCMedia
         return BxDolXMLRPCMedia::_getMediaAlbums ('photo', $iIdProfile, $iId, $iIdProfile == $iId);
     }
 
-    function uploadImage ($sUser, $sPwd, $sAlbum, $binImageData, $iDataLength, $sTitle, $sTags, $sDesc)
+    static function uploadImage ($sUser, $sPwd, $sAlbum, $binImageData, $iDataLength, $sTitle, $sTags, $sDesc)
     {
         return BxDolXMLRPCMedia::_uploadFile ('photo', $sUser, $sPwd, $sAlbum, $binImageData, $iDataLength, $sTitle, $sTags, $sDesc, "jpg");
     }
 
-    function getImagesInAlbum($sUser, $sPwd, $sNick, $iAlbumId)
+    static function getImagesInAlbum($sUser, $sPwd, $sNick, $iAlbumId)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))

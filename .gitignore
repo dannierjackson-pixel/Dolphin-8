@@ -27,6 +27,8 @@
 /modules/boonex/sounds/data/files/*
 !/modules/boonex/sounds/data/files/index.html
 !/modules/boonex/sounds/data/files/default.png
+/modules/boonex/html5av/data/video_comments/*
+!/modules/boonex/html5av/data/video_comments/index.html
 
 # The old Flash modules. They are commercial BoonEx code and Dolphin 8 does
 # not use them. The release zip still has them.

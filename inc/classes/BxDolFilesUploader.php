@@ -150,7 +150,7 @@ class BxDolFilesUploader extends BxDolTemplate
     function _GenMainAddCommonForm($aExtras = array(), $aUploaders = array())
     {
         $this->_aExtras = $aExtras;
-        $sMode          = isset($_GET['mode']) ? strip_tags($_GET['mode']) : $this->_aExtras['mode'];
+        $sMode          = isset($_GET['mode']) ? strip_tags($_GET['mode']) : (isset($this->_aExtras['mode']) ? $this->_aExtras['mode'] : '');
         unset($this->_aExtras['mode']);
 
         $aTxt = array();
@@ -463,7 +463,7 @@ class BxDolFilesUploader extends BxDolTemplate
             'image_transform'        => json_encode($this->getUploadHtml5FileImageTransform()),
             'image_auto_orientation' => $this->bImageAutoRotate,
             'accept_mime_type'       => $this->sAcceptMimeType,
-            'multiple'               => $aExtras['from_wall'] ? '' : 'multiple',
+            'multiple'               => !empty($aExtras['from_wall']) ? '' : 'multiple',
             'max_file_size_exceeded' => bx_js_string(_t('_sys_txt_upload_size_error',
                 _t_format_size($this->iMaxFilesize)), BX_ESCAPE_STR_APOS),
         );
@@ -658,7 +658,7 @@ class BxDolFilesUploader extends BxDolTemplate
             $s = trim(strip_tags($s));
             if ('' === $s) {
                 $aFile = $this->oModule->_oDb->getFileInfo(array('fileId' => $iId), true, array('medTitle'));
-                $s = !empty($aFile['medTitle']) ? $aFile['medTitle'] : ('sound' == $this->sUploadTypeLC ? 'Audio' : 'Video');
+                $s = !empty($aFile['medTitle']) ? $aFile['medTitle'] : ('sound' == $this->sUploadTypeLC ? 'Audio' : ('photo' == $this->sUploadTypeLC ? 'Photo' : 'Video'));
             }
 
             if (!$this->initFile($iId, $s)) {
@@ -745,7 +745,7 @@ class BxDolFilesUploader extends BxDolTemplate
         $aFormCategories['categories']['required'] = false;
         $sKey                                      = 'album';
         $aAlbums                                   = array();
-        if ($this->_aExtras[$sKey] != '') {
+        if (!empty($this->_aExtras[$sKey])) {
             $aAlbums[BX_DOL_UPLOADER_EP_PREFIX . $sKey] = array(
                 'type'  => 'hidden',
                 'name'  => BX_DOL_UPLOADER_EP_PREFIX . $sKey,
@@ -1105,13 +1105,13 @@ class BxDolFilesUploader extends BxDolTemplate
             $bAutoActivate = false;
             $sStatus       = 'pending';
         }
-        $sFileTitle = $aFileInfo['medTitle'];
-        $sFileDesc  = $aFileInfo['medDesc'];
-        $sFileTags  = $aFileInfo['medTags'];
-        $sCategory  = implode(CATEGORIES_DIVIDER, $aFileInfo['Categories']);
-        $sDimension = isset($aFileInfo['dimension']) ? $aFileInfo['dimension'] : (int)$aFileInfo['medSize'];
+        $sFileTitle = isset($aFileInfo['medTitle']) && '' !== trim((string)$aFileInfo['medTitle']) ? $aFileInfo['medTitle'] : 'File';
+        $sFileDesc  = isset($aFileInfo['medDesc']) ? $aFileInfo['medDesc'] : '';
+        $sFileTags  = isset($aFileInfo['medTags']) ? $aFileInfo['medTags'] : '';
+        $sCategory  = isset($aFileInfo['Categories']) ? (is_array($aFileInfo['Categories']) ? implode(CATEGORIES_DIVIDER, $aFileInfo['Categories']) : (string)$aFileInfo['Categories']) : '';
+        $sDimension = isset($aFileInfo['dimension']) ? $aFileInfo['dimension'] : (isset($aFileInfo['medSize']) ? (int)$aFileInfo['medSize'] : 0);
 
-        $sAlbum = mb_strlen($_POST['extra_param_album']) > 0 ? $_POST['extra_param_album'] : getParam('sys_album_default_name');
+        $sAlbum = !empty($_POST['extra_param_album']) ? $_POST['extra_param_album'] : getParam('sys_album_default_name');
         $sAlbum = isset($aFileInfo['album']) ? $aFileInfo['album'] : $sAlbum;
 
         $sMedUri  = uriGenerate($sFileTitle, $this->oModule->_oDb->sFileTable,

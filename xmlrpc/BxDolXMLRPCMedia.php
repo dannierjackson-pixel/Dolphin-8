@@ -6,6 +6,9 @@
  * Coding assistant: Freebuff AI
  */
 
+require_once(BX_DIRECTORY_PATH_MODULES . 'boonex/videos/classes/BxVideosMedia.php');
+require_once(BX_DIRECTORY_PATH_MODULES . 'boonex/sounds/classes/BxSoundsMedia.php');
+
 class BxDolXMLRPCMedia
 {
     // ----------------- albums list
@@ -96,37 +99,38 @@ class BxDolXMLRPCMedia
 
     static function _getFilesInAlbum ($sModuleName, $iIdProfile, $iIdProfileViewer, $iAlbumId, $sWidget = '', $sFuncToken = '', $sTokenUrl = '')
     {
-        if ($sWidget && preg_match('/^[a-zA-Z0-9_]+$/', $sWidget)) {
-            require_once (BX_DIRECTORY_PATH_ROOT . "flash/modules/global/inc/db.inc.php");
-            require_once (BX_DIRECTORY_PATH_ROOT . "flash/modules/{$sWidget}/inc/header.inc.php");
-            require_once (BX_DIRECTORY_PATH_ROOT . "flash/modules/{$sWidget}/inc/constants.inc.php");
-            require_once (BX_DIRECTORY_PATH_ROOT . "flash/modules/{$sWidget}/inc/functions.inc.php");
-        }
-
         $a = BxDolService::call ($sModuleName, 'get_files_in_album', array((int)$iAlbumId, $iIdProfileViewer != $iIdProfile, $iIdProfileViewer, array('per_page' => 100)), 'Search');
         if (!$a)
             return new xmlrpcval (array(), "array");
-        foreach ($a as $k => $aRow) {
-            if ('youtube' == $aRow['Source']) {
-                $sUrl = $aRow['Video'];
-            } else {
-                $sToken = '';
-                if ($sFuncToken)
-                    $sToken = $sFuncToken($aRow['id']);
 
-                $sUrl = $sTokenUrl && $sToken ? BX_DOL_URL_ROOT . $sTokenUrl . $aRow['id'] . '&token=' . $sToken : $aRow['file'];
+        $aFiles = array();
+        foreach ($a as $k => $aRow) {
+            $iFileId = isset($aRow['id']) ? (int)$aRow['id'] : 0;
+            $sUrl = '';
+            if (!empty($aRow['source']) && 'youtube' == $aRow['source'] && !empty($aRow['video'])) {
+                $sUrl = $aRow['video'];
+            } elseif ('videos' == $sModuleName) {
+                $sToken = $iFileId ? BxVideosMedia::getToken($iFileId) : '';
+                $sUrl = $sToken ? BX_DOL_URL_ROOT . 'm/videos/stream/' . $iFileId . '?token=' . rawurlencode($sToken) : (isset($aRow['file']) ? $aRow['file'] : '');
+            } elseif ('sounds' == $sModuleName) {
+                $sToken = $iFileId ? BxSoundsMedia::getToken($iFileId) : '';
+                $sUrl = $sToken ? BX_DOL_URL_ROOT . 'm/sounds/stream/' . $iFileId . '?token=' . rawurlencode($sToken) : (isset($aRow['file']) ? $aRow['file'] : '');
+            } else {
+                $sUrl = isset($aRow['file']) ? $aRow['file'] : '';
             }
 
+            $sThumb = isset($aRow['thumb']) ? $aRow['thumb'] : '';
+            $sSize = isset($aRow['size']) ? $aRow['size'] : '';
             $a = array (
-                'id' => new xmlrpcval($aRow['id']),
-                'title' => new xmlrpcval($aRow['title']),
-                'desc' => new xmlrpcval(BxDolService::call ($sModuleName, 'get_length', array($aRow['size']), 'Search')),
-                'icon' => new xmlrpcval($aRow['icon']),
-                'thumb' => new xmlrpcval($aRow['thumb']),
+                'id' => new xmlrpcval($iFileId),
+                'title' => new xmlrpcval(isset($aRow['title']) ? $aRow['title'] : ''),
+                'desc' => new xmlrpcval(BxDolService::call ($sModuleName, 'get_length', array($sSize), 'Search')),
+                'icon' => new xmlrpcval(isset($aRow['icon']) ? $aRow['icon'] : $sThumb),
+                'thumb' => new xmlrpcval($sThumb),
                 'file' => new xmlrpcval($sUrl),
-                'cat' => new xmlrpcval($sCat),
-                'rate' => new xmlrpcval($aRow['Rate']),
-                'rate_count' => new xmlrpcval((int)$aRow['RateCount']),
+                'cat' => new xmlrpcval(isset($aRow['Categories']) ? $aRow['Categories'] : (isset($aRow['category']) ? $aRow['category'] : '')),
+                'rate' => new xmlrpcval(isset($aRow['Rate']) ? $aRow['Rate'] : (isset($aRow['rate']) ? $aRow['rate'] : 0)),
+                'rate_count' => new xmlrpcval(isset($aRow['RateCount']) ? (int)$aRow['RateCount'] : (isset($aRow['rate_count']) ? (int)$aRow['rate_count'] : 0)),
             );
             $aFiles[] = new xmlrpcval($a, 'struct');
         }
@@ -172,7 +176,7 @@ class BxDolXMLRPCMedia
                 break;
             case 'music':
                 $sModuleName = 'sounds';
-                $sService = 'perform_sound_upload';
+                $sService = 'perform_music_upload';
                 $sMemAction = 'BX_SOUNDS_ADD';
                 $sModuleUnit = 'bx_sounds';
                 break;

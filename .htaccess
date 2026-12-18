@@ -74,6 +74,9 @@ RewriteRule ^browse/([^/.]+)/([^/.]+)/([^/.]+)$ browse.php?sex=$1&age=$2&country
 
 RewriteRule ^m/(.*)$  modules/index.php?r=$1 [QSA,L]
 
+RewriteCond %{QUERY_STRING} (?:^|&)id=([0-9]+)
+RewriteRule ^(?:flash/)?modules/video_comments/embed\.php$  modules/index.php?r=h5av/cmts_embed/%1 [QSA,L]
+
 RewriteRule ^forum/groups/(.*)$  modules/boonex/forum/$1?orca_integration=groups [QSA,L]
 RewriteRule ^forum/events/(.*)$  modules/boonex/forum/$1?orca_integration=events [QSA,L]
 RewriteRule ^forum/store/(.*)$  modules/boonex/forum/$1?orca_integration=store [QSA,L]

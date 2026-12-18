@@ -9,7 +9,7 @@
 class BxDolXMLRPCMediaAudio extends BxDolXMLRPCMedia
 {
 
-    function removeAudio5 ($sUser, $sPwd, $iFileId)
+    static function removeAudio5 ($sUser, $sPwd, $iFileId)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
@@ -19,7 +19,7 @@ class BxDolXMLRPCMediaAudio extends BxDolXMLRPCMedia
         return new xmlrpcval ("fail");
     }
 
-    function getAudioAlbums ($sUser, $sPwd, $sNick)
+    static function getAudioAlbums ($sUser, $sPwd, $sNick)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -28,12 +28,12 @@ class BxDolXMLRPCMediaAudio extends BxDolXMLRPCMedia
         return BxDolXMLRPCMedia::_getMediaAlbums ('music', $iIdProfile, $iId);
     }
 
-    function getAudioInAlbum($sUser, $sPwd, $sNick, $iAlbumId)
+    static function getAudioInAlbum($sUser, $sPwd, $sNick, $iAlbumId)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
 
-        return BxDolXMLRPCMedia::_getFilesInAlbum ('sounds', $iIdProfile, $iId, $iAlbumId, 'mp3', 'getMp3Token', 'flash/modules/mp3/get_file.php?id=');
+        return BxDolXMLRPCMedia::_getFilesInAlbum ('sounds', $iIdProfile, $iId, $iAlbumId, 'mp3');
     }    
 }

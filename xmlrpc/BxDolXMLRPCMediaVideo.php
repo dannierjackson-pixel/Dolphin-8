@@ -9,7 +9,7 @@
 class BxDolXMLRPCMediaVideo extends BxDolXMLRPCMedia
 {
 
-    function removeVideo5 ($sUser, $sPwd, $iFileId)
+    static function removeVideo5 ($sUser, $sPwd, $iFileId)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
@@ -19,7 +19,7 @@ class BxDolXMLRPCMediaVideo extends BxDolXMLRPCMedia
         return new xmlrpcval ("fail");
     }
 
-    function getVideoAlbums ($sUser, $sPwd, $sNick)
+    static function getVideoAlbums ($sUser, $sPwd, $sNick)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -42,17 +42,17 @@ class BxDolXMLRPCMediaVideo extends BxDolXMLRPCMedia
         return BxDolXMLRPCMedia::_getMediaAlbums ('video', $iIdProfile, $iId, true);
     }
 
-    function uploadVideo5 ($sUser, $sPwd, $sAlbum, $binImageData, $iDataLength, $sTitle, $sTags, $sDesc, $sExt)
+    static function uploadVideo5 ($sUser, $sPwd, $sAlbum, $binImageData, $iDataLength, $sTitle, $sTags, $sDesc, $sExt)
     {
         return BxDolXMLRPCMedia::_uploadFile ('video', $sUser, $sPwd, $sAlbum, $binImageData, $iDataLength, $sTitle, $sTags, $sDesc, $sExt);
     }
 
-    function getVideoInAlbum($sUser, $sPwd, $sNick, $iAlbumId)
+    static function getVideoInAlbum($sUser, $sPwd, $sNick, $iAlbumId)
     {
         $iIdProfile = BxDolXMLRPCUtil::getIdByNickname ($sNick);
         if (!$iIdProfile || !($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
 
-        return BxDolXMLRPCMedia::_getFilesInAlbum ('videos', $iIdProfile, $iId, $iAlbumId, 'video', 'getToken', 'flash/modules/video/get_mobile.php?id=');
+        return BxDolXMLRPCMedia::_getFilesInAlbum ('videos', $iIdProfile, $iId, $iAlbumId, 'video');
     }    
 }

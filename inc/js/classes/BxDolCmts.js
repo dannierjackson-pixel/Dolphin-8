@@ -61,7 +61,6 @@ function BxDolCmts (options) {
 	this._iObjId = options.iObjId; // this object id comments
 	this._sOrder = options.sOrder == 'asc' || options.sOrder == 'desc' ? options.sOrder : 'asc'; // comments' order	
     this._sActionsUrl = options.sBaseUrl + 'cmts.php'; // actions url address
-    this._sVideoActionsUrl = options.sBaseUrl + 'flash/XML.php'; // video actions url address
     this._sDefaultErrMsg = undefined == options.sDefaultErrMsg ? _t('_Error occured') : options.sDefaultErrMsg; // default error message
     this._sConfirmMsg = undefined == options.sConfirmMsg ? _t('_Are_you_sure') : options.sConfirmMsg; // confirmation message
 
@@ -610,54 +609,30 @@ BxDolCmts.prototype.submitComment = function (f)
     $this._err(eSubmit, false); // hide any errors before submitting
     $this._disableButton(eSubmit, true);
 
-    var isVideoComment = ($(f).children('[name = CmtType]').val() == 'video');
-
-	if (!isVideoComment && !this._getCheckElements (f, oData)) {
+    	if (!this._getCheckElements (f, oData)) {
 		$this._disableButton(eSubmit, false);
 		return; // get and check form elements    
 	}
 
 	//--- Send the picture id with the comment. Do not depend on the form element list.
-	if (!isVideoComment)
-		oData['CmtImage'] = $(f).find('input[name=CmtImage]').val() || '';
+	oData['CmtImage'] = $(f).find('input[name=CmtImage]').val() || '';
 
 	// submit form
-
-    if (isVideoComment) {
-
-        var iParentId = parseInt($(f).children('[name = CmtParent]').val());
-	    oData['module'] = 'video_comments';
-        oData['action'] = 'post';
-        oData['system'] = this._sSystem; 
-        oData['parent'] = iParentId;
-        oData['id'] = this._iObjId;
-        oData['author'] = this._iAuthorId;
-        oData['mood'] = $(f).find('.cmt-post-reply-mood :input:checked').val();
-
-    } else {
-        oData['action'] = 'CmtPost';
-    }
+	oData['action'] = 'CmtPost';
 
 	this._loading (eSubmit, true);
     jQuery.post (
-        isVideoComment ? this._sVideoActionsUrl : this._sActionsUrl,
+        this._sActionsUrl,
         oData,
         function (s) {                	
         	$this._loading (eSubmit, false);
-        	$this._disableButton(eSubmit, false);
+        	$this._disableButton (eSubmit, false);
 
             var iNewCmtId = parseInt(s);            
             if (iNewCmtId > 0) {
-                if (isVideoComment) {
-                    $this._getCmt(f, iParentId, iNewCmtId);
-	    			var o = getRecorderObject(f);
-		    		if (o.removeRecord != undefined)
-			    		o.removeRecord();                    
-                } else {
-                    $(f).find(':input:not(:button,:submit,[type = hidden],[type = radio],[type = checkbox])').val('');
-                    $this.clearImage(f);
-                    $this._getCmt(f, oData['CmtParent'], iNewCmtId); // display just posted comment
-                }                
+                $(f).find(':input:not(:button,:submit,[type = hidden],[type = radio],[type = checkbox])').val('');
+                $this.clearImage(f);
+                $this._getCmt(f, oData['CmtParent'], iNewCmtId); // display just posted comment
 
             } 
             else if (!jQuery.trim(s).length) {

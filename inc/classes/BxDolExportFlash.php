@@ -52,18 +52,27 @@ class BxDolExportFlash extends BxDolExport
     }
 
     protected function _getFilePath($sTableName, $sField, $sFileName, $sPrefix, $sExt)
-    {        
+    {
         switch ($sTableName) {
         case 'RayMp3Files':
-            $sPrefix = 'mp3/files/';
+            $sNew = 'modules/boonex/sounds/data/files/';
+            $sOld = 'mp3/files/';
             break;
         case 'RayVideoFiles':
-            $sPrefix = 'video/files/';
+            $sNew = 'modules/boonex/videos/data/files/';
+            $sOld = 'video/files/';
             break;
         case 'RayVideo_commentsFiles':
-            $sPrefix = 'video_comments/files/';
+            $sNew = 'modules/boonex/html5av/data/video_comments/';
+            $sOld = 'video_comments/files/';
             break;
+        default:
+            return $this->_sFilesBaseDir . (is_string($sPrefix) ? $sPrefix : '') . $sFileName . $sExt;
         }
-        return $this->_sFilesBaseDir . $sPrefix . $sFileName . $sExt;
+
+        if (file_exists(BX_DIRECTORY_PATH_ROOT . $sNew . $sFileName . $sExt))
+            return $sNew . $sFileName . $sExt;
+
+        return $this->_sFilesBaseDir . $sOld . $sFileName . $sExt;
     }
 }

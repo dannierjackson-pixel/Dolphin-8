@@ -130,8 +130,8 @@ class BxPhotosUploader extends BxDolFilesUploader
     {
         $iAuthorId = $this->_getAuthorId();
 
-        $sType = process_db_input($_POST['type']);
-        $iFileId = (int)$_POST['file_id'];
+        $sType = isset($_POST['type']) ? process_db_input($_POST['type']) : 'upload';
+        $iFileId = isset($_POST['file_id']) ? (int)$_POST['file_id'] : 0;
         switch($sType) {
             case 'embed':
             case 'record':
@@ -148,16 +148,20 @@ class BxPhotosUploader extends BxDolFilesUploader
         }
 
         if($iPhotoId && $iAuthorId) {
-            $sTitle = $_POST['title'];
-            $sTags = $_POST['tags'];
+            $sTitle = isset($_POST['title']) ? trim(strip_tags($_POST['title'])) : '';
+            if ('' === $sTitle)
+                $sTitle = 'Photo';
+            $sTags = isset($_POST['tags']) ? $_POST['tags'] : '';
             if($sType == 'embed' && !empty($sTags) && strpos($sTags, BX_DOL_TAGS_DIVIDER) === false)
                 $sTags = str_replace(' ', BX_DOL_TAGS_DIVIDER, $sTags);
-            $sDescription = $_POST['description'];
+            $sDescription = isset($_POST['description']) ? $_POST['description'] : '';
 
             $aCategories = array();
-            foreach($_POST['Categories'] as $sKey => $sVal)
-                if($sVal != '')
-                    $aCategories[] = $sVal;
+            if (isset($_POST['Categories']) && is_array($_POST['Categories'])) {
+                foreach($_POST['Categories'] as $sKey => $sVal)
+                    if($sVal != '')
+                        $aCategories[] = $sVal;
+            }
             $sCategories = implode(CATEGORIES_DIVIDER, $aCategories);
 
             if($this->initFile($iPhotoId, $sTitle, $sCategories, $sTags, $sDescription)) {
@@ -336,6 +340,8 @@ class BxPhotosUploader extends BxDolFilesUploader
                         $sMedUri = $sCurTime = time();
 
                         $sTitleDescTemp = ($this->sTempFilename != '') ? $this->sTempFilename : $iAuthorId . '_temp';
+                        if ('' === trim($sTitleDescTemp))
+                            $sTitleDescTemp = 'Photo';
                         if (getParam('bx_photos_activation') == 'on') {
                             $bAutoActivate = true;
                             $sStatus = 'approved';
@@ -344,7 +350,7 @@ class BxPhotosUploader extends BxDolFilesUploader
                             $sStatus = 'pending';
                         }
 
-                        $sAlbum = $_POST['extra_param_album'];
+                        $sAlbum = !empty($_POST['extra_param_album']) ? $_POST['extra_param_album'] : getParam('sys_album_default_name');
                         $aAlbumParams = isset($_POST['extra_param_albumPrivacy']) ? array('privacy' => (int)$_POST['extra_param_albumPrivacy']) : array();
 
                         $iLastID = $this->oModule->_oDb->insertData(array('medProfId'=>$iAuthorId, 'medExt'=>$sExtDb, 'medTitle'=>$sTitleDescTemp, 'medUri'=>genRndPwd(8, false).$sMedUri, 'medDesc'=>$sTitleDescTemp, 'medTags'=>'', 'Categories'=>PROFILE_PHOTO_CATEGORY, 'medSize'=>$sDimension, 'Approved'=>$sStatus, 'medDate'=>$sCurTime));

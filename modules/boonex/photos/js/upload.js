@@ -127,7 +127,11 @@ BxPhotoUpload.prototype.onSuccessSendingFileInfo = function(iMID) {
 			this.resetEmbed();
 			break;
 		case 'record':
-			getRayFlashObject("photo", "shooter").removeRecord();
+			if (typeof(getRayFlashObject) === 'function') {
+				var oRecorder = getRayFlashObject("photo", "shooter");
+				if (oRecorder && oRecorder.removeRecord)
+					oRecorder.removeRecord();
+			}
 			break;
 	}
 }
@@ -191,13 +195,13 @@ BxPhotoUpload.prototype.resetUpload = function () {
 }
 
 BxPhotoUpload.prototype.resetEmbed = function () {
-    $('#photo_upload_form [name="embed"]').attr("value", "");
+    $('#photo_upload_form [name="embed"]').val("");
 
     shPhotoEnableSubmit(false);
 }
 
 BxPhotoUpload.prototype.checkEmbed = function (bAlert) {
-    var sText = $('#photo_upload_form [name="embed"]').attr("value").split(" ").join("");
+    var sText = ($('#photo_upload_form [name="embed"]').val() || "").split(" ").join("");
 
     var bResult = /^https?:\/\/(www.)?flickr.com\/photos\/([0-9A-Za-z_@-]+)\/([0-9]{11})\/$/.test(sText) && $('#photo_accepted_files_block').text() == "";
     if(bAlert && !bResult)

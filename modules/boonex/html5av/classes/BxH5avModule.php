@@ -9,6 +9,7 @@
 bx_import('BxDolModule');
 require_once(BX_DIRECTORY_PATH_MODULES . 'boonex/videos/classes/BxVideosMedia.php');
 require_once(BX_DIRECTORY_PATH_MODULES . 'boonex/sounds/classes/BxSoundsMedia.php');
+require_once(BX_DIRECTORY_PATH_MODULES . 'boonex/html5av/classes/BxVideoCommentsMedia.php');
 
 define('BX_H5AV_FALLBACK', false);
 
@@ -53,6 +54,49 @@ class BxH5avModule extends BxDolModule
                 'content' => array('message' => $sMessage),
             )
         ));
+    }
+
+    function actionCmtsEmbed ($iFileId = 0)
+    {
+        list($sPlayer, $sMessage) = $this->getCmtsPlayer ($iFileId);
+        echo $this->_oTemplate->parseHtmlByName('embed.html', array(
+            'body' => $sPlayer,
+            'bx_if:message' => array(
+                'condition' => !(bool)$sPlayer,
+                'content' => array('message' => $sMessage),
+            )
+        ));
+    }
+
+    function actionCmtsStream ($iFileId = 0)
+    {
+        $iFileId = (int)$iFileId;
+        $sToken = isset($_GET['token']) ? $_GET['token'] : '';
+        if (!$iFileId || !BxVideoCommentsMedia::checkToken($iFileId, $sToken)) {
+            header('HTTP/1.1 403 Forbidden');
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Forbidden';
+            exit;
+        }
+
+        $aFile = $this->_oDb->getRow("SELECT `ID`, `Uri` FROM `RayVideo_commentsFiles` WHERE `ID` = ?", array($iFileId));
+        if (!$aFile) {
+            header('HTTP/1.1 404 Not Found');
+            exit;
+        }
+
+        $sExt = isset($_GET['ext']) ? strtolower(preg_replace('/[^a-z0-9]/', '', $_GET['ext'])) : '';
+        $sPath = BxVideoCommentsMedia::findFile($iFileId, $sExt);
+        if (!$sPath) {
+            header('HTTP/1.1 404 Not Found');
+            exit;
+        }
+        if (!$sExt)
+            $sExt = strtolower(pathinfo($sPath, PATHINFO_EXTENSION));
+
+        $sFilename = (!empty($aFile['Uri']) ? $aFile['Uri'] : ('video_comment_' . $iFileId)) . '.' . $sExt;
+        BxVideoCommentsMedia::readFile($sPath, BxVideoCommentsMedia::getMime($sExt), $sFilename, false);
+        exit;
     }
     
     /**
@@ -345,6 +389,58 @@ class BxH5avModule extends BxDolModule
         return true;
     }
 
+    function getCmtsPlayer ($iFileId)
+    {
+        $iFileId = (int)$iFileId;
+        if (!($aFile = $this->_oDb->getRow("SELECT * FROM `RayVideo_commentsFiles` WHERE `ID` = ?", array($iFileId))))
+            return array(false, _t('_sys_media_not_found'));
+
+        switch($aFile['Status']) {
+            case STATUS_PENDING:
+            case STATUS_PROCESSING:
+                return array(false, _t('_sys_media_processing'));
+            case STATUS_DISAPPROVED:
+                if (!isAdmin())
+                    return array(false, _t('_sys_media_disapproved'));
+            case STATUS_APPROVED:
+                $sExt = BxVideoCommentsMedia::getStoredExt($iFileId);
+                if (!$sExt)
+                    return array(false, _t('_sys_media_not_found'));
+
+                $sToken = BxVideoCommentsMedia::getToken($iFileId);
+                if (!$sToken)
+                    return array(false, _t('_sys_media_not_found'));
+
+                $sUrlBase = BX_DOL_URL_ROOT . 'm/h5av/cmts_stream/' . $iFileId . '?token=' . rawurlencode($sToken) . '&ext=';
+                $sSourceWebm = '';
+                if ('webm' != $sExt && BxVideoCommentsMedia::findFile($iFileId, 'webm'))
+                    $sSourceWebm = '<source type=\'video/webm; codecs="vp8, vorbis"\' src="' . $sUrlBase . 'webm" />';
+
+                $sSourceMain = '<source type="' . BxVideoCommentsMedia::getMime($sExt) . '" src="' . $sUrlBase . rawurlencode($sExt) . '" />';
+                $sId = 'bx-media-' . genRndPwd(8, false);
+                $sPlayer = '
+                    <video controls preload="metadata" autobuffer style="width:100%;height:100%;" id="' . $sId . '">
+                        ' . $sSourceWebm . '
+                        ' . $sSourceMain . '
+                        <b>Can not playback media - your browser doesn\'t support HTML5 audio/video tag.</b>
+                    </video>
+                    <script>
+                        var eFile = $("#' . $sId . '");
+                        eFile.on("play", function () {
+                            var ePlaying = this;
+                            $("video").each(function () {
+                                if (this != ePlaying)
+                                    this.pause();
+                            });
+                        });
+                    </script>';
+                return array($sPlayer, '');
+            case STATUS_FAILED:
+            default:
+                return array(false, _t('_sys_media_not_found'));
+        }
+    }
+
     /**
      * Cmts Player
      */
@@ -353,70 +449,10 @@ class BxH5avModule extends BxDolModule
         if (!($iFileId = (int)$oAlert->iObject))
             return false;
 
-        if (!($aFile = $this->_oDb->getRow("SELECT * FROM `RayVideo_commentsFiles` WHERE `ID` = ?", [$iFileId])))
-            return false;
+        list($sPlayer, $sMessage) = $this->getCmtsPlayer ($iFileId);
 
-        global $sIncPath;
-        global $sModulesPath;
-        global $sFilesPath;
-        global $sFilesUrl;
-        global $oDb;
-
-        require_once($sIncPath . 'db.inc.php');
-
-        $sModule = "video_comments";
-        $sModulePath = $sModulesPath . $sModule . '/inc/';
-
-        require_once($sModulesPath . $sModule . '/inc/header.inc.php');
-        require_once($sModulesPath . $sModule . '/inc/constants.inc.php');
-        require_once($sModulesPath . $sModule . '/inc/functions.inc.php');
-        require_once($sModulesPath . $sModule . '/inc/customFunctions.inc.php');
-
-        $sOverride = false;
-        switch($aFile['Status']) {
-            case VC_STATUS_DISAPPROVED:
-                $sOverride = $this->_oTemplate->addCss(array('default.css', 'common.css', 'general.css'), true) . MsgBox(_t('_sys_media_disapproved'));
-                break;
-            case VC_STATUS_PENDING:
-            case VC_STATUS_PROCESSING:
-                $sOverride = $this->_oTemplate->addCss(array('default.css', 'common.css', 'general.css'), true) . MsgBox(_t('_sys_media_processing'));
-                break;
-            case VC_STATUS_APPROVED:
-                if (file_exists($sFilesPath . $iFileId . VC_M4V_EXTENSION)) {
-
-                    $sToken = _getToken($iFileId);
-
-                    if (file_exists($sFilesPath . $iFileId . '.webm'))
-                        $sSourceWebm = '<source type=\'video/webm; codecs="vp8, vorbis"\' src="' . BX_DOL_URL_ROOT . "flash/modules/video_comments/get_file.php?id=" . $iFileId . "&ext=webm&token=" . $sToken . '" />';
-
-                    $sFlash = $oAlert->aExtras['data'];
-                    $sId = 'bx-media-' . genRndPwd(8, false);
-                    $sOverride = '
-                        <video controls preload="metadata" autobuffer id="' . $sId . '">
-                            ' . $sSourceWebm . '
-                            <source src="' . BX_DOL_URL_ROOT . "flash/modules/video_comments/get_file.php?id=" . $iFileId . "&ext=m4v&token=" . $sToken . '" />
-                            ' . (BX_H5AV_FALLBACK ? $sFlash : '<b>Can not playback media - your browser doesn\'t support HTML5 audio/video tag.</b>') . '
-                        </video>' .
-                        ($sSourceWebm ? // if no .webm video available - we need nice fallback in firefox and other browsers with no mp4 support
-                            '' :
-                            '<script>
-                                var eMedia = document.createElement("video");
-                                if (eMedia.canPlayType && !eMedia.canPlayType("video/x-m4v")) {
-                                    var sReplace = "' . bx_js_string(BX_H5AV_FALLBACK ? $sFlash : '<b>Your browser doesn\'t support this media playback.</b>', BX_ESCAPE_STR_QUOTE) . '";
-                                    $("#' . $sId . '").replaceWith(sReplace);
-                                }
-                            </script>');
-                    break;
-                }
-            case VC_STATUS_FAILED:
-            default:
-                if (!BX_H5AV_FALLBACK || !file_exists($sFilesPath . $iFileId . FLV_EXTENSION))
-                    $sOverride = $this->_oTemplate->addCss(array('default.css', 'common.css', 'general.css'), true) . MsgBox(_t('_sys_media_not_found'));
-                break;
-        }
-
-        if ($sOverride)
-            $oAlert->aExtras['data'] = $sOverride;
+        if ($sPlayer || $sMessage)
+            $oAlert->aExtras['data'] = ($sPlayer ? $sPlayer : $this->_oTemplate->addCss(array('default.css', 'common.css', 'general.css'), true) . MsgBox($sMessage));
 
         return true;
     }
@@ -453,7 +489,7 @@ class BxH5avModule extends BxDolModule
         if (!($iFileId = (int)$oAlert->iObject))
             return false;
 
-        @unlink($oAlert->aExtras['files_path'] . $iFileId . '.webm');
+        BxVideoCommentsMedia::deleteCmtsFiles($iFileId);
 
         return true;
     }

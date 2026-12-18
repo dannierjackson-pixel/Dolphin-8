@@ -30,9 +30,18 @@ class BxDolCmtsQuery extends BxDolDb
         return $this->_sTable;
     }
 
-    function getComments ($iId, $iCmtParentId = 0, $iAuthorId = 0, $sCmtOrder = 'ASC', $iStart = 0, $iCount = -1)
+    function _prepareCommentText ($sText)
     {
         global $sHomeUrl;
+        $sHome = !empty($sHomeUrl) ? $sHomeUrl : BX_DOL_URL_ROOT;
+        $sText = str_replace("[ray_url]", $sHome, (string)$sText);
+        $sEmbed = BX_DOL_URL_ROOT . 'm/h5av/cmts_embed/';
+        $sText = preg_replace('#(?:https?://[^"\'\s]+?/)?(?:flash/)?modules/video_comments/embed\.php\?id=(\d+)#i', $sEmbed . '$1', $sText);
+        return $sText;
+    }
+
+    function getComments ($iId, $iCmtParentId = 0, $iAuthorId = 0, $sCmtOrder = 'ASC', $iStart = 0, $iCount = -1)
+    {
         $iTimestamp = time();
         $sFields = "'' AS `cmt_rated`,";
         $sJoin = '';
@@ -69,7 +78,7 @@ class BxDolCmtsQuery extends BxDolDb
         //LEFT JOIN `media` AS `m` ON (`m`.`med_id` = `p`.`Avatar` AND `m`.`med_status` = 'active')
 
         foreach($aCmts as $k => $aCmt) {
-            $aCmts[$k]['cmt_text'] = str_replace("[ray_url]", $sHomeUrl, $aCmt['cmt_text']);
+            $aCmts[$k]['cmt_text'] = $this->_prepareCommentText($aCmt['cmt_text']);
             $aCmts[$k]['cmt_ago'] = defineTimeInterval($aCmt['cmt_time_ts']);
         }
 
@@ -78,8 +87,6 @@ class BxDolCmtsQuery extends BxDolDb
 
     function getComment ($iId, $iCmtId, $iAuthorId = 0)
     {
-        global $sHomeUrl;
-
         $iTimestamp = time();
         $sFields = "'' AS `cmt_rated`,";
         $sJoin = '';
@@ -108,7 +115,7 @@ class BxDolCmtsQuery extends BxDolDb
             LIMIT 1", [$iId, $iCmtId]);
 
 		if(!empty($aComment) && is_array($aComment)) {
-	        $aComment['cmt_text'] = str_replace("[ray_url]", $sHomeUrl, $aComment['cmt_text']);
+	        $aComment['cmt_text'] = $this->_prepareCommentText($aComment['cmt_text']);
 	        $aComment['cmt_ago'] = defineTimeInterval($aComment['cmt_time_ts']);
 		}
 
