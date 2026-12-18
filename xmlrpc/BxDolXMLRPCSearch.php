@@ -42,6 +42,7 @@ class BxDolXMLRPCSearch
             ORDER BY `DateLastNav` DESC
             LIMIT $iStart, $iPP");
 
+        $aProfiles = array();
         while ($aRow = $r->fetch())
             $aProfiles[] = new xmlrpcval(BxDolXMLRPCUtil::fillProfileArray($aRow, 'thumb'), 'struct');
 
@@ -95,6 +96,7 @@ class BxDolXMLRPCSearch
             ORDER BY `distance` ASC
             LIMIT $iStart, $iPP");
 
+        $aProfiles = array();
         while ($aRow = $r->fetch())
             $aProfiles[] = new xmlrpcval(BxDolXMLRPCUtil::fillProfileArray($aRow, 'thumb'), 'struct');
 
@@ -110,6 +112,7 @@ class BxDolXMLRPCSearch
 
         $sKeyword = process_db_input ($sKeyword, BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION);
 
+        $sWhere = '';
         $sMatch = '';
         if ($sKeyword && strlen($sKeyword) > 2) {
             $sMatch .= " MATCH (`NickName`,`FullName`,`FirstName`,`LastName`,`City`,`DescriptionMe`,`Tags`) AGAINST ('$sKeyword') ";
@@ -135,6 +138,7 @@ class BxDolXMLRPCSearch
             ORDER BY `DateLastNav` DESC
             LIMIT $iStart, $iPP");
 
+        $aProfiles = array();
         while ($aRow = $r->fetch())
             $aProfiles[] = new xmlrpcval(BxDolXMLRPCUtil::fillProfileArray($aRow, 'thumb'), 'struct');
 
