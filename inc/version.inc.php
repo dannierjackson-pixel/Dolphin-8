@@ -6,6 +6,6 @@
  * Coding assistant: Freebuff AI
  */
 
-$site['ver'] = '7.4';
-$site['build'] = '2';
+$site['ver'] = '8';
+$site['build'] = '0';
 

@@ -17,7 +17,7 @@
         'update_url' => '',
 
         'compatible_with' => array(
-            '7.4.2'
+            '8.x'
         ),
 
         /**

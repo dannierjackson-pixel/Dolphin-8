@@ -230,12 +230,12 @@ function getVersionComment()
     // randomizing made for security issues. do not change it...
     $aVerR[0] = $aVer[0];
     $aVerR[1] = rand( 0, 100 );
-    $aVerR[2] = $aVer[1];
+    $aVerR[2] = isset($aVer[1]) ? $aVer[1] : '0';
     $aVerR[3] = rand( 0, 100 );
     $aVerR[4] = $site['build'];
 
     //remove leading zeros
-    while( $aVerR[4][0] === '0' )
+    while( strlen($aVerR[4]) > 1 && $aVerR[4][0] === '0' )
         $aVerR[4] = substr( $aVerR[4], 1 );
 
     return '<!-- ' . implode( ' ', $aVerR ) . ' -->';

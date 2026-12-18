@@ -43,7 +43,9 @@ class BxDolTemplateAdmin extends BxDolTemplate
         $sRet = '';
         switch( $sKey ) {
             case 'current_version':
-                $sRet = $GLOBALS['site']['ver'] . '.' . $GLOBALS['site']['build'];
+                $sRet = $GLOBALS['site']['ver'];
+                if(isset($GLOBALS['site']['build']) && $GLOBALS['site']['build'] !== '' && $GLOBALS['site']['build'] !== '0')
+                    $sRet .= '.' . $GLOBALS['site']['build'];
                 break;
             case 'dir':
                 $a = bx_lang_info();

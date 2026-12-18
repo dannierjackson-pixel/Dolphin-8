@@ -16,7 +16,7 @@ $aConfig = array(
     'vendor' => 'Dolphin 8',
     'update_url' => '',
     'compatible_with' => array(
-        '7.4.2'
+        '8.x'
     ),
 
     /**
