@@ -693,8 +693,6 @@ function clear_xss($val)
         $oConfig->set('Cache.SerializerPermissions', 0777);
 
         $oConfig->set('HTML.SafeObject', 'true');
-        $oConfig->set('Output.FlashCompat', 'true');
-        $oConfig->set('HTML.FlashAllowFullScreen', 'true');
 
         if (getParam('sys_antispam_add_nofollow')) {
             $sHost = parse_url(BX_DOL_URL_ROOT, PHP_URL_HOST);
@@ -708,7 +706,6 @@ function clear_xss($val)
         }
 
         $oConfig->set('Filter.Custom', array(
-            new HTMLPurifier_Filter_LocalMovie(),
             new HTMLPurifier_Filter_YouTube(),
             new HTMLPurifier_Filter_YoutubeIframe(),
             new HTMLPurifier_Filter_AddBxLinksClass()

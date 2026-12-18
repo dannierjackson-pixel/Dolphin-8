@@ -125,13 +125,6 @@ BxSoundUpload.prototype.onSuccessSendingFileInfo = function(iMID) {
 		case 'embed':
 			this.resetEmbed();
 			break;
-		case 'record':
-			if (typeof(getRayFlashObject) === 'function') {
-				var oRecorder = getRayFlashObject("mp3", "recorder");
-				if (oRecorder && oRecorder.removeRecord)
-					oRecorder.removeRecord();
-			}
-			break;
 	}
 }
 

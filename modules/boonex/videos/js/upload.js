@@ -125,13 +125,6 @@ BxVideoUpload.prototype.onSuccessSendingFileInfo = function(iMID) {
 		case 'embed':
 			this.resetEmbed();
 			break;
-		case 'record':
-			if (typeof(getRayFlashObject) === 'function') {
-				var oRecorder = getRayFlashObject("video", "recorder");
-				if (oRecorder && oRecorder.removeRecord)
-					oRecorder.removeRecord();
-			}
-			break;
 	}
 }
 

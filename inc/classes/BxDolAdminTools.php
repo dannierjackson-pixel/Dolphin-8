@@ -259,8 +259,6 @@ EOF;
         $sWritableC = function_exists('_t') ? _t('_adm_admtools_Writable') : 'Writable';
         $sNonWritableC = function_exists('_t') ? _t('_adm_admtools_Non_Writable') : 'Non-Writable';
         $sNotExistsC = function_exists('_t') ? _t('_adm_admtools_Not_Exists') : 'Not Exists';
-        $sExecutableC = function_exists('_t') ? _t('_adm_admtools_Executable') : 'Executable';
-        $sNonExecutableC = function_exists('_t') ? _t('_adm_admtools_Non_Executable') : 'Non-Executable';
 
         $iType = ($iType==1) ? 1 : 2;
 
@@ -274,17 +272,8 @@ EOF;
             $sElemCntStyle = ($i%2==0) ? 'even' : 'odd' ;
             $bAccessible = ($iCurType==1) ? $this->isWritable($sCurElement) : $this->isWritable($sCurElement);
 
-            if ($sCurElement == 'flash/modules/global/app/ffmpeg.exe') {
-                $sAwaitedPerm = $sExecutableC;
-                $bAccessible = $this->isExecutable($sCurElement);
-            }
-
             if ($bAccessible) {
                 $sResultPerm = ($iCurType==1) ? $sWritableC : $sWritableC;
-
-                if ($sCurElement == 'flash/modules/global/app/ffmpeg.exe') {
-                    $sResultPerm = $sExecutableC;
-                }
 
                 $sElements .= <<<EOF
 <tr class="cont {$sElemCntStyle}">
@@ -304,10 +293,6 @@ EOF;
                     $sResultPerm = $sNotExistsC;
                 } else {
                     $sResultPerm = ($iCurType==1) ? $sNonWritableC : $sNonWritableC;
-                }
-
-                if ($sCurElement == 'flash/modules/global/app/ffmpeg.exe') {
-                    $sResultPerm = $sNonExecutableC;
                 }
 
                 $sPerm = '';
@@ -477,8 +462,6 @@ EOF;
 
     function GenAuditPage()
     {
-        $sDolphinPath = BX_DIRECTORY_PATH_ROOT;
-
         $sEmailToCkeckMailSending = getParam('site_email');
 
         // The old BoonEx version feed is dead. Compare the site with its own build.
@@ -655,7 +638,7 @@ EOF;
     </li>
     <li>
         <b>ffmpeg</b>
-        <pre class="code"><?php echo shell_exec($sDolphinPath . 'flash/modules/global/app/ffmpeg.exe 2>&1');?></pre>
+        <pre class="code"><?php echo shell_exec('ffmpeg -version 2>&1');?></pre>
         if you don't know if output is correct then <a href="#manual_audit">manual server audit</a> may be reqired.
     </li>
     <li>
@@ -679,11 +662,6 @@ EOF;
     <li>
         <b>last cronjob execution time - </b>
         <span><?php $iCronTime = (int)getParam('sys_cron_time'); echo !empty($iCronTime) ? getLocaleDate($iCronTime, BX_DOL_LOCALE_DATE) : (function_exists('_t') ? _t('_None') : 'None'); ?></span>
-    </li>
-    <li>
-        <b>media server</b>
-        <br />
-        Please follow <a href="<?php echo $GLOBALS['site']['url_admin']; ?>flash.php">this link</a> to check media server settings. Also you can try video chat - if video chat is working then most probably that flash media server is working correctly, however it doesn't guarantee that all other flash media server application will work.
     </li>
     <li>
         <b>forums</b>

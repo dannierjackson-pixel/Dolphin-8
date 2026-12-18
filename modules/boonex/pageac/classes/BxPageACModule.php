@@ -294,12 +294,6 @@ class BxPageACModule extends BxDolModule
     }
     function serviceResponceProtectURL($sURL)
     {
-        if (!isLogged() && bx_get('oid') && bx_get('pwd')) { // in case of request from flash, cookies are not passed, and we have to set it explicitly
-            $_COOKIE['memberID'] = bx_get('oid');
-            $_COOKIE['memberPassword'] = bx_get('pwd');
-            check_logged();
-        }
-
         if (!$this->serviceIsUrlAccessable($sURL, getLoggedId())) {
             global $_page;
             global $_page_cont;

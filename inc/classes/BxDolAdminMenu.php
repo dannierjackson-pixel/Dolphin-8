@@ -240,7 +240,7 @@ class BxDolAdminMenu
                 'content' => array(
                     'link' => empty($sLink) ? '' : $sLink,
                     'onclick' => empty($sOnClick) ? '' : $sOnClick,
-                    'title' => 'manage_modules' == $aItem['name'] || 'flash_apps' == $aItem['name'] ? '<b>' . _t($aItem['title']) . '</b>' : _t($aItem['title']),
+                    'title' => 'manage_modules' == $aItem['name'] ? '<b>' . _t($aItem['title']) . '</b>' : _t($aItem['title']),
                 )
             )
         );

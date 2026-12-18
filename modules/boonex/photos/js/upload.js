@@ -126,13 +126,6 @@ BxPhotoUpload.prototype.onSuccessSendingFileInfo = function(iMID) {
 		case 'embed':
 			this.resetEmbed();
 			break;
-		case 'record':
-			if (typeof(getRayFlashObject) === 'function') {
-				var oRecorder = getRayFlashObject("photo", "shooter");
-				if (oRecorder && oRecorder.removeRecord)
-					oRecorder.removeRecord();
-			}
-			break;
 	}
 }
 
