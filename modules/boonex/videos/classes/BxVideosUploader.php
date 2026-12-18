@@ -10,6 +10,7 @@ bx_import('BxDolFilesUploader');
 bx_import('BxDolCategories');
 bx_import('BxDolAlbums');
 bx_import('BxDolModule');
+require_once(dirname(__FILE__) . '/BxVideosMedia.php');
 
 // The old Flash video inc files are not part of Dolphin 8.
 
@@ -74,14 +75,12 @@ class BxVideosUploader extends BxDolFilesUploader
 
     function serviceCancelFileInfo()
     {
-        if ($bRet = parent::serviceCancelFileInfo())
-            deleteVideo($iFileID, $this->oModule->_oConfig->aFilesConfig);
-        return $bRet;
+        return parent::serviceCancelFileInfo();
     }
 
     function servicePerformVideoUpload($sFilePath, $aInfo, $isMoveUploadedFile = false)
     {
-        $a = $this->performUpload ($sFilePath, $sRealFilename, $aInfo, $isMoveUploadedFile);
+        $a = $this->performUpload($sFilePath, '', $aInfo, $isMoveUploadedFile);
 
         return isset($a['id']) && $a['id'] ? $a['id'] : false;
     }
@@ -95,43 +94,41 @@ class BxVideosUploader extends BxDolFilesUploader
     function serviceAcceptEmbedFile()
     {
         $sErrorReturn = '<script type="text/javascript">parent.' . $this->_sJsPostObject . '.showErrorMsg("video_embed_failed_message");parent.' . $this->_sJsPostObject . '.resetEmbed();</script>';
-        $sVideoId = substr(trim($_POST['embed']), -11);
-        if(empty($sVideoId)) return $sErrorReturn;
-       
-        $aSiteInfo = getSiteInfo('https://www.youtube.com/watch?v=' . $sVideoId, array(
-            'name' => array(),
-            'duration' => array(),
-            'thumbnailUrl' => array('tag' => 'link', 'content_attr' => 'href'),
-        ));
+        $sVideoId = BxVideosMedia::extractYouTubeId(isset($_POST['embed']) ? $_POST['embed'] : '');
+        if (empty($sVideoId))
+            return $sErrorReturn;
 
-        $aSiteInfo['duration'] = bx_parse_time_duration($aSiteInfo['duration']);
+        $aInfo = BxVideosMedia::fetchYouTubeInfo($sVideoId);
+        $sTitle = $aInfo['title'];
+        $sDesc = $aInfo['description'];
+        $sTags = $aInfo['keywords'];
+        $iDuration = (int)$aInfo['duration'];
 
-        $sTitle = $aSiteInfo['name'];
-        $sDesc = $aSiteInfo['description'];
-        $sTags = $aSiteInfo['keywords'];
-        $sImage = $aSiteInfo['thumbnailUrl'];
-        $iDuration = (int)$aSiteInfo['duration'];
+        if (empty($sTitle))
+            return $sErrorReturn;
 
-        if(empty($sTitle)) return $sErrorReturn;
-
+        $sImage = BxVideosMedia::getEmbedThumbnail($this->_getAuthorId(), $aInfo['thumbnail'], $this->oModule->_oConfig->aFilesConfig);
         $sResult = $this->_embedVideo($sVideoId, $sTitle, $sDesc, $sTags, $sImage, $iDuration);
-        return ($sResult!='') ? $this->GenJquieryInjection() . $sResult : '';
+        return ($sResult != '') ? $this->GenJquieryInjection() . $sResult : '';
     }
 
     function serviceAcceptFileInfo()
     {
-        global $sModule;
         $iAuthorId = $this->_getAuthorId();
-        $sJSVideoId = (int)$_POST['file_id'];
-        switch($_POST['type']) {
+        $sJSVideoId = isset($_POST['file_id']) ? (int)$_POST['file_id'] : 0;
+        $sType = isset($_POST['type']) ? $_POST['type'] : 'upload';
+        $sAlbum = !empty($_POST['extra_param_album']) ? $_POST['extra_param_album'] : getParam('sys_album_default_name');
+
+        switch ($sType) {
             case 'embed':
-                $iVideoID = (int)embedVideo($iAuthorId, $_POST['video'], $_POST['duration'], $this->oModule->_oConfig->aFilesConfig);
-                $bUpdateCounter = getSettingValue($sModule, "autoApprove") == TRUE_VAL ? true : false;
-                $this->addObjectToAlbum($this->oModule->oAlbums, $_POST['extra_param_album'], $iVideoID, $bUpdateCounter);
+                $iVideoID = (int)BxVideosMedia::embedVideo($iAuthorId, isset($_POST['video']) ? $_POST['video'] : '', isset($_POST['duration']) ? (int)$_POST['duration'] : 0, $this->oModule->_oConfig->aFilesConfig);
+                if ($iVideoID)
+                    $this->addObjectToAlbum($this->oModule->oAlbums, $sAlbum, $iVideoID, true, $iAuthorId);
                 break;
             case 'record':
-                $iVideoID = (int)recordVideo($iAuthorId);
-                $this->addObjectToAlbum($this->oModule->oAlbums, $_POST['extra_param_album'], $iVideoID, false);
+                $iVideoID = (int)BxVideosMedia::recordVideo($iAuthorId, $this->oModule->_oConfig->aFilesConfig);
+                if ($iVideoID)
+                    $this->addObjectToAlbum($this->oModule->oAlbums, $sAlbum, $iVideoID, true, $iAuthorId);
                 break;
             case 'upload':
             default:
@@ -140,14 +137,18 @@ class BxVideosUploader extends BxDolFilesUploader
         }
 
         if ($iVideoID && $iAuthorId) {
-            $sTitle = $_POST['title'];
-            $sTags = $_POST['tags'];
-            $sDescription = $_POST['description'];
+            $sTitle = isset($_POST['title']) ? trim(strip_tags($_POST['title'])) : '';
+            if ('' === $sTitle)
+                $sTitle = 'YouTube video';
+            $sTags = isset($_POST['tags']) ? $_POST['tags'] : '';
+            $sDescription = isset($_POST['description']) ? $_POST['description'] : '';
 
             $aCategories = array();
-            foreach ($_POST['Categories'] as $sKey => $sVal) {
-                if ($sVal != '')
-                    $aCategories[] = $sVal;
+            if (isset($_POST['Categories']) && is_array($_POST['Categories'])) {
+                foreach ($_POST['Categories'] as $sKey => $sVal) {
+                    if ($sVal != '')
+                        $aCategories[] = $sVal;
+                }
             }
             $sCategories = implode(CATEGORIES_DIVIDER, $aCategories);
 
@@ -163,7 +164,7 @@ class BxVideosUploader extends BxDolFilesUploader
     {
         $sAuthorCheck = $this->checkAuthorBeforeAdd();
         if(empty($sAuthorCheck)) {
-            $sEmbedThumbUrl = getEmbedThumbnail($this->_getAuthorId(), $sImage, $this->oModule->_oConfig->aFilesConfig);
+            $sEmbedThumbUrl = $sImage;
             if($sEmbedThumbUrl) {
                 $this->oModule->isAllowedAdd(true);
                 $aDefault = array('video' => $sVideoId, 'title' => $sTitle, 'description' => $sDesc, 'tags' => $sTags, 'duration' => $iDuration, 'image' => $sEmbedThumbUrl, 'type' => "embed");
@@ -178,7 +179,10 @@ class BxVideosUploader extends BxDolFilesUploader
     {
         $sAuthorCheck = $this->checkAuthorBeforeAdd();
         if(empty($sAuthorCheck)) {
-            $sRecordThumbUrl = getRecordThumbnail($this->_getAuthorId());
+            $iOwner = $this->_getAuthorId();
+            $sDir = BxVideosMedia::getDir(false);
+            $sFile = $sDir . $iOwner . '_temp_small.jpg';
+            $sRecordThumbUrl = is_file($sFile) ? BxVideosMedia::getUrl() . $iOwner . '_temp_small.jpg' : '';
             if($sRecordThumbUrl) {
                 $this->oModule->isAllowedAdd(true);
                 $aDefault = array('image' => $sRecordThumbUrl, 'type' => "record");
@@ -217,7 +221,7 @@ class BxVideosUploader extends BxDolFilesUploader
         // perform upload
 
         $this->sTempFilename = pathinfo($sRealFilename, PATHINFO_FILENAME);
-        if (!($iMID = uploadVideo(process_db_input($sFilePath), $iOwner, $isMoveUploadedFile, '', process_db_input($sRealFilename), $this->oModule->_oConfig->aFilesConfig)))
+        if (!($iMID = BxVideosMedia::uploadVideo($sFilePath, $iOwner, $isMoveUploadedFile, '', $sRealFilename, $this->oModule->_oConfig->aFilesConfig)))
             return array('error' => _t('_sys_txt_upload_failed'));
 
         // update uploaded file info if needed
@@ -233,7 +237,7 @@ class BxVideosUploader extends BxDolFilesUploader
 
         $sAlbum = empty($_POST['extra_param_album']) ? getParam('sys_album_default_name') : $_POST['extra_param_album'];
         $aAlbumParams = isset($_POST['extra_param_albumPrivacy']) ? array('privacy' => (int)$_POST['extra_param_albumPrivacy']) : array();
-        $this->addObjectToAlbum($this->oModule->oAlbums, !empty($aInfo['album']) ? $aInfo['album'] : $sAlbum, $iMID, false, $iOwner, $aAlbumParams);
+        $this->addObjectToAlbum($this->oModule->oAlbums, !empty($aInfo['album']) ? $aInfo['album'] : $sAlbum, $iMID, true, $iOwner, $aAlbumParams);
 
         // perfom action
 

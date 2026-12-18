@@ -61,11 +61,11 @@ class BxVideosConfig extends BxDolFilesConfig
 
     function getFilesPath ()
     {
-        return BX_DIRECTORY_PATH_ROOT . 'flash/modules/video/files/';
+        return BX_DIRECTORY_PATH_ROOT . 'modules/boonex/videos/data/files/';
     }
 
     function getFilesUrl ()
     {
-        return BX_DOL_URL_ROOT . 'flash/modules/video/files/';
+        return BX_DOL_URL_ROOT . 'modules/boonex/videos/data/files/';
     }
 }

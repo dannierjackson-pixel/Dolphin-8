@@ -124,7 +124,7 @@ class BxDolTwigPageView extends BxDolPageView
         $aVars = array (
             'title' => false,
             'prefix' => $sPrefix ? $sPrefix : 'id'.time().'_'.rand(1, 999999),
-            'default_height' => getSettingValue('video', 'player_height'),
+            'default_height' => ((int)getParam('bx_videos_file_height') ?: 400),
             'bx_repeat:videos' => array (),
             'bx_repeat:icons' => array (),
         );

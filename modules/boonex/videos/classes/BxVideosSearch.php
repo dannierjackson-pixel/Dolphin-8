@@ -8,6 +8,7 @@
  */
 
 bx_import('BxTemplSearchResultSharedMedia');
+require_once(dirname(__FILE__) . '/BxVideosMedia.php');
 
 class BxVideosSearch extends BxTemplSearchResultSharedMedia
 {
@@ -125,11 +126,10 @@ class BxVideosSearch extends BxTemplSearchResultSharedMedia
             return array();
 
         $sFileName = $sFilePath = '';
-        $sImg = $aImageInfo['id'] . $this->aConstants['picPostfix'][$sType];
-        if($sImg != '' && extFileExists($this->aConstants['filesDir'] . $sImg)) {
-            $sFileName = $this->aConstants['filesUrl'] . $sImg;
-            $sFilePath = $this->aConstants['filesDir'] . $sImg;
-        }
+        $sPostfix = isset($this->aConstants['picPostfix'][$sType]) ? $this->aConstants['picPostfix'][$sType] : '.jpg';
+        $sFilePath = BxVideosMedia::getPosterPath($aImageInfo['id'], $sPostfix);
+        if ($sFilePath)
+            $sFileName = BxVideosMedia::getPosterUrl($aImageInfo['id'], $sPostfix);
 
         return array(
             'id' => $aImageInfo['id'],
@@ -231,7 +231,7 @@ class BxVideosSearch extends BxTemplSearchResultSharedMedia
         $aVars = array (
             'title' => false,
             'prefix' => 'id' . time() . '_' . rand(1, 999999),
-            'default_height' => getSettingValue('video', 'player_height'),
+            'default_height' => BxVideosMedia::getSetting('player_height'),
             'bx_repeat:videos' => array (),
             'bx_repeat:icons' => array (),
         );

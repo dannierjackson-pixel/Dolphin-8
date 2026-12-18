@@ -7,6 +7,7 @@
  */
 
 bx_import('BxDolFilesTemplate');
+require_once(dirname(__FILE__) . '/BxVideosMedia.php');
 
 class BxVideosTemplate extends BxDolFilesTemplate
 {
@@ -25,11 +26,10 @@ class BxVideosTemplate extends BxDolFilesTemplate
 
         $iFileId = (int)$iFileId;
         if(empty($aExtra['ext']))
-            $sPlayer = getApplicationContent('video','player',array('id' => $iFileId, 'user' => $this->iViewer, 'password' => clear_xss($_COOKIE['memberPassword'])),true);
+            $sPlayer = MsgBox(_t('_sys_media_not_found'));
         else {
             $sPlayer = str_replace("#video#", $aExtra['ext'], YOUTUBE_VIDEO_PLAYER);
-            $sPlayer = str_replace("#wmode#", getWMode(), $sPlayer);
-            $sPlayer = str_replace("#autoplay#", (getSettingValue("video", "autoPlay") == TRUE_VAL && class_exists('BxVideosPageView') ? "&autoplay=1" : ""), $sPlayer);
+            $sPlayer = str_replace("#autoplay#", (BxVideosMedia::getSetting('autoPlay') && class_exists('BxVideosPageView') ? "&autoplay=1" : ""), $sPlayer);
         }
         return '<div class="viewFile" style="width:100%;">' . $sPlayer . '</div>';
     }
@@ -86,15 +86,16 @@ class BxVideosTemplate extends BxDolFilesTemplate
         $iFileId = (int)$iFileId;
         switch ($aExtra["source"]) {
             case "":
-                $sEmbedCode = getEmbedCode('video', 'player', array('id'=>$iFileId));
+                $oH5av = BxDolModule::getInstance('BxH5avModule');
+                $sBaseUri = ($oH5av && !empty($oH5av->_oConfig)) ? $oH5av->_oConfig->getBaseUri() : 'm/h5av/';
+                $sEmbedCode = '<iframe width="560" height="315" src="' . BX_DOL_URL_ROOT . $sBaseUri . 'video_embed/' . $iFileId . '" frameborder="0" allowfullscreen></iframe>';
                 break;
             case "youtube":
                 $sEmbedCode = str_replace("#video#", $aExtra["video"], YOUTUBE_VIDEO_EMBED);
-                $sEmbedCode = str_replace("#wmode#", getWMode(), $sEmbedCode);
-                $sEmbedCode = str_replace("#autoplay#", (getSettingValue("video", "autoPlay") == TRUE_VAL ? "&autoplay=1" : ""), $sEmbedCode);
+                $sEmbedCode = str_replace("#autoplay#", (BxVideosMedia::getSetting('autoPlay') ? "&autoplay=1" : ""), $sEmbedCode);
                 break;
             default:
-                $sEmbedCode = video_getCustomEmbedCode($aExtra["source"], $aExtra["video"]);
+                $sEmbedCode = '';
                 break;
         }
         return $sEmbedCode;

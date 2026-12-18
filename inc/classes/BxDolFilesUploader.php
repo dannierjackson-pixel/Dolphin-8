@@ -655,6 +655,12 @@ class BxDolFilesUploader extends BxDolTemplate
                 continue;
             }
 
+            $s = trim(strip_tags($s));
+            if ('' === $s) {
+                $aFile = $this->oModule->_oDb->getFileInfo(array('fileId' => $iId), true, array('medTitle'));
+                $s = !empty($aFile['medTitle']) ? $aFile['medTitle'] : 'Video';
+            }
+
             if (!$this->initFile($iId, $s)) {
                 continue;
             }

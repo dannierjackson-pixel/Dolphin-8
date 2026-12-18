@@ -126,7 +126,11 @@ BxVideoUpload.prototype.onSuccessSendingFileInfo = function(iMID) {
 			this.resetEmbed();
 			break;
 		case 'record':
-			getRayFlashObject("video", "recorder").removeRecord();
+			if (typeof(getRayFlashObject) === 'function') {
+				var oRecorder = getRayFlashObject("video", "recorder");
+				if (oRecorder && oRecorder.removeRecord)
+					oRecorder.removeRecord();
+			}
 			break;
 	}
 }
@@ -177,30 +181,29 @@ BxVideoUpload.prototype.resetUpload = function () {
 	shVideoEnableSubmit(false);
 }
 
+BxVideoUpload.prototype.extractYouTubeId = function (sText) {
+	sText = jQuery.trim(sText || '');
+	if (/^[0-9A-Za-z_-]{11}$/.test(sText))
+		return sText;
+	var oMatch = sText.match(/youtu\.be\/([0-9A-Za-z_-]{11})/i);
+	if (!oMatch)
+		oMatch = sText.match(/youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|embed\/|shorts\/|live\/|v\/)([0-9A-Za-z_-]{11})/i);
+	return oMatch ? oMatch[1] : '';
+};
+
 BxVideoUpload.prototype.resetEmbed = function () {
 	var tText = $('#video_upload_form [name="embed"]');
-	tText.attr("value", "");
+	tText.val("");
 	shVideoEnableSubmit(false);
 }
 
 BxVideoUpload.prototype.checkEmbed = function (bAlert) {
 	var tText = $('#video_upload_form [name="embed"]');
-	var sText = tText.attr("value").split(" ").join("");
-	var aUrlParts = sText.split("?", 2);
-	sText = aUrlParts[0];
-	if(aUrlParts[1] != undefined && aUrlParts[1] != "")
-	{
-		aUrlParts = aUrlParts[1].split("&");
-		for(var i=0; i<aUrlParts.length; i++)
-			if(aUrlParts[i].indexOf("v=") == 0)
-			{
-				sText += "?" + aUrlParts[i];
-				break;
-			}
-	}
-	var bResult = (/^https?:\/\/(www.)?youtube.com\/watch\?v=([0-9A-Za-z_-]{11})$/.test(sText) || /^https?:\/\/(www.)?youtu.be\/([0-9A-Za-z_-]{11})$/.test(sText)) && $('#video_accepted_files_block').text() == "";
+	var sText = (tText.val() || '').replace(/\s+/g, '');
+	var sId = this.extractYouTubeId(sText);
+	var bResult = !!sId && jQuery.trim($('#video_accepted_files_block').text()) == "";
 	if(bResult)
-		tText.attr("value", sText);
+		tText.val('https://www.youtube.com/watch?v=' + sId);
     if (bAlert && !bResult)
         alert(_t('_bx_videos_emb_err'));
 	return bResult;

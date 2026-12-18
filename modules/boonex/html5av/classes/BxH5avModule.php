@@ -7,6 +7,7 @@
  */
 
 bx_import('BxDolModule');
+require_once(BX_DIRECTORY_PATH_MODULES . 'boonex/videos/classes/BxVideosMedia.php');
 
 define('BX_H5AV_FALLBACK', false);
 
@@ -103,23 +104,7 @@ class BxH5avModule extends BxDolModule
         if (!($aFile = $this->_oDb->getRow("SELECT * FROM `RayVideoFiles` WHERE `ID` = ?", [$iFileId])))
             return array(false, _t('_sys_media_not_found'));
 
-        global $sIncPath;
-        global $sModulesPath;
-        global $sFilesPath;
-        global $sFilesUrl;
-        global $oDb;
-        global $sModule;
-
-        require_once($sIncPath . 'db.inc.php');
-
-        $sModule = "video";
-        $sModulePath = $sModulesPath . $sModule . '/inc/';
-
-        require_once($sModulesPath . $sModule . '/inc/header.inc.php');
-        require_once($sModulesPath . $sModule . '/inc/constants.inc.php');
-        require_once($sModulesPath . $sModule . '/inc/functions.inc.php');
-        require_once($sModulesPath . $sModule . '/inc/customFunctions.inc.php');
-
+        BxVideosMedia::getConfig();
         $aRet = array(false, false);
         switch($aFile['Status']) {
             case STATUS_PENDING:
@@ -132,50 +117,42 @@ class BxH5avModule extends BxDolModule
                     break;            
                 }    
             case STATUS_APPROVED:
-                $sVideoExt = video_getStoredExt($iFileId);
+                $sVideoExt = BxVideosMedia::getStoredExt($iFileId);
                 if ($sVideoExt) {
-
-                    $sToken = getToken($iFileId);
-
+                    $sToken = BxVideosMedia::getToken($iFileId);
                     $sSourceWebm = '';
-                    $aVideoTypes = array('mp4' => 'video/mp4', 'm4v' => 'video/x-m4v', 'webm' => 'video/webm', 'flv' => 'video/x-flv');
-                    $sSourceMain = '<source type="' . $aVideoTypes[$sVideoExt] . '" src="' . BX_DOL_URL_ROOT . "flash/modules/video/get_file.php?id=" . $iFileId . "&token=" . $sToken . '&ext=' . $sVideoExt . '" />';
+                    $sSourceMain = '<source type="' . BxVideosMedia::getMime($sVideoExt) . '" src="' . BX_DOL_URL_ROOT . 'm/videos/stream/' . $iFileId . '?token=' . rawurlencode($sToken) . '&ext=' . rawurlencode($sVideoExt) . '" />';
 
-                    if ('webm' != $sVideoExt && file_exists($sFilesPath . $iFileId . '.webm'))
-                        $sSourceWebm = '<source type=\'video/webm; codecs="vp8, vorbis"\' src="' . BX_DOL_URL_ROOT . "flash/modules/video/get_file.php?id=" . $iFileId . "&ext=webm&token=" . $sToken . '" />';
+                    $sWebmPath = BxVideosMedia::getDir(false) . $iFileId . '.webm';
+                    if ('webm' != $sVideoExt && is_file($sWebmPath)) {
+                        $sSourceWebm = '<source type=\'video/webm; codecs="vp8, vorbis"\' src="' . BX_DOL_URL_ROOT . 'm/videos/stream/' . $iFileId . '?token=' . rawurlencode($sToken) . '&ext=webm" />';
+                    }
 
-                    $sFlash = getApplicationContent('video','player',array('id' => $iFileId, 'user' => getLoggedId(), 'password' => clear_xss($_COOKIE['memberPassword'])),true);
                     $sId = 'bx-media-' . genRndPwd(8, false);
-                    $sJs = $sSourceWebm ? // if no .webm video available - we need nice fallback in firefox and other browsers with no mp4 support
-                            '' : '
+                    $sJs = $sSourceWebm ? '' : '
                             var eMedia = document.createElement("video");
                             if (eMedia.canPlayType && !eMedia.canPlayType("video/x-m4v")) {
-                                var sReplace = "' . bx_js_string(BX_H5AV_FALLBACK ? $sFlash : '<b>Your browser doesn\'t support this media playback.</b>', BX_ESCAPE_STR_QUOTE) . '";
+                                var sReplace = "' . bx_js_string('<b>Your browser doesn\'t support this media playback.</b>', BX_ESCAPE_STR_QUOTE) . '";
                                 $("#' . $sId . '").replaceWith(sReplace);
                             }';
-                    $sJs .= $aFile['Time'] ? // if length is not set
-                            '' : '
+                    $sJs .= $aFile['Time'] ? '' : '
                             eFile.on("canplay", function (e) {
-                                $.post("' . BX_DOL_URL_ROOT . 'flash/XML.php", {
-                                    module: "video",
-                                    action: "updateFileTime",
+                                $.post("' . BX_DOL_URL_ROOT . 'm/videos/update_file_time/", {
                                     id: ' . $iFileId . ',
                                     time: parseInt(this.duration * 1000)
                                 });
                             });';
 
-                    $sAutoPlay = $bEnableAutoplay && TRUE_VAL == getSettingValue('video', 'autoPlay') && class_exists('BxVideosPageView') ? 'autoplay' : '';
-                    
-                    $sFilePoster = 'flash/modules/video/files/' . $iFileId . '.jpg';
-                    $sPoster = file_exists(BX_DIRECTORY_PATH_ROOT . $sFilePoster) ? ' poster="' . BX_DOL_URL_ROOT . $sFilePoster . '" ' : '';
-
-                    $sStyleMaxHeight = $bSetMaxHeight ? 'max-height:' . getSettingValue('video', 'player_height') . 'px;' : '';
+                    $sAutoPlay = $bEnableAutoplay && BxVideosMedia::getSetting('autoPlay') && class_exists('BxVideosPageView') ? 'autoplay' : '';
+                    $sPosterUrl = BxVideosMedia::getPosterUrl($iFileId);
+                    $sPoster = $sPosterUrl ? ' poster="' . $sPosterUrl . '" ' : '';
+                    $sStyleMaxHeight = $bSetMaxHeight ? 'max-height:' . BxVideosMedia::getSetting('player_height') . 'px;' : '';
 
                     $sPlayer = '
                         <video controls preload="metadata" autobuffer ' . $sAutoPlay . $sPoster . ' style="width:100%;' . $sStyleMaxHeight . $sCustomStyles . '" id="' . $sId . '">
                             ' . $sSourceWebm . '
                             ' . $sSourceMain . '
-                            ' . (BX_H5AV_FALLBACK ? $sFlash : '<b>Can not playback media - your browser doesn\'t support HTML5 audio/video tag.</b>') . '
+                            <b>Can not playback media - your browser doesn\'t support HTML5 audio/video tag.</b>
                         </video>
                         <script>
                             var eFile = $("#' . $sId . '");
@@ -193,8 +170,7 @@ class BxH5avModule extends BxDolModule
                 }
             case STATUS_FAILED:
             default:
-                if (!BX_H5AV_FALLBACK || !file_exists($sFilesPath . $iFileId . FLV_EXTENSION))
-                    $aRet = array(false, _t('_sys_media_not_found'));
+                $aRet = array(false, _t('_sys_media_not_found'));
                 break;
         }
 
@@ -236,9 +212,7 @@ class BxH5avModule extends BxDolModule
         if (!($iFileId = (int)$oAlert->iObject))
             return false;
 
-        $oMain = BxDolModule::getInstance('BxVideosModule');
-
-        @unlink($oMain->_oConfig->getFilesPath() . $iFileId . '.webm');
+        BxVideosMedia::deleteVideoFiles($iFileId);
 
         return true;
     }

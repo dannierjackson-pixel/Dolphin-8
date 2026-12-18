@@ -161,8 +161,9 @@
             <div class="b-progress bx-def-border"><div class="js-bar b-progress__bar"></div></div>
             <div>
 				<div class="bx-def-margin-thd-top">
+                    <label class="bx-def-font-grayed" style="display:block; font-size:90%;"><bx_text:_Title /></label>
                     <div class="input_wrapper input_wrapper_text clearfix">
-                        <input class="form_input_text bx-def-font-inputs" name="" value="<%=file.name.substr(0, file.name.lastIndexOf('.'))%>" disabled />
+                        <input class="form_input_text bx-def-font-inputs" name="" value="<%=file.name.substr(0, file.name.lastIndexOf('.'))%>" placeholder="<bx_text:_Title />" autocomplete="off" onfocus="this.select()" />
                     </div>
                 </div> 
                 <div class="bx-def-margin-thd-top b-file__abort clearfix"><a class="js-abort bx-btn bx-btn-small"><bx_text:_Cancel /></a></div>

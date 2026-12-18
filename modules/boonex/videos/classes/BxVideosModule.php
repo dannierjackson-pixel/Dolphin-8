@@ -7,6 +7,7 @@
  */
 
 bx_import('BxDolFilesModule');
+require_once(dirname(__FILE__) . '/BxVideosMedia.php');
 define('PROFILE_VIDEO_CATEGORY', 'Profile videos');
 
 class BxVideosModule extends BxDolFilesModule
@@ -26,41 +27,71 @@ class BxVideosModule extends BxDolFilesModule
     {
         $aInfo = $this->_oDb->getFileInfo(array('fileId'=>(int)$iFileId), false, array('medID', 'medProfId', 'medUri', 'albumId', 'Approved'));
         if ($aInfo && $this->isAllowedDownload($aInfo)) {
-
-            $sPathFull = $this->_oConfig->getFilesPath() . $aInfo['medID'] . '.';
-            $aExts = array('mp4', 'm4v', 'webm', 'flv');
-            if (getSettingValue('video', "usex264") == TRUE_VAL)
-                rsort($aExts);
-            reset($aExts);
-            $sExt = '';
-            foreach ($aExts as $sPostfix)
-            {
-                if (file_exists($sPathFull . $sPostfix))
-                {
-                    $sExt = $sPostfix;
-                    $sPathFull .= $sExt;
-                    break;
-                }
-            }
-            if (!empty($sExt)) {
+            $sPathFull = BxVideosMedia::findFile($aInfo['medID']);
+            if ($sPathFull) {
                 $this->isAllowedDownload($aInfo, true);
-                header('Connection: close');
-                $aTypes = array('flv' => 'video/x-flv', 'm4v' => 'video/x-m4v', 'mp4' => 'video/mp4', 'webm' => 'video/webm');
-                header('Content-Type: ' . (isset($aTypes[$sExt]) ? $aTypes[$sExt] : 'application/octet-stream'));
-                header('Content-Length: ' . filesize($sPathFull));
-                header('Last-Modified: ' . gmdate('r', filemtime($sPathFull)));
-                header('Content-Disposition: attachment; filename="' . $aInfo['medUri'] . '.' . $sExt . '";');
-                readfile($sPathFull);
+                $sExt = strtolower(pathinfo($sPathFull, PATHINFO_EXTENSION));
+                BxVideosMedia::readFile($sPathFull, BxVideosMedia::getMime($sExt), $aInfo['medUri'] . '.' . $sExt, true);
                 exit;
             } else {
                 $this->_oTemplate->displayPageNotFound();
             }
-
         } elseif (!$aInfo) {
             $this->_oTemplate->displayPageNotFound();
         } else {
             $this->_oTemplate->displayAccessDenied();
         }
+    }
+
+    function actionStream($iFileId = 0)
+    {
+        $iFileId = (int)$iFileId;
+        $sToken = isset($_GET['token']) ? $_GET['token'] : '';
+        if (!$iFileId || !BxVideosMedia::checkToken($iFileId, $sToken)) {
+            header('HTTP/1.1 403 Forbidden');
+            header('Content-Type: text/plain; charset=utf-8');
+            echo 'Forbidden';
+            exit;
+        }
+
+        $aFile = $this->_oDb->getRow("SELECT `ID`, `Uri` FROM `RayVideoFiles` WHERE `ID` = ?", array($iFileId));
+        if (!$aFile) {
+            header('HTTP/1.1 404 Not Found');
+            exit;
+        }
+
+        $sExt = isset($_GET['ext']) ? strtolower(preg_replace('/[^a-z0-9]/', '', $_GET['ext'])) : '';
+        $sPath = BxVideosMedia::findFile($iFileId, $sExt);
+        if (!$sPath) {
+            header('HTTP/1.1 404 Not Found');
+            exit;
+        }
+        if (!$sExt)
+            $sExt = strtolower(pathinfo($sPath, PATHINFO_EXTENSION));
+
+        BxVideosMedia::readFile($sPath, BxVideosMedia::getMime($sExt), $aFile['Uri'] . '.' . $sExt, false);
+        exit;
+    }
+
+    function actionUpdateFileTime()
+    {
+        $iId = isset($_POST['id']) ? (int)$_POST['id'] : 0;
+        $iTime = isset($_POST['time']) ? (int)$_POST['time'] : 0;
+        if (!$iId || $iTime <= 0 || $iTime > 86400000)
+            return '';
+
+        BxDolDb::getInstance()->query("UPDATE `RayVideoFiles` SET `Time` = ? WHERE `ID` = ? AND `Time` = 0", array($iTime, $iId));
+        return '';
+    }
+
+    function _deleteFile($iFileId)
+    {
+        $bRet = parent::_deleteFile($iFileId);
+        if ($bRet) {
+            BxVideosMedia::deleteVideoFiles($iFileId, $this->_oConfig->aFilesConfig);
+            BxDolDb::getInstance()->query("DELETE FROM `RayVideoTokens` WHERE `ID` = ?", array((int)$iFileId));
+        }
+        return $bRet;
     }
 
     function serviceGetProfileCat ()
@@ -113,7 +144,7 @@ class BxVideosModule extends BxDolFilesModule
     
     function isAllowedDownload (&$aFile, $isPerformAction = false)
     {
-        if (getSettingValue('video', "save") != TRUE_VAL)
+        if (!BxVideosMedia::getSetting('save'))
             return false;
         return $this->isAllowedView($aFile, $isPerformAction);
     }
