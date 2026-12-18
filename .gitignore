@@ -21,9 +21,12 @@
 /modules/boonex/forum/layout/base_en/
 /modules/boonex/forum/layout/uni_en/
 
-# Runtime video uploads
+# Runtime video and audio uploads
 /modules/boonex/videos/data/files/*
 !/modules/boonex/videos/data/files/index.html
+/modules/boonex/sounds/data/files/*
+!/modules/boonex/sounds/data/files/index.html
+!/modules/boonex/sounds/data/files/default.png
 
 # The old Flash modules. They are commercial BoonEx code and Dolphin 8 does
 # not use them. The release zip still has them.

@@ -7,6 +7,7 @@
  */
 
 bx_import('BxDolFilesTemplate');
+require_once(dirname(__FILE__) . '/BxSoundsMedia.php');
 
 class BxSoundsTemplate extends BxDolFilesTemplate
 {
@@ -24,7 +25,7 @@ class BxSoundsTemplate extends BxDolFilesTemplate
             return $sOverride;
 
         $iFileId = (int)$iFileId;
-        return '<div class="viewFile" style="width:100%">' . getApplicationContent('mp3', 'player', array('id' => $iFileId, 'user' => (int)$_COOKIE['memberID'], 'password' => clear_xss($_COOKIE['memberPassword'])), true) . '</div>';
+        return '<div class="viewFile" style="width:100%">' . MsgBox(_t('_sys_media_not_found')) . '</div>';
     }
 
     function getViewFile (&$aInfo)
@@ -96,6 +97,10 @@ class BxSoundsTemplate extends BxDolFilesTemplate
             return $sOverride;
 
         $iFileId = (int)$iFileId;
-        return getEmbedCode('mp3', 'player', array('id'=>$iFileId));
+        $oH5av = BxDolModule::getInstance('BxH5avModule');
+        $sBaseUri = ($oH5av && !empty($oH5av->_oConfig)) ? $oH5av->_oConfig->getBaseUri() : 'm/h5av/';
+        $iWidth = defined('BX_H5AV_AUDIO_EMBED_WIDTH') ? BX_H5AV_AUDIO_EMBED_WIDTH : 560;
+        $iHeight = defined('BX_H5AV_AUDIO_EMBED_HEIGHT') ? BX_H5AV_AUDIO_EMBED_HEIGHT : 54;
+        return '<iframe width="' . $iWidth . '" height="' . $iHeight . '" src="' . BX_DOL_URL_ROOT . $sBaseUri . 'audio_embed/' . $iFileId . '" frameborder="0" allowfullscreen></iframe>';
     }
 }

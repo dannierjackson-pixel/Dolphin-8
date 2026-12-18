@@ -10,6 +10,7 @@ bx_import('BxDolFilesUploader');
 bx_import('BxDolCategories');
 bx_import('BxDolModule');
 bx_import('BxDolAlbums');
+require_once(dirname(__FILE__) . '/BxSoundsMedia.php');
 
 // The old Flash mp3 inc files are not part of Dolphin 8.
 
@@ -50,7 +51,7 @@ class BxSoundsUploader extends BxDolFilesUploader
 
     function servicePerformMusicUpload($sFilePath, $aInfo, $isMoveUploadedFile = false)
     {
-        $a = $this->performUpload ($sFilePath, $sRealFilename, $aInfo, $isMoveUploadedFile);
+        $a = $this->performUpload($sFilePath, pathinfo($sFilePath, PATHINFO_BASENAME), $aInfo, $isMoveUploadedFile);
 
         return isset($a['id']) && $a['id'] ? $a['id'] : false;
     }
@@ -64,13 +65,15 @@ class BxSoundsUploader extends BxDolFilesUploader
     function serviceAcceptFileInfo()
     {
         $iAuthorId = $this->_getAuthorId();
-        $sJSMusicId = (int)$_POST['file_id'];
-        switch($_POST['type']) {
+        $sJSMusicId = isset($_POST['file_id']) ? (int)$_POST['file_id'] : 0;
+        $sType = isset($_POST['type']) ? $_POST['type'] : 'upload';
+        $sAlbum = !empty($_POST['extra_param_album']) ? $_POST['extra_param_album'] : getParam('sys_album_default_name');
+
+        switch ($sType) {
             case 'record':
-                global $sFilesPathMp3;
-                $sFileName = $iAuthorId . TEMP_FILE_NAME . MP3_EXTENSION;
-                $iMusicID = uploadMusic($sFilesPathMp3 . $sFileName, $iAuthorId, $sFileName, false);
-                $this->addObjectToAlbum($this->oModule->oAlbums, $_POST['extra_param_album'], $iMusicID, false);
+                $iMusicID = (int)BxSoundsMedia::recordMusic($iAuthorId, $this->oModule->_oConfig->aFilesConfig);
+                if ($iMusicID)
+                    $this->addObjectToAlbum($this->oModule->oAlbums, $sAlbum, $iMusicID, true, $iAuthorId);
                 break;
             case 'upload':
             default:
@@ -79,14 +82,18 @@ class BxSoundsUploader extends BxDolFilesUploader
         }
 
         if ($iMusicID && $iAuthorId) {
-            $sTitle = $_POST['title'];
-            $sTags = $_POST['tags'];
-            $sDescription = $_POST['description'];
+            $sTitle = isset($_POST['title']) ? trim(strip_tags($_POST['title'])) : '';
+            if ('' === $sTitle)
+                $sTitle = 'Audio';
+            $sTags = isset($_POST['tags']) ? $_POST['tags'] : '';
+            $sDescription = isset($_POST['description']) ? $_POST['description'] : '';
 
             $aCategories = array();
-            foreach ($_POST['Categories'] as $sKey => $sVal) {
-                if ($sVal != '') 
-                    $aCategories[] = $sVal;
+            if (isset($_POST['Categories']) && is_array($_POST['Categories'])) {
+                foreach ($_POST['Categories'] as $sKey => $sVal) {
+                    if ($sVal != '')
+                        $aCategories[] = $sVal;
+                }
             }
             $sCategories = implode(CATEGORIES_DIVIDER, $aCategories);
 
@@ -102,7 +109,7 @@ class BxSoundsUploader extends BxDolFilesUploader
     {
         $sAuthorCheck = $this->checkAuthorBeforeAdd();
         if(empty($sAuthorCheck)) {
-            $sEmbedThumbUrl = getEmbedThumbnail($this->_getAuthorId(), $sImage);
+            $sEmbedThumbUrl = $sImage;
             if($sEmbedThumbUrl) {
                 $aDefault = array('music' => $sMusicId, 'title' => $sTitle, 'description' => $sDesc, 'tags' => $sTags, 'duration' => $iDuration, 'image' => $sEmbedThumbUrl, 'type' => "embed");
                 return $this->GenSendFileInfoForm(1, $aDefault);
@@ -116,7 +123,7 @@ class BxSoundsUploader extends BxDolFilesUploader
     {
         $sAuthorCheck = $this->checkAuthorBeforeAdd();
         if(empty($sAuthorCheck)) {
-            if(checkRecord($this->_getAuthorId()))
+            if(BxSoundsMedia::hasRecord($this->_getAuthorId()))
                 return $this->GenSendFileInfoForm(1, array('type' => "record"));
             else
                 return $this->getFileAddError();
@@ -152,7 +159,7 @@ class BxSoundsUploader extends BxDolFilesUploader
         // perform upload
 
         $this->sTempFilename = pathinfo($sRealFilename, PATHINFO_FILENAME);
-        if (!($iMID = uploadMusic(process_db_input($sFilePath), $iOwner, process_db_input($sRealFilename), $isMoveUploadedFile)))
+        if (!($iMID = BxSoundsMedia::uploadMusic($sFilePath, $iOwner, $sRealFilename, $isMoveUploadedFile, $this->oModule->_oConfig->aFilesConfig)))
             return array('error' => _t('_sys_txt_upload_failed'));
 
         // update uploaded file info if needed
@@ -166,11 +173,11 @@ class BxSoundsUploader extends BxDolFilesUploader
 
         // add uploaded file to the album
 
-        $sExt = strtolower(pathinfo($sRealFilename, PATHINFO_EXTENSION));
-        $sAlbum = !empty($_POST['extra_param_album']) > 0 ? $_POST['extra_param_album'] : getParam('sys_album_default_name');
-        $sAlbum = isset($aInfo['album']) ? $aInfo['album'] : $sAlbum;
-        $sAutoActive = $sExt == 'mp3' && getSettingValue($sModule, "autoApprove") == true;
-        $this->addObjectToAlbum($this->oModule->oAlbums, $sAlbum, $iMID, $sAutoActive);
+        $sAlbum = !empty($_POST['extra_param_album']) ? $_POST['extra_param_album'] : getParam('sys_album_default_name');
+        if (!empty($aInfo['album']))
+            $sAlbum = $aInfo['album'];
+        $aAlbumParams = isset($_POST['extra_param_albumPrivacy']) ? array('privacy' => (int)$_POST['extra_param_albumPrivacy']) : array();
+        $this->addObjectToAlbum($this->oModule->oAlbums, $sAlbum, $iMID, true, $iOwner, $aAlbumParams);
 
         $this->oModule->isAllowedAdd(true, true);
 

@@ -8,6 +8,7 @@
 
 bx_import('BxDolModule');
 require_once(BX_DIRECTORY_PATH_MODULES . 'boonex/videos/classes/BxVideosMedia.php');
+require_once(BX_DIRECTORY_PATH_MODULES . 'boonex/sounds/classes/BxSoundsMedia.php');
 
 define('BX_H5AV_FALLBACK', false);
 
@@ -16,6 +17,11 @@ define('BX_H5AV_VIDEO_EMBED_WIDTH', 560);
 
 define('BX_H5AV_AUDIO_EMBED_HEIGHT', 54);
 define('BX_H5AV_AUDIO_EMBED_WIDTH', 560);
+if (!defined('STATUS_APPROVED')) define('STATUS_APPROVED', 'approved');
+if (!defined('STATUS_DISAPPROVED')) define('STATUS_DISAPPROVED', 'disapproved');
+if (!defined('STATUS_PENDING')) define('STATUS_PENDING', 'pending');
+if (!defined('STATUS_PROCESSING')) define('STATUS_PROCESSING', 'processing');
+if (!defined('STATUS_FAILED')) define('STATUS_FAILED', 'failed');
 
 class BxH5avModule extends BxDolModule
 {
@@ -238,24 +244,7 @@ class BxH5avModule extends BxDolModule
         if (!($aFile = $this->_oDb->getRow("SELECT * FROM `RayMp3Files` WHERE `ID` = ?", [$iFileId])))
             return array(false, _t('_sys_media_not_found'));
 
-        global $sIncPath;
-        global $sModulesPath;
-        global $sModule;
-        global $sFilesPath;
-        global $sFilesPathMp3;
-        global $oDb;
-        global $sModule;
-
-        require_once($sIncPath . 'db.inc.php');
-
-        $sModule = "mp3";
-        $sModulePath = $sModulesPath . $sModule . '/inc/';
-
-        require_once($sModulesPath . $sModule . '/inc/header.inc.php');
-        require_once($sModulesPath . $sModule . '/inc/constants.inc.php');
-        require_once($sModulesPath . $sModule . '/inc/functions.inc.php');
-        require_once($sModulesPath . $sModule . '/inc/customFunctions.inc.php');
-
+        BxSoundsMedia::getConfig();
         $aRet = array(false, false);
         switch($aFile['Status']) {
             case STATUS_PENDING:
@@ -268,43 +257,35 @@ class BxH5avModule extends BxDolModule
                     break;
                 }                
             case STATUS_APPROVED:
-                $sAudioExt = mp3_getStoredExt($iFileId);
+                $sAudioExt = BxSoundsMedia::getStoredExt($iFileId);
                 if ($sAudioExt) {
-
-                    $sToken = getMp3Token($iFileId);
-
+                    $sToken = BxSoundsMedia::getToken($iFileId);
                     $sSourceOgg = '';
-                    $aAudioTypes = array('mp3' => 'audio/mpeg', 'm4a' => 'audio/mp4', 'webm' => 'audio/webm', 'ogg' => 'audio/ogg', 'wav' => 'audio/wav');
-                    $sSourceMain = '<source type="' . $aAudioTypes[$sAudioExt] . '" src="' . BX_DOL_URL_ROOT . "flash/modules/mp3/get_file.php?id=" . $iFileId . "&token=" . $sToken . '&ext=' . $sAudioExt . '" />';
+                    $sSourceMain = '<source type="' . BxSoundsMedia::getMime($sAudioExt) . '" src="' . BX_DOL_URL_ROOT . 'm/sounds/stream/' . $iFileId . '?token=' . rawurlencode($sToken) . '&ext=' . rawurlencode($sAudioExt) . '" />';
 
-                    if ('ogg' != $sAudioExt && file_exists($GLOBALS['sFilesPathMp3'] . $iFileId . '.ogg'))
-                        $sSourceOgg = '<source type=\'audio/ogg; codecs="vorbis"\' src="' . BX_DOL_URL_ROOT . "flash/modules/mp3/get_file.php?id=" . $iFileId . "&token=" . $sToken . '&ext=ogg" />';
+                    if ('ogg' != $sAudioExt && BxSoundsMedia::findFile($iFileId, 'ogg'))
+                        $sSourceOgg = '<source type=\'audio/ogg; codecs="vorbis"\' src="' . BX_DOL_URL_ROOT . 'm/sounds/stream/' . $iFileId . '?token=' . rawurlencode($sToken) . '&ext=ogg" />';
 
-                    $sFlash = getApplicationContent('mp3', 'player', array('id' => $iFileId, 'user' => getLoggedId(), 'password' => clear_xss($_COOKIE['memberPassword'])), true);
                     $sId = 'bx-media-' . genRndPwd(8, false);
-                    $sJs = ($sSourceOgg || 'mp3' != $sAudioExt) ? // if no .ogg audio available - we need nice fallback in firefox and other browsers with no mp3 support
-                            '' : '
+                    $sJs = ($sSourceOgg || 'mp3' != $sAudioExt) ? '' : '
                             var eMedia = document.createElement("audio");
                             if (eMedia.canPlayType && !eMedia.canPlayType("audio/mpeg")) {
-                                var sReplace = "' . bx_js_string(BX_H5AV_FALLBACK ? $sFlash : '<b>Your browser doesn\'t support this media playback.</b>', BX_ESCAPE_STR_QUOTE) . '";
+                                var sReplace = "' . bx_js_string('<b>Your browser doesn\'t support this media playback.</b>', BX_ESCAPE_STR_QUOTE) . '";
                                 $("#' . $sId . '").replaceWith(sReplace);
                             }';
-                    $sJs .= $aFile['Time'] ? // if length is not set
-                            '' : '
+                    $sJs .= $aFile['Time'] ? '' : '
                             eFile.on("canplay", function (e) {
-                                $.post("' . BX_DOL_URL_ROOT . 'flash/XML.php", {
-                                    module: "mp3",
-                                    action: "updateFileTime",
+                                $.post("' . BX_DOL_URL_ROOT . 'm/sounds/update_file_time/", {
                                     id: ' . $iFileId . ',
                                     time: parseInt(this.duration * 1000)
                                 });
-                            });';                    
-                    $sAutoPlay = $bEnableAutoplay && TRUE_VAL == getSettingValue('mp3', 'autoPlay') && class_exists('BxSoundsPageView') ? 'autoplay' : '';
+                            });';
+                    $sAutoPlay = $bEnableAutoplay && BxSoundsMedia::getSetting('autoPlay') && class_exists('BxSoundsPageView') ? 'autoplay' : '';
                     $sPlayer = '
                         <audio controls ' . $sAutoPlay . ' preload="metadata" autobuffer style="width:100%; ' . $sCustomStyles . '" id="' . $sId . '">
                             ' . $sSourceMain . '
                             ' . $sSourceOgg . '
-                            ' . (BX_H5AV_FALLBACK ? $sFlash : '<b>Can not playback media - your browser doesn\'t support HTML5 audio/video tag.</b>') . '
+                            <b>Can not playback media - your browser doesn\'t support HTML5 audio/video tag.</b>
                         </audio>
                         <script>
                             var eFile = $("#' . $sId . '");
@@ -345,7 +326,7 @@ class BxH5avModule extends BxDolModule
         $iBitrate = $oAlert->aExtras['bitrate'];
         $sPlayFile = $sTempFile . '.ogg';
 
-        $sCommand = $sFfmpegPath . " -y -i " . $sTempFile . MP3_EXTENSION . " -vn -b:a " . $iBitrate . "k -acodec libvorbis " . $sPlayFile;
+        $sCommand = $sFfmpegPath . " -y -i " . $sTempFile . '.mp3' . " -vn -b:a " . $iBitrate . "k -acodec libvorbis " . $sPlayFile;
         popen($sCommand, "r");
 
         return true;
@@ -359,9 +340,7 @@ class BxH5avModule extends BxDolModule
         if (!($iFileId = (int)$oAlert->iObject))
             return false;
 
-        $oMain = BxDolModule::getInstance('BxSoundsModule');
-
-        @unlink($oMain->_oConfig->getFilesPath() . $iFileId . '.ogg');
+        BxSoundsMedia::deleteMusicFiles($iFileId);
 
         return true;
     }

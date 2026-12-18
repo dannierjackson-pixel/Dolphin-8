@@ -551,7 +551,7 @@ class BxDolFilesUploader extends BxDolTemplate
     {
         if (isset($aFiles['tmp_name'])) {
             $sFilePath = $aFiles['tmp_name'];
-            $sFileName = $_FILES['file']['name'];
+            $sFileName = isset($aFiles['name']) ? $aFiles['name'] : (isset($_FILES[$name]['name']) ? $_FILES[$name]['name'] : (isset($_FILES['file']['name']) ? $_FILES['file']['name'] : basename($sFilePath)));
             $aReady[]  = $this->performUpload($sFilePath, $sFileName);
         } else {
             foreach ($aFiles as $name => $file) {
@@ -658,7 +658,7 @@ class BxDolFilesUploader extends BxDolTemplate
             $s = trim(strip_tags($s));
             if ('' === $s) {
                 $aFile = $this->oModule->_oDb->getFileInfo(array('fileId' => $iId), true, array('medTitle'));
-                $s = !empty($aFile['medTitle']) ? $aFile['medTitle'] : 'Video';
+                $s = !empty($aFile['medTitle']) ? $aFile['medTitle'] : ('sound' == $this->sUploadTypeLC ? 'Audio' : 'Video');
             }
 
             if (!$this->initFile($iId, $s)) {

@@ -8,6 +8,7 @@
  */
 
 bx_import('BxTemplSearchResultSharedMedia');
+require_once(dirname(__FILE__) . '/BxSoundsMedia.php');
 
 class BxSoundsSearch extends BxTemplSearchResultSharedMedia
 {
@@ -105,23 +106,27 @@ class BxSoundsSearch extends BxTemplSearchResultSharedMedia
 
     function getImgUrl ($iId, $sImgType = 'browse')
     {
-    	$sImgUrl = parent::getImgUrl($iId, $sImgType);
-		if(empty($sImgUrl))
-			$sImgUrl = $this->aConstants['filesUrl'] . 'default.png';
+        if ('file' == $sImgType) {
+            $sFileUrl = BxSoundsMedia::getFileUrl($iId);
+            return $sFileUrl ? $sFileUrl : BxSoundsMedia::getUrl() . 'default.png';
+        }
+
+        $sImgUrl = BxSoundsMedia::getImageUrl($iId, $sImgType);
+        if (empty($sImgUrl))
+            $sImgUrl = BxSoundsMedia::getUrl() . 'default.png';
 
         return $sImgUrl;
     }
 
     function getImgPath ($iId, $sType = 'browse')
     {
-        $iId = (int)$iId;
-        if (!isset($this->aConstants['picPostfix'][$sType]))
-            $sType = 'browse';
+        if ('file' == $sType)
+            return BxSoundsMedia::findFile($iId);
 
-        $s = $this->aConstants['filesDir'] . $iId . $this->aConstants['picPostfix'][$sType];
-        if (!file_exists($s) && isset($this->oModule->_oConfig->aFilePostfix[$sType]['fallback']))
-            $s = $this->aConstants['filesDir'] . $this->oModule->_oConfig->aFilePostfix[$sType]['fallback'];
-        
+        $s = BxSoundsMedia::getImagePath($iId, $sType);
+        if (!$s)
+            $s = BxSoundsMedia::getDir(false) . 'default.png';
+
         return $s;
     }
 

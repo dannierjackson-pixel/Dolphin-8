@@ -126,7 +126,11 @@ BxSoundUpload.prototype.onSuccessSendingFileInfo = function(iMID) {
 			this.resetEmbed();
 			break;
 		case 'record':
-			getRayFlashObject("mp3", "recorder").removeRecord();
+			if (typeof(getRayFlashObject) === 'function') {
+				var oRecorder = getRayFlashObject("mp3", "recorder");
+				if (oRecorder && oRecorder.removeRecord)
+					oRecorder.removeRecord();
+			}
 			break;
 	}
 }
@@ -179,13 +183,13 @@ BxSoundUpload.prototype.resetUpload = function () {
 
 BxSoundUpload.prototype.resetEmbed = function () {
 	var tText = $('#sound_upload_form [name="embed"]');
-	tText.attr("value", "");
+	tText.val("");
 	shMusicEnableSubmit(false);
 }
 
 BxSoundUpload.prototype.checkEmbed = function (bAlert) {
 	var tText = $('#sound_upload_form [name="embed"]');
-	var sText = tText.attr("value").split(" ").join("");
+	var sText = (tText.val() || '').split(" ").join("");
 
 	var bResult = /^https?:\/\/(www.)?youtube.com\/watch\?v=([0-9A-Za-z_]{11})$/.test(sText) && $('#sound_accepted_files_block').text() == "";
 	if (bAlert && !bResult)
