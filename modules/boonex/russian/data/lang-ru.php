@@ -371,6 +371,7 @@ $LANG= array(
   '_FieldCaption_allow_view_to_Edit' => 'Конфиденциальность',
   '_FieldCaption_zip_Edit' => 'Почтовый индекс',
   '_FieldCaption_zip_Join' => 'Почтовый индекс',
+  '_FieldCaption_zip_View' => 'Почтовый индекс',
   '_FieldDesc_Captcha_Join' => 'Мы проверим, действительно ли Вы человек, а не бот. Введите текст, который видите на картинке.',
   '_FieldDesc_City_Join' => 'Укажите город, в котором живёте ',
   '_FieldDesc_Country_Join' => 'Укажите свою страну проживания ',

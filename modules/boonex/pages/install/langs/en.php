@@ -71,6 +71,10 @@ $aLangContent = array(
     '_bx_pages_no_rights' => 'You can not change this page.',
     '_bx_pages_one_business' => 'You already have a business page. A member can have one business page.',
 
+    //--- Page Builder
+    '_bx_pages_builder_business' => 'Business Page',
+    '_bx_pages_builder_band' => 'Band Page',
+
     //--- admin
     '_adm_page_cpt_pages' => 'Pages',
     '_adm_box_cpt_pages' => 'Pages',

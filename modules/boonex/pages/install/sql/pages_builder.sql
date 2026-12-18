@@ -1,17 +1,15 @@
 -- Pages module: show the business page and the band page in the Page Builder.
--- Run this file one time. It adds the two pages to the "Select page" list and
--- two blocks for each page: the page text on the left, and a right sidebar with
--- an empty HTML block. An admin can put links and advertisements in the HTML
--- block and change the layout in /administration/pageBuilder.php.
---
+-- The normal module installer runs the same statements from install.sql.
+-- Use this file only to add the pages to an old installation.
 -- It is safe to run the file again. It never adds the same block two times.
 --
 -- After the run, open the Page Builder one time, or clear the cache folder,
 -- so the site makes the page view cache again.
 
+SET @iPagesPCPOrder := (SELECT IFNULL(MAX(`Order`), 0) FROM `sys_page_compose_pages`);
 INSERT IGNORE INTO `sys_page_compose_pages` (`Name`, `Title`, `Order`, `System`) VALUES
-('bx_pages_business_view', 'Business Page', 30, 0),
-('bx_pages_band_view', 'Band Page', 31, 0);
+('bx_pages_business_view', '_bx_pages_builder_business', @iPagesPCPOrder + 1, 0),
+('bx_pages_band_view', '_bx_pages_builder_band', @iPagesPCPOrder + 2, 0);
 
 -- Left column: the page header, the pictures and the text.
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
@@ -23,7 +21,6 @@ SELECT 'bx_pages_band_view', '1140px', 'Page header, pictures and text', '_bx_pa
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_band_view');
 
 -- Right sidebar: an empty HTML block. Put links and advertisements here.
--- The block shows the title "HTML Block" until the admin changes it.
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
 SELECT 'bx_pages_business_view', '1140px', 'Simple HTML Block', '_HTML Block', 2, 0, 'Echo', '', 11, 26.3, 'non,memb', 0, 0
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_business_view' AND `Column` = 2);

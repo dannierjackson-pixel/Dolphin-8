@@ -374,6 +374,7 @@ If this fails, you can request a password that will be sent to the email address
   '_FieldCaption_allow_view_to_Edit' => 'Profile privacy',
   '_FieldCaption_zip_Edit' => 'Post code (Zip)',
   '_FieldCaption_zip_Join' => 'Post code (Zip)',
+  '_FieldCaption_zip_View' => 'Post code (Zip)',
   '_FieldDesc_Captcha_Join' => 'Let us check that you are not a robot. Just enter the text you see on the picture.',
   '_FieldDesc_City_Join' => 'Specify the city where you live ',
   '_FieldDesc_Country_Join' => 'Select the country where you live ',

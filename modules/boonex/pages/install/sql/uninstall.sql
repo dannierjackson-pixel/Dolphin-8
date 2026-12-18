@@ -16,3 +16,7 @@ DELETE FROM `sys_menu_member` WHERE `Name` = 'bx_pages';
 
 -- admin menu
 DELETE FROM `sys_menu_admin` WHERE `name` = 'bx_pages';
+
+-- Page Builder pages and blocks
+DELETE FROM `sys_page_compose` WHERE `Page` IN ('bx_pages_business_view', 'bx_pages_band_view');
+DELETE FROM `sys_page_compose_pages` WHERE `Name` IN ('bx_pages_business_view', 'bx_pages_band_view');

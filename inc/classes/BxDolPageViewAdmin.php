@@ -464,7 +464,8 @@ class BxDolPageViewAdmin
         $rPages = db_res( $sPagesQuery );
         while( $aPage = $rPages->fetch() ) {
             $this -> aPages[] = $aPage['Name'];
-            $this -> aTitles[$aPage['Name']] = $aPage['Title'];
+            $sTitle = $aPage['Title'];
+            $this -> aTitles[$aPage['Name']] = (strlen($sTitle) && $sTitle[0] == '_') ? _t($sTitle) : $sTitle;
             $this -> aSystem[$aPage['Name']] = (int)$aPage['System'];
         }
     }

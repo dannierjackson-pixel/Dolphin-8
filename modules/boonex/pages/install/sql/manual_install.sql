@@ -70,9 +70,10 @@ DEALLOCATE PREPARE stmt;
 -- the page text and a right sidebar with an empty HTML block for links and
 -- advertisements. It is safe to run this file again: it never adds the same
 -- block two times.
+SET @iPagesPCPOrder := (SELECT IFNULL(MAX(`Order`), 0) FROM `sys_page_compose_pages`);
 INSERT IGNORE INTO `sys_page_compose_pages` (`Name`, `Title`, `Order`, `System`) VALUES
-('bx_pages_business_view', 'Business Page', 30, 0),
-('bx_pages_band_view', 'Band Page', 31, 0);
+('bx_pages_business_view', '_bx_pages_builder_business', @iPagesPCPOrder + 1, 0),
+('bx_pages_band_view', '_bx_pages_builder_band', @iPagesPCPOrder + 2, 0);
 
 -- Left column: the page header, the pictures and the text.
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
@@ -199,6 +200,8 @@ INSERT INTO `bx_pages_lang` (`k`, `v`) VALUES
 ('_bx_pages_cover', 'Cover photo'),
 ('_bx_pages_cover_err', 'The cover photo must be a JPG, PNG or GIF picture up to 3 MB.'),
 ('_bx_pages_page_block', 'Page'),
+('_bx_pages_builder_business', 'Business Page'),
+('_bx_pages_builder_band', 'Band Page'),
 ('_bx_pages_owner', 'Owner'),
 ('_bx_pages_date', 'Added'),
 ('_bx_pages_views', 'Views'),
