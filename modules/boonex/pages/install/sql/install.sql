@@ -53,8 +53,9 @@ INSERT IGNORE INTO `sys_menu_admin` (`parent_id`, `name`, `title`, `url`, `descr
 -- a sidebar HTML block that the admin can change in Builders > Pages Builder.
 SET @iPagesPCPOrder := (SELECT IFNULL(MAX(`Order`), 0) FROM `sys_page_compose_pages`);
 INSERT IGNORE INTO `sys_page_compose_pages` (`Name`, `Title`, `Order`, `System`) VALUES
-('bx_pages_business_view', '_bx_pages_builder_business', @iPagesPCPOrder + 1, 0),
-('bx_pages_band_view', '_bx_pages_builder_band', @iPagesPCPOrder + 2, 0);
+('bx_pages_business_view', '_bx_pages_builder_business', @iPagesPCPOrder + 1, 1),
+('bx_pages_band_view', '_bx_pages_builder_band', @iPagesPCPOrder + 2, 1);
+UPDATE `sys_page_compose_pages` SET `System` = 1 WHERE `Name` IN ('bx_pages_business_view', 'bx_pages_band_view');
 
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`) SELECT 'bx_pages_business_view', '1140px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 73.7, 'non,memb', 0, 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_business_view');
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`) SELECT 'bx_pages_band_view', '1140px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 73.7, 'non,memb', 0, 0 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_band_view');

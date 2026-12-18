@@ -245,6 +245,12 @@ class BxDolPageViewAdmin
     function deleteCustomPage($sPageName)
     {
         $sPageName = process_db_input($sPageName, BX_TAGS_STRIP, BX_SLASHES_AUTO);
+
+        //--- System pages belong to a module and can not be deleted here.
+        $iSystem = (int)db_value("SELECT `System` FROM `{$this -> sDBTable}_pages` WHERE `Name` = '{$sPageName}' LIMIT 1");
+        if ($iSystem)
+            return false;
+
         $sQuery = "DELETE `{$this -> sDBTable}_pages`, `{$this -> sDBTable}` FROM  `{$this -> sDBTable}_pages`
             LEFT JOIN `{$this -> sDBTable}` ON `{$this -> sDBTable}`.`Page` = `{$this -> sDBTable}_pages`.`Name`
             WHERE `{$this -> sDBTable}_pages`.`Name` = '{$sPageName}'";
