@@ -638,7 +638,13 @@ EOF;
     </li>
     <li>
         <b>ffmpeg</b>
-        <pre class="code"><?php echo shell_exec('ffmpeg -version 2>&1');?></pre>
+        <pre class="code"><?php
+            $sFfmpegOutput = trim((string)shell_exec('ffmpeg -version 2>&1'));
+            if ('' === $sFfmpegOutput || preg_match('/(not recognized|not found|no such file|command not found)/i', $sFfmpegOutput))
+                echo '<b class="undef">UNDEFINED</b> (FFmpeg was not found on the server PATH)';
+            else
+                echo htmlspecialchars($sFfmpegOutput, ENT_QUOTES, 'UTF-8');
+        ?></pre>
         if you don't know if output is correct then <a href="#manual_audit">manual server audit</a> may be reqired.
     </li>
     <li>
@@ -656,7 +662,13 @@ EOF;
     </li>
     <li>
         <b>cronjobs</b>
-        <pre class="code"><?php echo shell_exec('crontab -l 2>&1');?></pre>
+        <pre class="code"><?php
+            $sCronOutput = trim((string)shell_exec('crontab -l 2>&1'));
+            if ('' === $sCronOutput || preg_match('/(not recognized|not found|no such file|command not found)/i', $sCronOutput))
+                echo '<b class="undef">UNDEFINED</b> (crontab was not found on this server)';
+            else
+                echo htmlspecialchars($sCronOutput, ENT_QUOTES, 'UTF-8');
+        ?></pre>
         if you are unsure if output is correct then <a href="#manual_audit">manual server audit</a> may be reqired.
     </li>
     <li>
