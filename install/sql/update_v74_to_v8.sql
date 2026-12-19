@@ -242,3 +242,14 @@ WHERE `Name` = 'sys_tmp_version';
 
 DELETE FROM `sys_injections` WHERE `name` = 'flash_integration';
 DELETE FROM `sys_injections_admin` WHERE `name` = 'flash_integration';
+
+-- ---------------------------------------------------------------------------
+-- 9. Page Builder sample: AddToSite Share block.
+-- ---------------------------------------------------------------------------
+
+INSERT INTO `sys_page_compose`
+    (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
+SELECT
+    '', '1140px', 'AddToSite share buttons', '_Share', 0, 0, 'Sample', 'Share', 11, 0, 'non,memb', 0, 0
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Func` = 'Sample' AND `Content` = 'Share');
