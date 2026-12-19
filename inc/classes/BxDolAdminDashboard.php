@@ -56,7 +56,18 @@ class BxDolAdminDashboard
     }
     function getCodeLinks()
     {
-    	$sContent = $GLOBALS['oAdmTemplate']->parseHtmlByName('dashboard_links.html', array());
+        require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolModuleDb.php');
+        $oModuleDb = new BxDolModuleDb();
+        $sContent = $GLOBALS['oAdmTemplate']->parseHtmlByName('dashboard_links.html', array());
+        $aExtraLinks = array(
+            '<div class="adm-dl-item"><a href="' . BX_DOL_URL_ADMIN . 'support.php">' . htmlspecialchars_adv(_t('_adm_dblinks_support')) . '</a></div>',
+        );
+        if ($oModuleDb->isModule('fmadserver')) {
+            $aExtraLinks[] = '<div class="adm-dl-item"><a href="' . BX_DOL_URL_ROOT . 'modules/?r=fmadserver/administration/">' . htmlspecialchars_adv(_t('_bx_fmadserver_dashboard_link')) . '</a></div>';
+        }
+        $iPos = strrpos($sContent, '</div>');
+        if ($iPos !== false)
+            $sContent = substr($sContent, 0, $iPos) . implode('', $aExtraLinks) . substr($sContent, $iPos);
         return DesignBoxAdmin(_t('_adm_box_cpt_links'), $sContent, '', '', 11);
     }
     function getCodeHelp()

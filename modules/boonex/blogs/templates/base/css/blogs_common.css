@@ -81,3 +81,21 @@ div.hidden {
 .blog_edit_image a {
     vertical-align:middle;
 }
+
+.bx-blog-post-header {
+    margin: 0 0 14px 0;
+}
+
+.bx-blog-post-header a {
+    display: block;
+}
+
+.bx-blog-post-header img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
+    float: none;
+    background-position: center;
+    background-repeat: no-repeat;
+}

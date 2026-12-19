@@ -1,0 +1,101 @@
+<?php
+/**
+ * Family Market CMS - Client Ad Server
+ * Admin: approve or reject pending ads.
+ *
+ * Developer: Dannie Jackson  Copyright 2026 All Rights Reserved
+ * Dolphin 8 module integration. Authorized for Dolphin 8.
+ */
+
+$pdo = fmads_pdo();
+$admin = fmads_require_admin($pdo);
+
+$message = '';
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!fmads_verify_csrf($_POST['csrf'] ?? null))
+        fmads_abort(403, 'Invalid request', 'Invalid request token.', $admin);
+
+    $adId = filter_input(INPUT_POST, 'ad_id', FILTER_VALIDATE_INT);
+    $action = (string)($_POST['action'] ?? '');
+
+    if (!$adId || !in_array($action, array('approve', 'reject'), true))
+        fmads_abort(400, 'Invalid request', 'Invalid request.', $admin);
+
+    $newStatus = $action === 'approve' ? 'active' : 'rejected';
+
+    $stmt = $pdo->prepare(
+        "UPDATE `bx_fmadserver_ads`
+         SET status = :status
+         WHERE id = :id AND status = 'pending'"
+    );
+    $stmt->execute(array('status' => $newStatus, 'id' => $adId));
+
+    $message = $stmt->rowCount() === 1
+        ? 'Ad updated.'
+        : 'That ad was not pending or could not be found.';
+}
+
+$stmt = $pdo->query(
+    "SELECT a.id, a.name, a.zone, a.destination_url, a.image_path,
+            a.alt_text, a.created_at, u.email, u.display_name
+     FROM `bx_fmadserver_ads` AS a
+     JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
+     WHERE a.status = 'pending'
+     ORDER BY a.created_at ASC"
+);
+$ads = $stmt->fetchAll();
+
+$pageTitle  = 'Pending ads';
+$activePage = 'admin-ads.php';
+$pageUser   = $admin;
+fmads_page_start();
+?>
+    <h1>Pending ads</h1>
+
+    <?php if ($message !== ''): ?>
+        <p class="ok"><?= fmads_h($message) ?></p>
+    <?php endif; ?>
+
+    <?php if (!$ads): ?>
+        <p>No ads are waiting for review.</p>
+    <?php else: ?>
+        <?php foreach ($ads as $ad): ?>
+            <article>
+                <h2><?= fmads_h($ad['name']) ?></h2>
+                <p>
+                    Advertiser:
+                    <?= fmads_h($ad['display_name'] ?: $ad['email']) ?>
+                    (<?= fmads_h($ad['email']) ?>)
+                </p>
+                <p>Zone: <?= fmads_h($ad['zone']) ?></p>
+                <p>Submitted: <?= fmads_h($ad['created_at']) ?></p>
+                <p>
+                    <a href="<?= fmads_h(fmads_url('ad', array('id' => (int)$ad['id']))) ?>">
+                        <img src="<?= fmads_h(fmads_image_url($ad['image_path'])) ?>"
+                             alt="<?= fmads_h($ad['alt_text']) ?>">
+                    </a>
+                </p>
+                <p><a href="<?= fmads_h(fmads_url('ad', array('id' => (int)$ad['id']))) ?>">See this ad full size</a></p>
+                <p>
+                    Destination:
+                    <a href="<?= fmads_h($ad['destination_url']) ?>"
+                       target="_blank" rel="noopener noreferrer">
+                        <?= fmads_h($ad['destination_url']) ?>
+                    </a>
+                </p>
+
+                <?php foreach (array('approve', 'reject') as $action): ?>
+                    <form method="post" style="display:inline">
+                        <input type="hidden" name="csrf" value="<?= fmads_h(fmads_csrf_token()) ?>">
+                        <input type="hidden" name="ad_id" value="<?= (int)$ad['id'] ?>">
+                        <button type="submit" name="action" value="<?= fmads_h($action) ?>">
+                            <?= $action === 'approve' ? 'Approve' : 'Reject' ?>
+                        </button>
+                    </form>
+                <?php endforeach; ?>
+            </article>
+        <?php endforeach; ?>
+    <?php endif; ?>
+<?php
+fmads_page_finish($pageTitle, $activePage, $pageUser);

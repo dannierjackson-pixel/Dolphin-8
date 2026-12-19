@@ -255,6 +255,14 @@ class BxBlogsDb extends BxDolDb
         return $vSqlRes;
     }
 
+    function performUpdatePostText($iPostID, $sPostText)
+    {
+        return $this->query(
+            "UPDATE `{$this->_oConfig->sSQLPostsTable}` SET `PostText` = :text WHERE `PostID` = :id",
+            array('text' => (string)$sPostText, 'id' => (int)$iPostID)
+        );
+    }
+
     function deletePost($iPostID)
     {
         $sDelSQL = "DELETE FROM `{$this->_oConfig->sSQLPostsTable}` WHERE `{$this->_oConfig->sSQLPostsTable}`.`PostID` = '{$iPostID}' LIMIT 1";

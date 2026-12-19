@@ -1174,6 +1174,8 @@ EOF;
             @unlink($sDFilePath);
             $sDFilePath = BX_BLOGS_IMAGES_PATH . "big_{$sFileName}";
             @unlink($sDFilePath);
+            $sDFilePath = BX_BLOGS_IMAGES_PATH . "browse_{$sFileName}";
+            @unlink($sDFilePath);
             $sDFilePath = BX_BLOGS_IMAGES_PATH . "orig_{$sFileName}";
             @unlink($sDFilePath);
 
@@ -1232,6 +1234,10 @@ EOF;
             if ($sFilePathPost != '' && file_exists(BX_BLOGS_IMAGES_PATH . $sFilePathPost) && is_file(BX_BLOGS_IMAGES_PATH . $sFilePathPost)) {
                 @unlink(BX_BLOGS_IMAGES_PATH . $sFilePathPost);
             }
+            $sFilePathPost = 'browse_' . $sFileName;
+            if ($sFilePathPost != '' && file_exists(BX_BLOGS_IMAGES_PATH . $sFilePathPost) && is_file(BX_BLOGS_IMAGES_PATH . $sFilePathPost)) {
+                @unlink(BX_BLOGS_IMAGES_PATH . $sFilePathPost);
+            }
             $sFilePathPost = 'orig_' . $sFileName;
             if ($sFilePathPost != '' && file_exists(BX_BLOGS_IMAGES_PATH . $sFilePathPost) && is_file(BX_BLOGS_IMAGES_PATH . $sFilePathPost)) {
                 @unlink(BX_BLOGS_IMAGES_PATH . $sFilePathPost);
@@ -1268,6 +1274,21 @@ EOF;
         } else {
             return MsgBox(_t('_Error Occured'));
         }
+    }
+
+    /**
+     * Add or remove the FM Ad Server Articles iframe in one blog post.
+     */
+    function applyArticlesAd($sText)
+    {
+        if (!class_exists('BxDolModule'))
+            return $sText;
+
+        $oFmAds = BxDolModule::getInstance('BxFmadserverModule');
+        if (!$oFmAds || !function_exists('fmads_articles_iframe_apply'))
+            return $sText;
+
+        return fmads_articles_iframe_apply($sText);
     }
 
     function getViewingPostInfo()
@@ -1979,7 +2000,7 @@ EOF;
 
         $sPostCaptionC = _t('_Title');
         $sPostTextC = _t('_Text');
-        $sAssociatedImageC = _t('_associated_image');
+        $sAssociatedImageC = _t('_bx_blog_Post_header_image');
         $sAddBlogC = ($iPostID) ? _t('_Submit') : _t('_Add Post');
         $sTagsC = _t('_Tags');
         $sNewPostC = _t('_New Post');
@@ -2079,8 +2100,9 @@ EOF;
                 'Categories'      => $oCategories->getGroupChooser('bx_blogs', $this->_iVisitorID, true),
                 'File'            => array(
                     'type'    => 'file',
-                    'name'    => 'BlogPic[]',
+                    'name'    => 'BlogPic',
                     'caption' => $sAssociatedImageC,
+                    'info'    => _t('_bx_blog_Post_header_image_info'),
                 ),
                 'AssociatedImage' => array(
                     'type' => 'hidden',
@@ -2124,7 +2146,7 @@ EOF;
             $aCategories = explode(';', $aBlogPost['Categories']);
 
             $aForm['inputs']['PostCaption']['value'] = $sPostCaption;
-            $aForm['inputs']['PostText']['value'] = $sPostText;
+            $aForm['inputs']['PostText']['value'] = $this->applyArticlesAd($sPostText);
             $aForm['inputs']['Tags']['value'] = $sPostTags;
             $aForm['inputs']['Categories']['value'] = $aCategories;
 
@@ -2190,66 +2212,49 @@ EOF;
             if ($iBlogPostID) {
                 $this->iLastPostedPostID = $iBlogPostID;
 
-                if ($_FILES) {
-                    for ($i = 0; $i < count($_FILES['BlogPic']['tmp_name']); $i++) {
-                        if ($_FILES['BlogPic']['error'][$i]) {
-                            continue;
+                $aAdPost = $this->_oDb->getJustPostInfo($iBlogPostID);
+                if (is_array($aAdPost) && isset($aAdPost['PostText'])) {
+                    $sAdPostText = $this->applyArticlesAd($aAdPost['PostText']);
+                    if ($sAdPostText !== $aAdPost['PostText'])
+                        $this->_oDb->performUpdatePostText($iBlogPostID, $sAdPostText);
+                }
+
+                if (!empty($_FILES['BlogPic']) && isset($_FILES['BlogPic']['error']) && $_FILES['BlogPic']['error'] === UPLOAD_ERR_OK) {
+                    $sTmpFile = (string)$_FILES['BlogPic']['tmp_name'];
+                    $aSize = ($sTmpFile !== '' && is_uploaded_file($sTmpFile)) ? @getimagesize($sTmpFile) : false;
+
+                    if ($aSize && in_array($aSize[2], array(IMAGETYPE_JPEG, IMAGETYPE_GIF, IMAGETYPE_PNG))) {
+                        $sOriginalFilename = (string)$_FILES['BlogPic']['name'];
+                        $sExt = strtolower((string)strrchr($sOriginalFilename, '.'));
+                        if ($sExt === '')
+                            $sExt = image_type_to_extension($aSize[2], true);
+
+                        $sFileName = 'blog_' . $iBlogPostID . '_' . time();
+                        $aOldPost = $this->_oDb->getJustPostInfo($iBlogPostID);
+                        if (!empty($aOldPost['PostPhoto'])) {
+                            foreach (array('small_', 'big_', 'browse_', 'orig_') as $sPrefix)
+                                @unlink(BX_BLOGS_IMAGES_PATH . $sPrefix . $aOldPost['PostPhoto']);
                         }
-                        if (0 < $_FILES['BlogPic']['size'][$i] && 0 < strlen($_FILES['BlogPic']['name'][$i]) && 0 < $iBlogPostID) {
-                            $sTmpFile = $_FILES['BlogPic']['tmp_name'][$i];
-                            if (file_exists($sTmpFile) == false) {
-                                break;
-                            }
 
-                            $aSize = getimagesize($sTmpFile);
-                            if (!$aSize) {
-                                @unlink($sTmpFile);
-                                break;
-                            }
+                        $sPathSrc = BX_BLOGS_IMAGES_PATH . $sFileName . $sExt;
+                        if (move_uploaded_file($sTmpFile, $sPathSrc)) {
+                            $sPathDst = BX_BLOGS_IMAGES_PATH . '%s_' . $sFileName . $sExt;
 
-                            switch ($aSize[2]) {
-                                case IMAGETYPE_JPEG:
-                                case IMAGETYPE_GIF:
-                                case IMAGETYPE_PNG:
+                            imageResize($sPathSrc, sprintf($sPathDst, 'small'), $this->iIconSize / 1, $this->iIconSize / 1);
+                            imageResize($sPathSrc, sprintf($sPathDst, 'big'), $this->iThumbSize, $this->iThumbSize);
+                            imageResize($sPathSrc, sprintf($sPathDst, 'browse'), $this->iBigThumbSize, null);
+                            imageResize($sPathSrc, sprintf($sPathDst, 'orig'), $this->iImgSize, $this->iImgSize);
 
-                                    $sOriginalFilename = $_FILES['BlogPic']['name'][$i];
-                                    $sExt = strrchr($sOriginalFilename, '.');
+                            chmod(sprintf($sPathDst, 'small'), 0644);
+                            chmod(sprintf($sPathDst, 'big'), 0644);
+                            chmod(sprintf($sPathDst, 'browse'), 0644);
+                            chmod(sprintf($sPathDst, 'orig'), 0644);
 
-                                    $sFileName = 'blog_' . $iBlogPostID . '_' . $i;
-                                    @unlink($sFileName);
-
-                                    move_uploaded_file($sTmpFile, BX_BLOGS_IMAGES_PATH . $sFileName . $sExt);
-                                    @unlink($sTmpFile);
-
-                                    if (strlen($sExt)) {
-                                        $sPathSrc = BX_BLOGS_IMAGES_PATH . $sFileName . $sExt;
-                                        $sPathDst = BX_BLOGS_IMAGES_PATH . '%s_' . $sFileName . $sExt;
-
-                                        imageResize($sPathSrc, sprintf($sPathDst, 'small'), $this->iIconSize / 1,
-                                            $this->iIconSize / 1);
-                                        imageResize($sPathSrc, sprintf($sPathDst, 'big'), $this->iThumbSize,
-                                            $this->iThumbSize);
-                                        imageResize($sPathSrc, sprintf($sPathDst, 'browse'), $this->iBigThumbSize,
-                                            null);
-                                        imageResize($sPathSrc, sprintf($sPathDst, 'orig'), $this->iImgSize,
-                                            $this->iImgSize);
-
-                                        chmod(sprintf($sPathDst, 'small'), 0644);
-                                        chmod(sprintf($sPathDst, 'big'), 0644);
-                                        chmod(sprintf($sPathDst, 'browse'), 0644);
-                                        chmod(sprintf($sPathDst, 'orig'), 0644);
-
-                                        $this->_oDb->performUpdatePostWithPhoto($iBlogPostID, $sFileName . $sExt);
-                                        @unlink($sPathSrc);
-                                    }
-
-                                    break;
-                                default:
-                                    @unlink($sTempFileName);
-
-                                    return false;
-                            }
+                            $this->_oDb->performUpdatePostWithPhoto($iBlogPostID, $sFileName . $sExt);
+                            @unlink($sPathSrc);
                         }
+                    } else {
+                        @unlink($sTmpFile);
                     }
                 }
 

@@ -325,6 +325,8 @@ EOF;
         }
 
         $sPostText = wrap_responsive_iframes($sPostText);
+        if (3 == $this->iPostViewType)
+            $sPostText = $oMain->applyArticlesAd($sPostText);
 
         $aUnitReplace = array(
             'checkbox' => $sAdminCheck,

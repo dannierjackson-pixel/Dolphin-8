@@ -45,6 +45,27 @@ class BxBaseMenuQlinks2 extends BxBaseMenu
             $aQlinksUnits[_t($aItem['Caption'])] = $this->genQuickLink(_t($aItem['Caption']), $aItem['Link'], $aItem['Onclick'], $iItemID, $sPicture);
         }
 
+        // Standalone Quick Links items (Parent = 0, Type = custom, Active = 1).
+        $aStandalone = $GLOBALS['MySQL']->getAll(
+            "SELECT `ID`, `Caption`, `Link`, `Onclick`, `Visible`, `Check`, `Icon`, `Picture`
+             FROM `sys_menu_top`
+             WHERE `Active` = 1 AND `Type` = 'custom' AND `Parent` = 0 AND `BQuickLink` = 1
+             ORDER BY `ID`"
+        );
+        foreach ($aStandalone as $aItem) {
+            if (!$this->checkToShow($aItem))
+                continue;
+
+            list($aItem['Link']) = explode('|', $aItem['Link']);
+
+            $aItem['Link']    = $this->replaceMetas($aItem['Link']);
+            $aItem['Onclick'] = $this->replaceMetas($aItem['Onclick']);
+            $aItem['Caption'] = $this->replaceMetas($aItem['Caption']);
+
+            $sPicture = !empty($aItem['Icon']) ? $aItem['Icon'] : (!empty($aItem['Picture']) ? $aItem['Picture'] : 'link');
+            $aQlinksUnits[_t($aItem['Caption'])] = $this->genQuickLink(_t($aItem['Caption']), $aItem['Link'], $aItem['Onclick'], (int)$aItem['ID'], $sPicture);
+        }
+
         ksort($aQlinksUnits);
         return implode('', $aQlinksUnits);
     }

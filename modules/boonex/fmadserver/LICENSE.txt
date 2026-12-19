@@ -1,0 +1,27 @@
+FM Client Ad Server - FM CMS and Dolphin 8 Module License
+
+Copyright 2026 Dannie Jackson. All Rights Reserved.
+Based on FM Client Ad Server (Family Market CMS).
+Developer: Dannie Jackson
+Website: https://fm-cms.freedev.app/
+
+1. License Grant
+This module is based on FM Client Ad Server for Family Market CMS and is
+adapted for Dolphin 8. Dannie Jackson is the author of FM Client Ad Server
+and the developer of Dolphin 8. You may use, copy, install, change, and
+share this module for Family Market CMS and for Dolphin 8.
+
+2. Conditions
+Keep this LICENSE.txt file, the copyright notices, and the credit lines in
+the module files. All rights not given in this license stay with the author.
+
+3. Dolphin 8 and BoonEx Code
+This module uses the Dolphin 8 module framework and Dolphin 8 code.
+Copyright (c) BoonEx Pty Limited - http://www.boonex.com/
+CC-BY License - http://creativecommons.org/licenses/by/3.0/
+Dolphin version 8 by Dannie Ray Jackson 2026. Pineville KY
+The Dolphin 8 software terms are in the main license.txt file of Dolphin 8.
+
+4. No Warranty
+This module is provided "as is", without warranty of any kind. The author
+is not responsible for any loss or damage that comes from its use.
