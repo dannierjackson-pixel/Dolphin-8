@@ -741,6 +741,18 @@ BLAH;
         return $this->getBlockCode_Echo($iBlockID, $sContent);
     }
 
+    function getBlockCode_Share($iBlockID, $sContent = '')
+    {
+        return '<div class="dbContentHtml"><div class="ats_kit ats_kit_size_24 ats_default_style">' . "\n"
+            . '  <a class="ats_btn_facebook"></a>' . "\n"
+            . '  <a class="ats_btn_x"></a>' . "\n"
+            . '  <a class="ats_btn_linkedin"></a>' . "\n"
+            . '  <a class="ats_btn_whatsapp"></a>' . "\n"
+            . '  <a class="ats_btn_telegram"></a>' . "\n"
+            . '  <a class="ats_dd"></a>' . "\n"
+            . '</div></div>';
+    }
+
     function getBlockCode_XML( $iBlockID, $sContent )
     {
         $sApplication = BxDolService::call('open_social', 'gen_application', array($sContent));
