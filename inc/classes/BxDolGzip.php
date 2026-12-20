@@ -57,6 +57,7 @@ class BxDolGzip
         header("Content-type: text/" . $this->_sType);
         header("Vary: Accept-Encoding");
         header("Expires: " . gmdate("D, d M Y H:i:s", time() + $this->_iExpirationOffset) . " GMT");
+        header("Cache-Control: public, max-age=" . (int)$this->_iExpirationOffset);
 
         $encodings = array ();
         if (isset($_SERVER['HTTP_ACCEPT_ENCODING']))

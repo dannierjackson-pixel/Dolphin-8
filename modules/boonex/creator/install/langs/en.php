@@ -1,0 +1,66 @@
+<?php
+/**
+ * Copyright (c) BoonEx Pty Limited - http://www.boonex.com/
+ * CC-BY License - http://creativecommons.org/licenses/by/3.0/
+ * Dolphin version 8 by Dannie Ray Jackson 2026. Pineville KY
+ * Coding assistant: Freebuff AI
+ */
+
+$sLangCategory = 'Creator Analytics';
+
+$aLangContent = array(
+    '_sys_module_creator' => 'Creator Analytics',
+    '_bx_creator' => 'Creator Analytics',
+    '_bx_creator_admin_menu' => 'Creator Analytics',
+    '_bx_creator_admin_title' => 'Creator Analytics',
+    '_bx_creator_admin_help' => 'Creators can open their stats dashboard from the member menu. The dashboard also gives them a public media kit page to share with brands.',
+    '_bx_creator_admin_media_kit' => 'Allow public media kits',
+    '_bx_creator_admin_media_kit_help' => 'Creators can also hide their own media kit from their dashboard.',
+    '_bx_creator_admin_save' => 'Save settings',
+    '_bx_creator_admin_links_title' => 'Creator links',
+    '_bx_creator_admin_dashboard_link' => 'Open creator dashboard',
+    '_bx_creator_msg_saved' => 'Settings saved.',
+    '_bx_creator_menu_dashboard' => 'Creator tools',
+    '_bx_creator_dashboard_title' => 'Creator tools',
+    '_bx_creator_login_required' => 'Please log in to view your creator dashboard.',
+    '_bx_creator_profile_views' => 'Profile views',
+    '_bx_creator_post_views' => 'Post views',
+    '_bx_creator_friends' => 'Friends',
+    '_bx_creator_last_30_days' => 'Growth in the last 30 days',
+    '_bx_creator_friends_help' => 'Dolphin 8 uses friends as your audience count.',
+    '_bx_creator_no_history' => 'Daily history starts after the first snapshot. Check back tomorrow to see growth.',
+    '_bx_creator_history_title' => 'Recent daily growth',
+    '_bx_creator_date' => 'Date',
+    '_bx_creator_growth' => 'Growth',
+    '_bx_creator_top_posts' => 'Top posts',
+    '_bx_creator_no_posts' => 'No public posts were found yet.',
+    '_bx_creator_views' => 'views',
+    '_bx_creator_since' => 'since %s',
+    '_bx_creator_media_kit_title' => 'Public media kit',
+    '_bx_creator_media_kit_help' => 'Share this public page with brands. It shows your stats and top posts.',
+    '_bx_creator_media_kit_link' => 'Open media kit',
+    '_bx_creator_media_kit_button' => 'Media kit',
+    '_bx_creator_media_kit_enabled' => 'Show my public media kit',
+    '_bx_creator_media_kit_headline' => 'Headline',
+    '_bx_creator_media_kit_headline_help' => 'One short line for brands. Example: Video creator and local guide.',
+    '_bx_creator_media_kit_about' => 'About me for brands',
+    '_bx_creator_media_kit_about_help' => 'Tell brands about your audience, topics, and what you offer.',
+    '_bx_creator_media_kit_save' => 'Save media kit',
+    '_bx_creator_media_kit_saved' => 'Media kit saved.',
+    '_bx_creator_media_kit_private' => 'This media kit is private or not available.',
+    '_bx_creator_media_kit_not_found' => 'Creator not found.',
+    '_bx_creator_media_kit_contact' => 'View profile and contact',
+    '_bx_creator_media_kit_share' => 'Share link',
+    '_bx_creator_media_kit_public_title' => 'Media kit',
+    '_bx_creator_media_kit_default_headline' => 'Creator media kit',
+    '_bx_creator_media_kit_no_about' => 'This creator has not added a media kit intro yet.',
+    '_bx_creator_about' => 'About',
+    '_bx_creator_edit_dashboard' => 'Back to creator tools',
+    '_bx_creator_joined' => 'Joined %s',
+    '_bx_creator_type_blog' => 'Blog post',
+    '_bx_creator_type_photo' => 'Photo',
+    '_bx_creator_type_video' => 'Video',
+    '_bx_creator_type_article' => 'Article',
+    '_bx_creator_type_file' => 'File',
+    '_bx_creator_type_store' => 'Product',
+);
