@@ -123,10 +123,10 @@ class BxPwaModule extends BxDolModule
         $sHtml .= '<div style="margin-top:18px;"><input type="submit" name="save" value="' . $this->_h(_t('_bx_pwa_btn_save')) . '" class="bx-btn bx-btn-primary" /></div>';
         $sHtml .= '</form>';
 
-        echo $this->_oTemplate->adminBlock($sHtml, _t('_bx_pwa_admin_title'));
+        echo $this->_oTemplate->adminBlock($this->_oTemplate->parseHtmlByName('default_padding', array('content' => $sHtml)), _t('_bx_pwa_admin_title'));
 
         $sStatus = $this->_renderStatus($aSettings);
-        echo $this->_oTemplate->adminBlock($sStatus, _t('_bx_pwa_status_title'));
+        echo $this->_oTemplate->adminBlock($this->_oTemplate->parseHtmlByName('default_padding', array('content' => $sStatus)), _t('_bx_pwa_status_title'));
 
         $this->_oTemplate->pageCodeAdmin(_t('_bx_pwa_admin_title'));
     }
