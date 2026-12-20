@@ -240,12 +240,12 @@ class BxWallTemplate extends BxDolModuleTemplate
 		$aResult['content'] = $this->parseHtmlByTemplateName($sTmplName, array_merge(array(
 			'post_type' => $sEventType,
 			'author_url' => getProfileLink($aEvent['object_id']),
-            'author_username' => getNickName($aEvent['object_id']),
+            'author_username' => getNickName($aEvent['object_id']) . getBrandBadge((int)$aEvent['object_id']),
         	'bx_if:show_wall_owner' => array(
         		'condition' => (int)$aEvent['owner_id'] != 0 && (int)$aEvent['owner_id'] != (int)$aEvent['object_id'],
         		'content' => array(
         			'owner_url' => getProfileLink($aEvent['owner_id']),
-        			'owner_username' => getNickName($aEvent['owner_id']),
+        			            'owner_username' => getNickName($aEvent['owner_id']) . getBrandBadge((int)$aEvent['owner_id']),
         		)
         	),
         	'content' => $aResult['content'],
@@ -454,7 +454,7 @@ class BxWallTemplate extends BxDolModuleTemplate
             'title' => $sOwner . ' ' . $sTxtEditedProfile,
             'description' => '',
             'content' => $this->parseHtmlByName('p_edit.html', array(
-                'cpt_user_name' => $sOwner,
+                'cpt_user_name' => $sOwner . getBrandBadge((int)$aEvent['owner_id']),
                 'cpt_edited_profile' => $sTxtEditedProfile,
                 'cpt_info_url' => BX_DOL_URL_ROOT . 'profile_info.php?ID=' . $aOwner['id'],
                 'post_id' => $aEvent['id']
@@ -488,7 +488,7 @@ class BxWallTemplate extends BxDolModuleTemplate
             'title' => $sOwner . ' ' . $sTxtEditedProfile,
             'description' => $sMessage,
             'content' => $this->parseHtmlByName('p_edit_status_message.html', array(
-                'cpt_user_name' => $sOwner,
+                'cpt_user_name' => $sOwner . getBrandBadge((int)$aEvent['owner_id']),
                 'cpt_edited_profile_status_message' => $sTxtEditedProfile,
                 'cnt_status_message' => $sMessage,
                 'post_id' => $aEvent['id']
@@ -526,7 +526,7 @@ class BxWallTemplate extends BxDolModuleTemplate
             'title' => _t('_wall_added_new_title_comment_profile', $sOwner, $sTextWallObject),
             'description' => $aComment['cmt_text'],
             'content' => $this->parseHtmlByName('p_comment.html', array(
-	            'cpt_user_name' => $sOwner,
+	            'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
 	            'cpt_added_new' => _t('_wall_added_new_comment_profile'),
 	            'cpt_object' => $sTextWallObject,
 	            'cpt_item_url' => $aItem['url'],
@@ -572,7 +572,7 @@ class BxWallTemplate extends BxDolModuleTemplate
             'title' => _t('_wall_added_new_title_comment_profile', $sOwner, $sTextWallObject),
             'description' => $aComment['cmt_text'],
             'content' => $this->parseHtmlByName('p_comment.html', array(
-	            'cpt_user_name' => $sOwner,
+	            'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
 	            'cpt_added_new' => _t('_wall_added_new_comment_profile'),
 	            'cpt_object' => $sTextWallObject,
 	            'cpt_item_url' => $aItem['url'],
@@ -604,9 +604,9 @@ class BxWallTemplate extends BxDolModuleTemplate
             'title' => $sOwner . ' ' . _t('_wall_friends_with') . ' ' . $aFriend['username'],
             'description' => '',
             'content' => $this->parseHtmlByName('f_accept.html', array(
-                'cpt_user_name' => $sOwner,
+                'cpt_user_name' => $sOwner . getBrandBadge((int)$aEvent['owner_id']),
                 'cpt_friend_url' => getProfileLink($aFriend['id']),
-                'cpt_friend_name' => $sFriend,
+                'cpt_friend_name' => $sFriend . getBrandBadge($iFriend),
                 'cnt_friend' => get_member_thumbnail($iFriend, 'none', true),
                 'post_id' => $aEvent['id']
             ))

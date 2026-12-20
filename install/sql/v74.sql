@@ -1908,6 +1908,11 @@ INSERT INTO `sys_profile_fields` VALUES(67, 'allow_view_to', 'system', NULL, '',
 INSERT INTO `sys_profile_fields` VALUES(68, 'Agree', 'system', NULL, '', NULL, NULL, '', 'LKey', '', 0, '', 0, 0, 0, 20, 7, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, '', 0, NULL, 0, NULL, 0, NULL, 0, 0);
 INSERT INTO `sys_profile_fields` VALUES(NULL, 'FirstName', 'text', NULL, '', 2, 200, '', 'LKey', '', 0, '', 1, 0, 0, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, '', 0, NULL, 0, NULL, 0, NULL, 0, 0);
 INSERT INTO `sys_profile_fields` VALUES(NULL, 'LastName',  'text', NULL, '', 2, 200, '', 'LKey', '', 0, '', 1, 0, 0, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, '', 0, NULL, 0, NULL, 0, NULL, 0, 0);
+INSERT INTO `sys_profile_fields` VALUES (71,'AccountType','select_one','select','',NULL,NULL,'personal\nbrand','LKey','',0,'personal',1,1,0,17,0.5,17,0.5,17,0.5,17,0.5,0,NULL,0,NULL,0,NULL,0,NULL,'',0,NULL,0,NULL,0,NULL,0,0);
+INSERT INTO `sys_profile_fields` VALUES (72,'BrandName','text',NULL,'',NULL,100,'','LKey','',0,'',0,1,0,17,7,17,8,17,8,17,8,17,30,17,30,17,30,17,30,'',0,NULL,0,NULL,0,NULL,0,0);
+INSERT INTO `sys_profile_fields` VALUES (73,'BrandCategory','text',NULL,'',NULL,64,'','LKey','',0,'',0,1,0,17,8,17,9,17,9,17,9,17,31,17,31,17,31,17,31,'',0,NULL,0,NULL,0,NULL,0,0);
+INSERT INTO `sys_profile_fields` VALUES (74,'BrandWebsite','text',NULL,'',NULL,200,'','LKey','',0,'',0,1,0,17,9,17,10,17,10,17,10,17,32,17,32,17,32,17,32,'',0,NULL,0,NULL,0,NULL,0,0);
+INSERT INTO `sys_profile_fields` VALUES (75,'BrandAbout','area',NULL,'',NULL,1000,'','LKey','',0,'',0,1,0,17,10,17,11,17,11,17,11,17,33,17,33,17,33,17,33,'',0,NULL,0,NULL,0,NULL,0,0);
 
 
 -- --------------------------------------------------------
@@ -1990,6 +1995,11 @@ CREATE TABLE `Profiles` (
   `FullName` varchar(255) NOT NULL,
   `FirstName` varchar(255) NOT NULL,
   `LastName` varchar(255) NOT NULL,
+  `AccountType` enum('personal','brand') NOT NULL default 'personal',
+  `BrandName` varchar(128) NOT NULL default '',
+  `BrandCategory` varchar(64) NOT NULL default '',
+  `BrandWebsite` varchar(255) NOT NULL default '',
+  `BrandAbout` text NOT NULL,
   PRIMARY KEY  (`ID`),
   UNIQUE KEY `NickName` (`NickName`),
   KEY `State` (`State`),

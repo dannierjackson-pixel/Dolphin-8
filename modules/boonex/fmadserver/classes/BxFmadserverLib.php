@@ -8,10 +8,22 @@
  */
 
 if (!defined('ADS_ZONES'))
-    define('ADS_ZONES', array('main', 'mobile', 'articles', 'sidebar'));
+    define('ADS_ZONES', array('main', 'mobile', 'articles', 'sidebar', 'video'));
 
 if (!defined('ADS_MAX_UPLOAD_BYTES'))
     define('ADS_MAX_UPLOAD_BYTES', 2 * 1024 * 1024);
+
+if (!defined('ADS_MAX_VIDEO_UPLOAD_BYTES'))
+    define('ADS_MAX_VIDEO_UPLOAD_BYTES', 25 * 1024 * 1024);
+
+if (!defined('ADS_MAX_VIDEO_DURATION'))
+    define('ADS_MAX_VIDEO_DURATION', 60);
+
+if (!defined('ADS_ALLOWED_VIDEO_TYPES'))
+    define('ADS_ALLOWED_VIDEO_TYPES', array(
+        'video/mp4'  => 'mp4',
+        'video/webm' => 'webm',
+    ));
 
 if (!defined('ADS_ALLOWED_IMAGE_TYPES'))
     define('ADS_ALLOWED_IMAGE_TYPES', array(
@@ -100,14 +112,22 @@ function fmads_upload_url()
 }
 
 /**
+ * Build a public URL for one uploaded ad file stored as "uploads/filename.ext".
+ */
+function fmads_upload_url_for($filePath)
+{
+    $path = ltrim((string)$filePath, '/');
+    if (stripos($path, 'uploads/') === 0)
+        $path = substr($path, 8);
+    return fmads_upload_url() . rawurlencode($path);
+}
+
+/**
  * Build a public URL for an uploaded image stored as "uploads/filename.ext".
  */
 function fmads_image_url($imagePath)
 {
-    $path = ltrim((string)$imagePath, '/');
-    if (stripos($path, 'uploads/') === 0)
-        $path = substr($path, 8);
-    return fmads_upload_url() . rawurlencode($path);
+    return fmads_upload_url_for($imagePath);
 }
 
 /**
@@ -167,7 +187,63 @@ function fmads_store_upload($file, &$error = null)
 }
 
 /**
- * Remove one stored ad image. Files outside the uploads folder are never touched.
+ * Check and store one uploaded ad video (MP4 or WebM).
+ * Returns the database path ("uploads/name.ext") when the file is good.
+ */
+function fmads_store_video_upload($file, &$error = null)
+{
+    $error = '';
+
+    if (!isset($file['error']) || $file['error'] !== UPLOAD_ERR_OK) {
+        $error = 'Choose a video file smaller than 25 MB.';
+        return null;
+    }
+
+    if ((int)($file['size'] ?? 0) > ADS_MAX_VIDEO_UPLOAD_BYTES) {
+        $error = 'The video must be no larger than 25 MB.';
+        return null;
+    }
+
+    $tmpPath = (string)($file['tmp_name'] ?? '');
+    $allowed = ADS_ALLOWED_VIDEO_TYPES;
+
+    if ($tmpPath === '' || !is_uploaded_file($tmpPath)) {
+        $error = 'Upload a valid MP4 or WebM video.';
+        return null;
+    }
+
+    $finfo = new finfo(FILEINFO_MIME_TYPE);
+    $mime  = $finfo->file($tmpPath);
+
+    if (!is_string($mime) || !isset($allowed[$mime])) {
+        $error = 'Upload a valid MP4 or WebM video.';
+        return null;
+    }
+
+    $uploadDir = fmads_upload_dir();
+
+    if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
+        $error = 'Could not prepare the upload directory.';
+        return null;
+    }
+
+    if (!is_writable($uploadDir)) {
+        $error = 'The upload directory is not writable.';
+        return null;
+    }
+
+    $filename = bin2hex(random_bytes(24)) . '.' . $allowed[$mime];
+
+    if (!move_uploaded_file($tmpPath, $uploadDir . $filename)) {
+        $error = 'The video could not be saved.';
+        return null;
+    }
+
+    return 'uploads/' . $filename;
+}
+
+/**
+ * Remove one stored ad file. Files outside the uploads folder are never touched.
  */
 function fmads_delete_image($imagePath)
 {
@@ -312,6 +388,133 @@ function fmads_articles_iframe_apply($sText, $pdo = null)
 }
 
 /**
+ * Put an inactive video ad slot in the first horizontal 16:9 video embed.
+ * A small script starts the slot only once per page view, including after
+ * AJAX-loaded posts. Later slots stay inactive and are removed.
+ */
+function fmads_video_ads_apply($sHtml)
+{
+    static $bSlotUsed = false;
+
+    if ($bSlotUsed)
+        return $sHtml;
+    if (!is_string($sHtml) || stripos($sHtml, 'video-container') === false)
+        return $sHtml;
+    if (strpos($sHtml, 'fmads-video-ad-slot') !== false)
+        return $sHtml;
+
+    if (empty($GLOBALS['fmads_pdo'])) {
+        if (!class_exists('BxDolModule')) {
+            if (!defined('BX_DIRECTORY_PATH_CLASSES'))
+                return $sHtml;
+            require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolModule.php');
+        }
+        $oModule = BxDolModule::getInstance('BxFmadserverModule');
+        if (!$oModule || empty($GLOBALS['fmads_pdo']))
+            return $sHtml;
+    }
+
+    try {
+        $pdo = $GLOBALS['fmads_pdo'];
+        $stmt = $pdo->prepare(
+            "SELECT a.id
+             FROM `bx_fmadserver_ads` AS a
+             JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
+             WHERE a.zone = 'video' AND a.ad_type = 'video'
+               AND a.status = 'active' AND a.video_path <> ''
+               AND u.status = 'active'
+             LIMIT 1"
+        );
+        $stmt->execute();
+        if (!$stmt->fetch())
+            return $sHtml;
+    } catch (Throwable $e) {
+        return $sHtml;
+    }
+
+    $bPrev = libxml_use_internal_errors(true);
+    $oDoc = new DOMDocument('1.0', 'UTF-8');
+    $oDoc->loadHTML('<?xml encoding="utf-8" ?><div id="bx-video-content">' . $sHtml . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
+    libxml_clear_errors();
+    libxml_use_internal_errors($bPrev);
+
+    $oXpath = new DOMXPath($oDoc);
+    $aNodes = array();
+    foreach ($oXpath->query('//div') as $oDiv) {
+        $aClasses = preg_split('/\s+/', trim($oDiv->getAttribute('class')));
+        if (!in_array('video-container', $aClasses) || in_array('video-container-vertical', $aClasses))
+            continue;
+        if ($oXpath->query('.//div[contains(concat(" ", normalize-space(@class), " "), " fmads-video-ad-slot ")]', $oDiv)->length > 0)
+            continue;
+        $aNodes[] = $oDiv;
+    }
+
+    if ($aNodes === array())
+        return $sHtml;
+
+    // Only the first horizontal 16:9 embed in this response gets a slot.
+    // The slot script limits the whole page view to one video ad.
+    $oWrapper = $aNodes[0];
+    $sIframeUrl = fmads_url('serveAd', array('zone' => 'video', 'overlay' => 1));
+
+    $sStyle = trim($oWrapper->getAttribute('style'));
+    if (stripos($sStyle, 'position') === false)
+        $oWrapper->setAttribute('style', trim($sStyle . ';position:relative;overflow:hidden;', ';'));
+
+    $oSlot = $oDoc->createElement('div');
+    $oSlot->setAttribute('class', 'fmads-video-ad-slot');
+    $oSlot->setAttribute('data-fmads-pending', '1');
+    $oSlot->setAttribute('data-fmads-src', $sIframeUrl);
+    $oSlot->setAttribute('style', 'position:absolute;top:0;left:0;width:100%;height:100%;z-index:2;background:#000;display:none;');
+
+    $sScript = <<<'JS'
+(function () {
+    var slots = document.querySelectorAll('.fmads-video-ad-slot[data-fmads-pending]');
+    if (!slots.length)
+        return;
+    if (window.fmadsVideoAdShown) {
+        for (var i = 0; i < slots.length; i++) {
+            if (slots[i].parentNode)
+                slots[i].parentNode.removeChild(slots[i]);
+        }
+        return;
+    }
+    window.fmadsVideoAdShown = true;
+    var slot = slots[0];
+    slot.removeAttribute('data-fmads-pending');
+    slot.style.display = 'block';
+    var iframe = document.createElement('iframe');
+    iframe.src = slot.getAttribute('data-fmads-src') || '';
+    iframe.title = 'Video advertisement';
+    iframe.setAttribute('allow', 'autoplay');
+    iframe.setAttribute('scrolling', 'no');
+    iframe.style.cssText = 'display:block;width:100%;height:100%;border:0;';
+    slot.appendChild(iframe);
+    for (var j = 1; j < slots.length; j++) {
+        if (slots[j].parentNode)
+            slots[j].parentNode.removeChild(slots[j]);
+    }
+})();
+JS;
+
+    $oScript = $oDoc->createElement('script');
+    $oScript->appendChild($oDoc->createTextNode($sScript));
+    $oWrapper->insertBefore($oSlot, $oWrapper->firstChild);
+    $oWrapper->appendChild($oScript);
+    $bSlotUsed = true;
+
+    $oRoot = $oDoc->getElementById('bx-video-content');
+    if (!$oRoot)
+        return $sHtml;
+
+    $sResult = '';
+    foreach ($oRoot->childNodes as $oChild)
+        $sResult .= $oDoc->saveHTML($oChild);
+
+    return $sResult;
+}
+
+/**
  * Wallet balance in cents for a user (sum of all ledger rows).
  */
 function fmads_wallet_balance($pdo, $userId)
@@ -334,6 +537,8 @@ function fmads_pricing($pdo)
     $pricing = array(
         'cpc_cents'        => 0,
         'cpm_cents'        => 0,
+        'video_cpc_cents'  => 0,
+        'video_cpm_cents'  => 0,
         'free_impressions' => 1000,
     );
 
@@ -341,7 +546,7 @@ function fmads_pricing($pdo)
         $stmt = $pdo->query(
             "SELECT setting_key, setting_value
              FROM `bx_fmadserver_settings`
-             WHERE setting_key IN ('cpc_cents', 'cpm_cents', 'free_impressions')"
+             WHERE setting_key IN ('cpc_cents', 'cpm_cents', 'video_cpc_cents', 'video_cpm_cents', 'free_impressions')"
         );
         foreach ($stmt->fetchAll() as $row) {
             $key = (string)$row['setting_key'];
@@ -358,11 +563,31 @@ function fmads_pricing($pdo)
 /**
  * Save the ad prices.
  */
-function fmads_save_pricing($pdo, $cpcCents, $cpmCents, $freeImpressions)
+function fmads_save_pricing($pdo, $cpcCents, $cpmCents, $freeImpressions, $videoCpcCents = 0, $videoCpmCents = 0)
 {
     fmads_setting_set($pdo, 'cpc_cents', (int)$cpcCents);
     fmads_setting_set($pdo, 'cpm_cents', (int)$cpmCents);
+    fmads_setting_set($pdo, 'video_cpc_cents', (int)$videoCpcCents);
+    fmads_setting_set($pdo, 'video_cpm_cents', (int)$videoCpmCents);
     fmads_setting_set($pdo, 'free_impressions', (int)$freeImpressions);
+}
+
+/**
+ * Click and impression prices for one ad type.
+ */
+function fmads_ad_rates($pricing, $adType)
+{
+    if ((string)$adType === 'video') {
+        return array(
+            'cpc_cents' => max(0, (int)($pricing['video_cpc_cents'] ?? 0)),
+            'cpm_cents' => max(0, (int)($pricing['video_cpm_cents'] ?? 0)),
+        );
+    }
+
+    return array(
+        'cpc_cents' => max(0, (int)($pricing['cpc_cents'] ?? 0)),
+        'cpm_cents' => max(0, (int)($pricing['cpm_cents'] ?? 0)),
+    );
 }
 
 /**
@@ -388,27 +613,30 @@ function fmads_dollars_to_cents($text)
 function fmads_pricing_summary($pricing)
 {
     $free = max(0, (int)($pricing['free_impressions'] ?? 0));
-    $cpm  = max(0, (int)($pricing['cpm_cents'] ?? 0));
-    $cpc  = max(0, (int)($pricing['cpc_cents'] ?? 0));
+    $parts = array();
 
-    $costs = array();
-    if ($cpm > 0)
-        $costs[] = '1,000 impressions cost $' . fmads_dollars($cpm);
-    if ($cpc > 0)
-        $costs[] = 'each click costs $' . fmads_dollars($cpc);
+    foreach (array('image' => 'Image ads', 'video' => 'Video ads') as $type => $label) {
+        $rates = fmads_ad_rates($pricing, $type);
+        $costs = array();
+        if ($rates['cpm_cents'] > 0)
+            $costs[] = '$' . fmads_dollars($rates['cpm_cents']) . ' per 1,000 impressions';
+        if ($rates['cpc_cents'] > 0)
+            $costs[] = '$' . fmads_dollars($rates['cpc_cents']) . ' per click';
+        if ($costs !== array())
+            $parts[] = $label . ': ' . implode(' and ', $costs);
+    }
 
-    if ($costs === array()) {
+    if ($parts === array()) {
         return $free > 0
             ? 'Each ad gets ' . number_format($free) . ' free impressions. Ads run free after that.'
             : 'Ads run free. There is no charge for impressions or clicks.';
     }
 
-    $costText = count($costs) === 1 ? $costs[0] : $costs[0] . ' and ' . $costs[1];
     $freeText = $free > 0
         ? 'Each ad gets ' . number_format($free) . ' free impressions. After that, '
         : '';
 
-    return $freeText . ucfirst($costText) . '. These charges are paid from your wallet.';
+    return $freeText . implode('; ', $parts) . '. These charges are paid from your wallet.';
 }
 
 /**

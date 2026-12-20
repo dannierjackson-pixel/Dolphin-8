@@ -37,8 +37,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $stmt = $pdo->query(
-    "SELECT a.id, a.name, a.zone, a.destination_url, a.image_path,
-            a.alt_text, a.created_at, u.email, u.display_name
+    "SELECT a.id, a.name, a.zone, a.ad_type, a.destination_url, a.image_path,
+            a.video_path, a.duration_seconds, a.alt_text, a.created_at,
+            u.email, u.display_name
      FROM `bx_fmadserver_ads` AS a
      JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
      WHERE a.status = 'pending'
@@ -68,12 +69,20 @@ fmads_page_start();
                     <?= fmads_h($ad['display_name'] ?: $ad['email']) ?>
                     (<?= fmads_h($ad['email']) ?>)
                 </p>
+                <p>Type: <?= ($ad['ad_type'] ?? 'image') === 'video'
+                    ? 'Video, ' . (int)$ad['duration_seconds'] . ' seconds'
+                    : 'Image' ?></p>
                 <p>Zone: <?= fmads_h($ad['zone']) ?></p>
                 <p>Submitted: <?= fmads_h($ad['created_at']) ?></p>
                 <p>
                     <a href="<?= fmads_h(fmads_url('ad', array('id' => (int)$ad['id']))) ?>">
-                        <img src="<?= fmads_h(fmads_image_url($ad['image_path'])) ?>"
-                             alt="<?= fmads_h($ad['alt_text']) ?>">
+                        <?php if (($ad['ad_type'] ?? 'image') === 'video'): ?>
+                            <video controls muted playsinline preload="metadata"
+                                   src="<?= fmads_h(fmads_upload_url_for($ad['video_path'])) ?>"></video>
+                        <?php else: ?>
+                            <img src="<?= fmads_h(fmads_image_url($ad['image_path'])) ?>"
+                                 alt="<?= fmads_h($ad['alt_text']) ?>">
+                        <?php endif; ?>
                     </a>
                 </p>
                 <p><a href="<?= fmads_h(fmads_url('ad', array('id' => (int)$ad['id']))) ?>">See this ad full size</a></p>

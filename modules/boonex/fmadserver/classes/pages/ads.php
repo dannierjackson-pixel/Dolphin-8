@@ -81,7 +81,10 @@ $sql = "SELECT a.id,
                a.name,
                a.zone,
                a.status,
+               a.ad_type,
                a.image_path,
+               a.video_path,
+               a.duration_seconds,
                a.alt_text,
                a.created_at,
                a.updated_at,
@@ -96,7 +99,8 @@ $sql = "SELECT a.id,
         JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
         LEFT JOIN `bx_fmadserver_ad_events` AS e ON e.ad_id = a.id
         {$sqlWhere}
-        GROUP BY a.id, a.name, a.zone, a.status, a.image_path, a.alt_text,
+        GROUP BY a.id, a.name, a.zone, a.status, a.ad_type, a.image_path,
+                 a.video_path, a.duration_seconds, a.alt_text,
                  a.created_at, a.updated_at, u.id, u.display_name, u.email
         ORDER BY a.created_at DESC, a.id DESC
         LIMIT 200";
@@ -174,7 +178,7 @@ fmads_page_start();
         <table>
             <thead>
                 <tr>
-                    <th>Image</th>
+                    <th>Media</th>
                     <th>Ad</th>
                     <th>Zone</th>
                     <?php if ($isAdmin && $ownerFilter < 1): ?>
@@ -192,15 +196,23 @@ fmads_page_start();
                     <tr>
                         <td class="thumb-cell">
                             <a href="<?= fmads_h(fmads_url('ad', array('id' => (int)$ad['id']))) ?>">
-                                <img class="ad-thumb"
-                                     src="<?= fmads_h(fmads_image_url($ad['image_path'])) ?>"
-                                     alt="<?= fmads_h($ad['alt_text']) ?>">
+                                <?php if (($ad['ad_type'] ?? 'image') === 'video'): ?>
+                                    <video class="ad-thumb" muted playsinline preload="metadata"
+                                           src="<?= fmads_h(fmads_upload_url_for($ad['video_path'])) ?>"></video>
+                                <?php else: ?>
+                                    <img class="ad-thumb"
+                                         src="<?= fmads_h(fmads_image_url($ad['image_path'])) ?>"
+                                         alt="<?= fmads_h($ad['alt_text']) ?>">
+                                <?php endif; ?>
                             </a>
                         </td>
                         <td>
                             <a href="<?= fmads_h(fmads_url('ad', array('id' => (int)$ad['id']))) ?>">
                                 <?= fmads_h($ad['name']) ?>
                             </a>
+                            <?php if (($ad['ad_type'] ?? 'image') === 'video'): ?>
+                                <div class="note">Video, <?= (int)$ad['duration_seconds'] ?>s</div>
+                            <?php endif; ?>
                         </td>
                         <td><?= fmads_h($ad['zone']) ?></td>
                         <?php if ($isAdmin && $ownerFilter < 1): ?>

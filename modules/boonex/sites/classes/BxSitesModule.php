@@ -608,7 +608,7 @@ class BxSitesModule extends BxDolTwigModule
                 'content' => $sCss . $this->_oTemplate->parseHtmlByName('modules/boonex/wall/|timeline_post_twig_grouped.html', array(
 	            	'mod_prefix' => $sCssPrefix,
 					'mod_icon' => 'link',
-	                'cpt_user_name' => $sOwner,
+	                'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
 	                'cpt_added_new' => _t('_bx_sites_wall_added_new_items', $iItems),
 	                'bx_repeat:items' => $aTmplItems,
 	                'post_id' => $aEvent['id']
@@ -628,7 +628,7 @@ class BxSitesModule extends BxDolTwigModule
             'content' => $sCss . $this->_oTemplate->parseHtmlByName('modules/boonex/wall/|timeline_post_twig.html', array(
         		'mod_prefix' => $sCssPrefix,
 				'mod_icon' => 'link',
-                'cpt_user_name' => $sOwner,
+                'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
                 'cpt_added_new' => _t('_bx_sites_wall_added_new'),
                 'cpt_object' => $sTxtWallObject,
                 'cpt_item_url' => $sBaseUrl . $aItem['entryUri'],
@@ -722,7 +722,7 @@ class BxSitesModule extends BxDolTwigModule
             $aResult['content'] = $sCss . $this->_oTemplate->parseHtmlByName('wall_outline_grouped.html', array(
                 'mod_prefix' => $this->_sPrefix,
                 'mod_icon' => $sIcon,
-                'user_name' => $sOwner,
+                'user_name' => $sOwner . getBrandBadge($iOwner),
                 'user_link' => $sOwnerLink,
                 'bx_repeat:items' => $aTmplItems,
                 'album_url' => '',
@@ -744,7 +744,7 @@ class BxSitesModule extends BxDolTwigModule
         $aResult['content'] =  $sCss . $this->_oTemplate->parseHtmlByName('wall_outline.html', array_merge($aTmplItem, array(
             'mod_prefix' => $this->_sPrefix,
             'mod_icon' => $sIcon,
-            'user_name' => $sOwner,
+            'user_name' => $sOwner . getBrandBadge($iOwner),
             'user_link' => $sOwnerLink,
             'item_page' => $aItem[$this->_oDb->_sFieldUri],
             'item_title' => $aItem[$this->_oDb->_sFieldTitle],
@@ -811,7 +811,7 @@ class BxSitesModule extends BxDolTwigModule
             'description' => $aComment['cmt_text'],
             'content' => $sCss . $this->_oTemplate->parseHtmlByName('modules/boonex/wall/|timeline_comment.html', array(
         		'mod_prefix' => $sCssPrefix,
-	            'cpt_user_name' => $sOwner,
+	            'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
 	            'cpt_added_new' => _t('_bx_sites_wall_added_new_comment'),
 	            'cpt_object' => $sTextWallObject,
 	            'cpt_item_url' => $sBaseUrl . $aItem['entryUri'],
@@ -873,7 +873,7 @@ class BxSitesModule extends BxDolTwigModule
             'description' => $aComment['cmt_text'],
             'content' => $sCss . $this->_oTemplate->parseHtmlByName('modules/boonex/wall/|timeline_comment.html', array(
         		'mod_prefix' => str_replace('_', '-', $this->_sPrefix),
-	            'cpt_user_name' => $sOwner,
+	            'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
 	            'cpt_added_new' => _t('_bx_sites_wall_added_new_comment'),
 	            'cpt_object' => $sTextWallObject,
 	            'cpt_item_url' => $sBaseUrl . $aItem['entryUri'],

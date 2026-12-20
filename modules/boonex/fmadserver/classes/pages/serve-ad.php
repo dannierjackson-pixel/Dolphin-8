@@ -4,6 +4,7 @@
  * Select and display one active ad for a zone (intended for use inside an iframe).
  *
  * Usage: modules/?r=fmadserver/serveAd&zone=sidebar
+ *        modules/?r=fmadserver/serveAd&zone=video&overlay=1
  *
  * Developer: Dannie Jackson  Copyright 2026 All Rights Reserved
  * Dolphin 8 module integration. Authorized for Dolphin 8.
@@ -12,19 +13,25 @@
 $pdo = fmads_pdo();
 
 $zone = (string)($_GET['zone'] ?? '');
+$isOverlay = ($zone === 'video' && (string)($_GET['overlay'] ?? '') === '1');
 
 if (!in_array($zone, fmads_zones(), true)) {
     http_response_code(400);
     exit('Invalid zone.');
 }
 
+$isVideoZone = ($zone === 'video');
+
+if ($isOverlay) {
+    header('Cache-Control: no-store, no-cache, must-revalidate');
+}
+
 $pricing   = fmads_pricing($pdo);
 $freeLimit = max(0, (int)$pricing['free_impressions']);
-$cpmCents  = max(0, (int)$pricing['cpm_cents']);
-$hasPrices = ($cpmCents > 0 || (int)$pricing['cpc_cents'] > 0);
 
 $stmt = $pdo->prepare(
-    "SELECT a.id, a.owner_user_id, a.image_path, a.alt_text,
+    "SELECT a.id, a.owner_user_id, a.ad_type, a.image_path, a.video_path,
+            a.duration_seconds, a.alt_text,
             (SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
               WHERE e.ad_id = a.id AND e.event_type = 'impression') AS impression_count,
             COALESCE((SELECT SUM(w.amount_cents) FROM `bx_fmadserver_wallet_transactions` AS w
@@ -40,21 +47,58 @@ $rows = $stmt->fetchAll();
 
 $eligible = array();
 foreach ($rows as $row) {
+    $adType = (string)($row['ad_type'] ?? 'image');
+    if ($isVideoZone) {
+        if ($adType !== 'video' || (string)$row['video_path'] === '')
+            continue;
+    } else {
+        if ($adType !== 'image' || (string)$row['image_path'] === '')
+            continue;
+    }
+
+    $rates = fmads_ad_rates($pricing, $adType);
+    $hasPrices = ($rates['cpm_cents'] > 0 || $rates['cpc_cents'] > 0);
+
     if ($hasPrices
         && (int)$row['impression_count'] >= $freeLimit
         && (int)$row['balance_cents'] <= 0
     ) {
         continue;
     }
+    $row['rates'] = $rates;
     $eligible[] = $row;
 }
 
 if ($eligible === array()) {
+    if ($isOverlay) {
+        header('Content-Type: text/html; charset=utf-8');
+        ?>
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Advertisement</title></head>
+<body style="margin:0;background:transparent;">
+<script>
+(function () {
+    var frame = window.frameElement;
+    var slot = frame && frame.closest ? frame.closest('.fmads-video-ad-slot') : null;
+    if (slot && slot.parentNode)
+        slot.parentNode.removeChild(slot);
+})();
+</script>
+</body>
+</html>
+<?php
+        exit;
+    }
+
     http_response_code(204);
     exit;
 }
 
 $ad = $eligible[random_int(0, count($eligible) - 1)];
+$adType = (string)$ad['ad_type'];
+$rates = $ad['rates'];
+$cpmCents = (int)$rates['cpm_cents'];
 
 try {
     $event = $pdo->prepare(
@@ -75,7 +119,8 @@ if ($cpmCents > 0) {
                 $pdo,
                 (int)$ad['owner_user_id'],
                 $cpmCents,
-                '1,000 impressions on ad #' . (int)$ad['id']
+                ($adType === 'video' ? 'Video: ' : '')
+                    . '1,000 impressions on ad #' . (int)$ad['id']
             );
         } catch (Throwable $e) {
             error_log('Impression charge failed: ' . $e->getMessage());
@@ -83,8 +128,86 @@ if ($cpmCents > 0) {
     }
 }
 
-$imageUrl = fmads_image_url($ad['image_path']);
 $clickUrl = fmads_click_url((int)$ad['id']);
+
+if ($adType === 'video') {
+    $videoUrl = fmads_upload_url_for($ad['video_path']);
+    $duration = max(1, (int)$ad['duration_seconds']);
+    header('Content-Type: text/html; charset=utf-8');
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Video advertisement</title>
+    <style>
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: transparent; overflow: hidden; }
+        .fmads-video-overlay { position: relative; width: 100%; height: 100%; background: #000; }
+        .fmads-video-link { display: block; width: 100%; height: 100%; }
+        .fmads-video-link video { display: block; width: 100%; height: 100%; object-fit: contain; background: #000; cursor: pointer; }
+        .fmads-video-skip { position: absolute; top: 8px; right: 8px; z-index: 3; padding: 4px 10px; border: 1px solid rgba(255,255,255,.7); border-radius: 4px; background: rgba(0,0,0,.6); color: #fff; font: 12px/1.4 Arial, sans-serif; cursor: pointer; }
+        .fmads-video-tag { position: absolute; left: 8px; bottom: 8px; z-index: 3; padding: 2px 6px; border-radius: 3px; background: rgba(0,0,0,.6); color: #fff; font: 11px/1.4 Arial, sans-serif; pointer-events: none; }
+    </style>
+</head>
+<body>
+    <div class="fmads-video-overlay">
+        <a class="fmads-video-link" href="<?= fmads_h($clickUrl) ?>"
+           target="_blank" rel="noopener noreferrer nofollow">
+            <video id="fmads-video" autoplay muted playsinline preload="auto"
+                   data-duration="<?= (int)$ad['duration_seconds'] ?>">
+                <source src="<?= fmads_h($videoUrl) ?>" type="<?= substr($videoUrl, -5) === '.webm' ? 'video/webm' : 'video/mp4' ?>">
+            </video>
+        </a>
+        <span class="fmads-video-tag">Ad</span>
+        <button type="button" class="fmads-video-skip" id="fmads-skip">Skip</button>
+    </div>
+    <script>
+    (function () {
+        var frame = window.frameElement;
+        var slot = frame && frame.closest ? frame.closest('.fmads-video-ad-slot') : null;
+
+        function closeSlot() {
+            if (slot && slot.parentNode)
+                slot.parentNode.removeChild(slot);
+        }
+
+        var video = document.getElementById('fmads-video');
+        var skip = document.getElementById('fmads-skip');
+
+        if (skip)
+            skip.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); closeSlot(); });
+
+        if (video) {
+            video.addEventListener('ended', closeSlot);
+            video.addEventListener('error', closeSlot);
+
+            function start() {
+                if (typeof video.play !== 'function')
+                    return;
+                var play = video.play();
+                if (play && typeof play.catch === 'function')
+                    play.catch(function () { /* Browser blocked autoplay: show first frame. */ });
+            }
+
+            if (video.readyState >= 2)
+                start();
+            else
+                video.addEventListener('loadeddata', start);
+
+            var source = video.querySelector('source');
+            if (source)
+                source.addEventListener('error', closeSlot);
+        }
+    })();
+    </script>
+</body>
+</html>
+<?php
+    exit;
+}
+
+$imageUrl = fmads_image_url($ad['image_path']);
 ?>
 <!doctype html>
 <html lang="en">

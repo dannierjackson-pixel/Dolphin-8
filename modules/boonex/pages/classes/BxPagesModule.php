@@ -11,6 +11,8 @@ require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolModule.php');
 /**
  * Pages module.
  * A member can have ONE business page and any number of band pages.
+ * Brand Pro members with the "brand unlimited pages" permission can have
+ * more than one business page.
  * The Pages menu item shows the business pages.
  * The Bands menu item under Pages shows the band pages.
  */
@@ -63,12 +65,80 @@ class BxPagesModule extends BxDolModule
         if (!$sUnits)
             $sUnits = MsgBox(_t('_bx_pages_empty_my'));
 
-        $sAdd = '<a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_addUrl('business') . '">' . _t('_bx_pages_add') . '</a>';
+        if (is_brand_account(getLoggedId()))
+            $sAdd = '<a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_addUrl('business') . '">' . _t('_bx_pages_add') . '</a>';
+        else
+            $sAdd = '<a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_addUrl('band') . '">' . _t('_bx_pages_add_band') . '</a>';
+
+        if ($this->_isBrandPermissionAllowed(getLoggedId(), 'brand analytics'))
+            $sAdd .= ' <a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_analyticsUrl() . '">' . _t('_bx_pages_analytics') . '</a>';
 
         $sContent = $this->_oTemplate->parseHtmlByName('list.html', array(
             'add' => $sAdd,
             'units' => $sUnits,
         ));
+
+        $this->_oTemplate->addCss('pages.css');
+        $this->_oTemplate->defaultPage($sTitle, DesignBoxContent($sTitle, $sContent));
+    }
+
+    /**
+     * Show Brand Pro analytics for the pages of the logged in member.
+     */
+    function actionAnalytics()
+    {
+        $sTitle = _t('_bx_pages_analytics_title');
+
+        if (!isLogged()) {
+            $this->_oTemplate->defaultPage($sTitle, MsgBox(_t('_bx_pages_login')));
+            return;
+        }
+
+        $iOwner = getLoggedId();
+        if (!$this->_isBrandPermissionAllowed($iOwner, 'brand analytics')) {
+            $this->_oTemplate->defaultPage($sTitle, DesignBoxContent($sTitle, MsgBox(_t('_bx_pages_analytics_denied'))));
+            return;
+        }
+
+        $aPages = $this->_oDb->getOwnerPages($iOwner);
+        $iTotalViews = $iTotalFollowers = $iTotalPosts = 0;
+        $sRows = '';
+
+        foreach ($aPages as $aPage) {
+            $iViews = (int)$aPage['Views'];
+            $iFollowers = $this->_oDb->getFollowersCount((int)$aPage['ID']);
+            $iPosts = $this->_oDb->getPostsCount((int)$aPage['ID']);
+
+            $iTotalViews += $iViews;
+            $iTotalFollowers += $iFollowers;
+            $iTotalPosts += $iPosts;
+
+            $sRows .= '<tr>'
+                . '<td><a href="' . $this->_viewUrl((int)$aPage['ID']) . '">' . htmlspecialchars_adv($aPage['Title']) . '</a></td>'
+                . '<td>' . _t($aPage['Kind'] == 'band' ? '_bx_pages_kind_band' : '_bx_pages_kind_business') . '</td>'
+                . '<td>' . $iViews . '</td>'
+                . '<td>' . $iFollowers . '</td>'
+                . '<td>' . $iPosts . '</td>'
+                . '</tr>';
+        }
+
+        if (!$sRows) {
+            $sContent = MsgBox(_t('_bx_pages_analytics_empty'));
+        } else {
+            $sContent = '<div class="bx-pages-analytics-totals">'
+                . '<div class="bx-pages-analytics-total"><span>' . _t('_bx_pages_analytics_pages') . '</span><strong>' . count($aPages) . '</strong></div>'
+                . '<div class="bx-pages-analytics-total"><span>' . _t('_bx_pages_analytics_views') . '</span><strong>' . $iTotalViews . '</strong></div>'
+                . '<div class="bx-pages-analytics-total"><span>' . _t('_bx_pages_analytics_followers') . '</span><strong>' . $iTotalFollowers . '</strong></div>'
+                . '<div class="bx-pages-analytics-total"><span>' . _t('_bx_pages_analytics_posts') . '</span><strong>' . $iTotalPosts . '</strong></div>'
+                . '</div>'
+                . '<table class="bx-pages-analytics-table"><thead><tr>'
+                . '<th>' . _t('_bx_pages_title') . '</th>'
+                . '<th>' . _t('_bx_pages_kind') . '</th>'
+                . '<th>' . _t('_bx_pages_analytics_views') . '</th>'
+                . '<th>' . _t('_bx_pages_analytics_followers') . '</th>'
+                . '<th>' . _t('_bx_pages_analytics_posts') . '</th>'
+                . '</tr></thead><tbody>' . $sRows . '</tbody></table>';
+        }
 
         $this->_oTemplate->addCss('pages.css');
         $this->_oTemplate->defaultPage($sTitle, DesignBoxContent($sTitle, $sContent));
@@ -154,8 +224,21 @@ class BxPagesModule extends BxDolModule
 
         $sKind = $iId ? ($aPage['Kind'] == 'band' ? 'band' : 'business') : (bx_get('kind') == 'band' ? 'band' : 'business');
 
-        //--- One business page for each member.
-        if (!$iId && $sKind == 'business' && $this->_oDb->getOwnerPagesCount($iOwner, 'business') > 0) {
+        //--- Business pages are only for Brand accounts.
+        if (!$iId && $sKind == 'business' && !is_brand_account($iOwner)) {
+            $sContent = MsgBox(_t('_bx_pages_brand_only'));
+            $sContent .= '<div class="bx-def-margin-sec-top"><a class="bx-btn bx-btn-small" href="' . $this->_addUrl('band') . '">' . _t('_bx_pages_add_band') . '</a> <a class="bx-btn bx-btn-small" href="' . BX_DOL_URL_ROOT . 'pedit.php">' . _t('_bx_pages_edit_profile') . '</a></div>';
+            $this->_oTemplate->defaultPage(_t('_bx_pages_add'), DesignBoxContent(_t('_bx_pages_add'), $sContent));
+            return;
+        }
+
+        if ($iId && $sKind == 'business' && !is_brand_account((int)$aPage['Owner']) && !isAdmin()) {
+            $this->_oTemplate->defaultPage(_t('_bx_pages_edit'), MsgBox(_t('_bx_pages_brand_only')));
+            return;
+        }
+
+        //--- One business page for each member, unless Brand Pro has the unlimited permission.
+        if (!$iId && $sKind == 'business' && !$this->_isBrandPermissionAllowed($iOwner, 'brand unlimited pages') && $this->_oDb->getOwnerPagesCount($iOwner, 'business') > 0) {
             $aHave = $this->_oDb->getOwnerPage($iOwner, 'business');
             $sContent = MsgBox(_t('_bx_pages_one_business'));
             if (!empty($aHave['ID']))
@@ -164,7 +247,7 @@ class BxPagesModule extends BxDolModule
             return;
         }
 
-        $sTitle = $iId ? _t('_bx_pages_edit') : _t('_bx_pages_add');
+        $sTitle = $iId ? _t('_bx_pages_edit') : (is_brand_account($iOwner) ? _t('_bx_pages_add') : _t('_bx_pages_add_band'));
 
         bx_import('BxTemplFormView');
 
@@ -186,14 +269,15 @@ class BxPagesModule extends BxDolModule
 
         //--- The kind is chosen once, when the page is made.
         if (!$iId) {
+            $aKinds = array('band' => _t('_bx_pages_kind_band'));
+            if (is_brand_account($iOwner))
+                $aKinds = array('business' => _t('_bx_pages_kind_business'), 'band' => _t('_bx_pages_kind_band'));
+
             $aInputs['Kind'] = array(
                 'type' => 'select',
                 'name' => 'Kind',
                 'caption' => _t('_bx_pages_kind'),
-                'values' => array(
-                    'business' => _t('_bx_pages_kind_business'),
-                    'band' => _t('_bx_pages_kind_band'),
-                ),
+                'values' => $aKinds,
                 'value' => $sKind,
                 'required' => true,
                 'db' => array('pass' => 'Xss', 'params' => array()),
@@ -549,13 +633,14 @@ class BxPagesModule extends BxDolModule
         if (!isLogged())
             return '';
 
+        $bBrand = is_brand_account(getLoggedId());
         $oMemberMenu = bx_instance('BxDolMemberMenu');
         $aLinkInfo = array(
             'item_img_src' => $sIcon,
             'item_img_alt' => _t('_bx_pages'),
-            'item_link'    => $this->_addUrl('business'),
+            'item_link'    => $this->_addUrl($bBrand ? 'business' : 'band'),
             'item_onclick' => null,
-            'item_title'   => _t('_bx_pages_menu_add'),
+            'item_title'   => $bBrand ? _t('_bx_pages_menu_add') : _t('_bx_pages_menu_add_band'),
             'extra_info'   => '',
         );
 
@@ -580,8 +665,14 @@ class BxPagesModule extends BxDolModule
             $sUnits = MsgBox(_t('_bx_pages_empty'));
 
         $sAdd = '';
-        if (isLogged())
-            $sAdd = '<a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_addUrl($sKind) . '">' . _t('_bx_pages_add') . '</a>';
+        if (isLogged()) {
+            if ($sKind == 'band')
+                $sAdd = '<a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_addUrl('band') . '">' . _t('_bx_pages_add_band') . '</a>';
+            elseif (is_brand_account(getLoggedId()))
+                $sAdd = '<a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_addUrl('business') . '">' . _t('_bx_pages_add') . '</a>';
+            else
+                $sAdd = '<div class="bx-def-font-small bx-def-font-grayed bx-def-margin-sec-bottom">' . _t('_bx_pages_brand_only') . '</div>';
+        }
 
         $sTitle = _t($sKind == 'band' ? '_bx_pages_all_bands' : '_bx_pages_all_business');
         $sContent = $this->_oTemplate->parseHtmlByName('list.html', array(
@@ -623,7 +714,7 @@ class BxPagesModule extends BxDolModule
         foreach ($aPosts as $aPost) {
             $sPosts .= '<div class="bx-pages-post">'
                 . '<div class="bx-pages-post-meta bx-def-font-small">'
-                . '<a href="' . bx_html_attribute(getProfileLink((int)$aPost['Author'])) . '">' . htmlspecialchars_adv(getNickName((int)$aPost['Author'])) . '</a>'
+                . '<a href="' . bx_html_attribute(getProfileLink((int)$aPost['Author'])) . '">' . htmlspecialchars_adv(getNickName((int)$aPost['Author'])) . '</a>' . getBrandBadge((int)$aPost['Author'])
                 . '<span class="sys-bullet"></span>' . defineTimeInterval((int)$aPost['Date'])
                 . '</div>'
                 . '<div class="bx-pages-post-text">' . wrap_responsive_iframes(process_html_output($aPost['Content'])) . '</div>'
@@ -803,6 +894,34 @@ class BxPagesModule extends BxDolModule
     }
 
     /**
+     * Find the ID of a membership action by its name.
+     * @return int action ID, or 0 when the action is missing
+     */
+    function _getActionId($sName)
+    {
+        return (int)$this->_oDb->getOne("SELECT `ID` FROM `sys_acl_actions` WHERE `Name` = ? LIMIT 1", array($sName));
+    }
+
+    /**
+     * True when the member is a Brand account and the membership
+     * level has the given brand-only action.
+     */
+    function _isBrandPermissionAllowed($iOwner, $sActionName)
+    {
+        $iOwner = (int)$iOwner;
+        if ($iOwner <= 0 || !is_brand_account($iOwner))
+            return false;
+
+        $iActionId = $this->_getActionId($sActionName);
+        if (!$iActionId)
+            return false;
+
+        require_once(BX_DIRECTORY_PATH_INC . 'membership_levels.inc.php');
+        $aCheck = checkAction($iOwner, $iActionId);
+        return $aCheck[CHECK_ACTION_RESULT] == CHECK_ACTION_RESULT_ALLOWED;
+    }
+
+    /**
      * True when the logged in member owns the page.
      */
     function _isOwner($aPage)
@@ -894,5 +1013,10 @@ class BxPagesModule extends BxDolModule
     function _addUrl($sKind = 'business')
     {
         return $this->_baseUrl() . 'edit/?kind=' . ($sKind == 'band' ? 'band' : 'business');
+    }
+
+    function _analyticsUrl()
+    {
+        return $this->_baseUrl() . 'analytics';
     }
 }

@@ -1655,6 +1655,12 @@ EOF;
 
         }
 
+        if (in_array($aItem['Name'], array('BrandName', 'BrandCategory', 'BrandWebsite', 'BrandAbout'))) {
+            if (!isset($aInput['tr_attrs']) || !is_array($aInput['tr_attrs']))
+                $aInput['tr_attrs'] = array();
+            $aInput['tr_attrs']['class'] = trim((isset($aInput['tr_attrs']['class']) ? $aInput['tr_attrs']['class'] . ' ' : '') . 'bx-account-brand-field');
+        }
+
         return $aInput;
     }
 
@@ -1798,6 +1804,12 @@ EOF;
                 'style' => 'display: ' . ($bCouple ? 'table-row' : 'none'),
             );
 
+        }
+
+        if (in_array($aItem['Name'], array('BrandName', 'BrandCategory', 'BrandWebsite', 'BrandAbout'))) {
+            if (!isset($aInput['tr_attrs']) || !is_array($aInput['tr_attrs']))
+                $aInput['tr_attrs'] = array();
+            $aInput['tr_attrs']['class'] = trim((isset($aInput['tr_attrs']['class']) ? $aInput['tr_attrs']['class'] . ' ' : '') . 'bx-account-brand-field');
         }
 
         return $aInput;

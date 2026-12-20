@@ -70,6 +70,22 @@ $aLangContent = array(
     '_bx_pages_login' => 'Please log in to work with pages.',
     '_bx_pages_no_rights' => 'You can not change this page.',
     '_bx_pages_one_business' => 'You already have a business page. A member can have one business page.',
+    '_bx_pages_brand_only' => 'Business pages are only for Brand accounts. Switch to Brand in Edit Profile.',
+    '_bx_pages_add_band' => 'Create a Band Page',
+    '_bx_pages_menu_add_band' => 'Add Band Page',
+    '_bx_pages_edit_profile' => 'Edit Profile',
+
+    //--- Brand Pro
+    '_bx_pages_analytics' => 'Analytics',
+    '_bx_pages_analytics_title' => 'Brand Analytics',
+    '_bx_pages_analytics_denied' => 'Brand analytics is available for Brand Pro members only.',
+    '_bx_pages_analytics_empty' => 'You have no pages yet.',
+    '_bx_pages_analytics_pages' => 'Pages',
+    '_bx_pages_analytics_views' => 'Views',
+    '_bx_pages_analytics_followers' => 'Followers',
+    '_bx_pages_analytics_posts' => 'Posts',
+    '_mma_brand_analytics' => 'brand analytics',
+    '_mma_brand_unlimited_pages' => 'brand unlimited pages',
 
     //--- Page Builder
     '_bx_pages_builder_business' => 'Business Page',

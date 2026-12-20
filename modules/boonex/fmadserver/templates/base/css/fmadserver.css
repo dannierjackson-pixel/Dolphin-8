@@ -376,7 +376,8 @@
     margin-top: 0;
 }
 
-.bx-fmadserver article img {
+.bx-fmadserver article img,
+.bx-fmadserver article video {
     max-width: 300px;
     max-height: 180px;
     object-fit: contain;
@@ -408,6 +409,12 @@
 
 .bx-fmadserver .ad-preview-sm {
     max-height: 220px;
+}
+
+.bx-fmadserver video.ad-preview,
+.bx-fmadserver video.ad-thumb {
+    object-fit: contain;
+    background: #000;
 }
 
 .bx-fmadserver .thumb-cell {

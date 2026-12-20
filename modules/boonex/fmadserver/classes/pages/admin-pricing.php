@@ -1,7 +1,7 @@
 <?php
 /**
  * Family Market CMS - Client Ad Server
- * Admin: set the ad prices.
+ * Admin: set the ad prices for image ads and video ads.
  *
  * - Price per click.
  * - Price per 1,000 impressions.
@@ -18,20 +18,26 @@ $pricing = fmads_pricing($pdo);
 $error   = '';
 $message = ($_GET['saved'] ?? '') === '1' ? 'Prices saved.' : '';
 
-$cpcText  = fmads_dollars($pricing['cpc_cents']);
-$cpmText  = fmads_dollars($pricing['cpm_cents']);
-$freeText = (string)(int)$pricing['free_impressions'];
+$cpcText      = fmads_dollars($pricing['cpc_cents']);
+$cpmText      = fmads_dollars($pricing['cpm_cents']);
+$videoCpcText = fmads_dollars($pricing['video_cpc_cents']);
+$videoCpmText = fmads_dollars($pricing['video_cpm_cents']);
+$freeText     = (string)(int)$pricing['free_impressions'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!fmads_verify_csrf($_POST['csrf'] ?? null)) {
         $error = 'Please reload the page and try again.';
     } else {
-        $cpcText  = trim((string)($_POST['cpc'] ?? ''));
-        $cpmText  = trim((string)($_POST['cpm'] ?? ''));
-        $freeText = trim((string)($_POST['free_impressions'] ?? ''));
+        $cpcText      = trim((string)($_POST['cpc'] ?? ''));
+        $cpmText      = trim((string)($_POST['cpm'] ?? ''));
+        $videoCpcText = trim((string)($_POST['video_cpc'] ?? ''));
+        $videoCpmText = trim((string)($_POST['video_cpm'] ?? ''));
+        $freeText     = trim((string)($_POST['free_impressions'] ?? ''));
 
-        $cpcCents  = fmads_dollars_to_cents($cpcText);
-        $cpmCents  = fmads_dollars_to_cents($cpmText);
+        $cpcCents      = fmads_dollars_to_cents($cpcText);
+        $cpmCents      = fmads_dollars_to_cents($cpmText);
+        $videoCpcCents = fmads_dollars_to_cents($videoCpcText);
+        $videoCpmCents = fmads_dollars_to_cents($videoCpmText);
         $freeCount = filter_var(
             $freeText,
             FILTER_VALIDATE_INT,
@@ -39,14 +45,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         );
 
         if ($cpcCents === null) {
-            $error = 'Enter a click price from 0.00 to 1000.00.';
+            $error = 'Enter an image click price from 0.00 to 1000.00.';
         } elseif ($cpmCents === null) {
-            $error = 'Enter an impressions price from 0.00 to 1000.00.';
+            $error = 'Enter an image impressions price from 0.00 to 1000.00.';
+        } elseif ($videoCpcCents === null) {
+            $error = 'Enter a video click price from 0.00 to 1000.00.';
+        } elseif ($videoCpmCents === null) {
+            $error = 'Enter a video impressions price from 0.00 to 1000.00.';
         } elseif ($freeCount === false) {
             $error = 'Enter a free impression number from 0 to 1000000.';
         } else {
             try {
-                fmads_save_pricing($pdo, $cpcCents, $cpmCents, (int)$freeCount);
+                fmads_save_pricing(
+                    $pdo,
+                    $cpcCents,
+                    $cpmCents,
+                    (int)$freeCount,
+                    $videoCpcCents,
+                    $videoCpmCents
+                );
 
                 header('Location: ' . fmads_url('adminPricing', array('saved' => 1)));
                 exit;
@@ -66,6 +83,7 @@ fmads_page_start();
     <h1>Ad prices</h1>
     <p class="note">
         Set 0.00 to give that part away free. Prices are charged to the advertiser wallet.
+        Image ads and video ads have separate prices.
     </p>
 
     <?php if ($message !== ''): ?>
@@ -88,6 +106,8 @@ fmads_page_start();
         <p class="note">After this many views, a paid ad starts to cost money.
             Use a limit so free impressions do not run forever.</p>
 
+        <h2>Image ads</h2>
+
         <label for="cpm">Price for 1,000 impressions ($)</label>
         <input id="cpm" type="text" name="cpm" inputmode="decimal" required
                value="<?= fmads_h($cpmText) ?>">
@@ -98,6 +118,19 @@ fmads_page_start();
         <input id="cpc" type="text" name="cpc" inputmode="decimal" required
                value="<?= fmads_h($cpcText) ?>">
         <p class="note">0.00 means clicks are free.</p>
+
+        <h2>Video ads</h2>
+
+        <label for="video_cpm">Price for 1,000 impressions ($)</label>
+        <input id="video_cpm" type="text" name="video_cpm" inputmode="decimal" required
+               value="<?= fmads_h($videoCpmText) ?>">
+        <p class="note">Video ads play over 16:9 embedded videos. Their impressions
+            can have a different price from image ads.</p>
+
+        <label for="video_cpc">Price for each click ($)</label>
+        <input id="video_cpc" type="text" name="video_cpc" inputmode="decimal" required
+               value="<?= fmads_h($videoCpcText) ?>">
+        <p class="note">0.00 means video clicks are free.</p>
 
         <button type="submit">Save prices</button>
     </form>

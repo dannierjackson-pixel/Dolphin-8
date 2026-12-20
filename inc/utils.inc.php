@@ -848,6 +848,14 @@ function wrap_responsive_iframes($sHtml)
     foreach ($oRoot->childNodes as $oChild)
         $sResult .= $oDoc->saveHTML($oChild);
 
+    if (strpos($sResult, 'video-container') !== false) {
+        if (!class_exists('BxDolModule'))
+            require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolModule.php');
+        $oAdModule = class_exists('BxDolModule') ? BxDolModule::getInstance('BxFmadserverModule') : null;
+        if ($oAdModule && function_exists('fmads_video_ads_apply'))
+            $sResult = fmads_video_ads_apply($sResult);
+    }
+
     return $sResult;
 }
 

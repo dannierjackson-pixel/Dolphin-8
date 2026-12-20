@@ -14,6 +14,7 @@ $stmt = $pdo->prepare(
     "SELECT
          a.id,
          a.name,
+         a.ad_type,
          a.zone,
          a.status,
          a.created_at,
@@ -24,7 +25,7 @@ $stmt = $pdo->prepare(
      FROM `bx_fmadserver_ads` AS a
      LEFT JOIN `bx_fmadserver_ad_events` AS e ON e.ad_id = a.id
      WHERE a.owner_user_id = :owner_id
-     GROUP BY a.id, a.name, a.zone, a.status, a.created_at
+     GROUP BY a.id, a.name, a.ad_type, a.zone, a.status, a.created_at
      ORDER BY a.created_at DESC"
 );
 $stmt->execute(array('owner_id' => $user['id']));
@@ -71,6 +72,7 @@ fmads_page_start();
             <thead>
                 <tr>
                     <th>Name</th>
+                    <th>Type</th>
                     <th>Zone</th>
                     <th>Status</th>
                     <th>Impressions</th>
@@ -83,6 +85,7 @@ fmads_page_start();
                 <?php foreach ($ads as $ad): ?>
                     <tr>
                         <td><?= fmads_h($ad['name']) ?></td>
+                        <td><?= ($ad['ad_type'] ?? 'image') === 'video' ? 'Video' : 'Image' ?></td>
                         <td><?= fmads_h($ad['zone']) ?></td>
                         <td class="status-<?= fmads_h($ad['status']) ?>">
                             <?= fmads_h($ad['status']) ?>

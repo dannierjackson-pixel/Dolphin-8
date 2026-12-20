@@ -78,3 +78,37 @@ function doShowError( eForm, sField, iInd, sError ) {
 
     $Field.parents('.bx-form-element:first').addClass('bx-form-element-error').find('.bx-form-error > [float_info]').attr('float_info', sError);
 }
+
+function bxToggleAccountTypeFields( eSource ) {
+    var $Select = $( eSource );
+    if( !$Select.length )
+        return;
+
+    var sName = $Select.attr( 'name' ) || 'AccountType[0]';
+    var aMatch = sName.match( /\[(\d+)\]/ );
+    var sInd = aMatch ? aMatch[1] : '0';
+    var bBrand = ( $Select.val() === 'brand' );
+    var aFields = [ 'BrandName', 'BrandCategory', 'BrandWebsite', 'BrandAbout' ];
+    var $Form = $Select.closest( 'form' );
+
+    for( var iInd = 0; iInd < aFields.length; iInd++ ) {
+        var $Field = $Form.find( '[name="' + aFields[iInd] + '[' + sInd + ']"]' );
+        var $Rows = $Field.closest( '.bx-form-element' );
+        if( !$Rows.length )
+            $Rows = $Field.closest( 'tr' );
+        if( bBrand )
+            $Rows.show();
+        else
+            $Rows.hide();
+    }
+}
+
+$( function() {
+    $( 'select[name^="AccountType"]' ).each( function() {
+        bxToggleAccountTypeFields( this );
+    });
+
+    $( document ).on( 'change', 'select[name^="AccountType"]', function() {
+        bxToggleAccountTypeFields( this );
+    });
+});

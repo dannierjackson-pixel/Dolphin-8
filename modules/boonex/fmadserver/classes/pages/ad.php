@@ -19,8 +19,9 @@ if (!$adId || $adId < 1)
     fmads_abort(404, 'Ad not found', 'Ad not found.', $user);
 
 $stmt = $pdo->prepare(
-    "SELECT a.id, a.owner_user_id, a.zone, a.name, a.destination_url,
-            a.image_path, a.alt_text, a.status, a.created_at, a.updated_at,
+    "SELECT a.id, a.owner_user_id, a.zone, a.name, a.ad_type, a.destination_url,
+            a.image_path, a.video_path, a.duration_seconds,
+            a.alt_text, a.status, a.created_at, a.updated_at,
             u.display_name, u.email, u.status AS owner_status,
             (SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
               WHERE e.ad_id = a.id AND e.event_type = 'impression') AS impressions,
@@ -55,7 +56,9 @@ if ($ad['status'] === 'pending') {
     $statusNote = 'The advertiser account is suspended, so this ad does not show on the site.';
 }
 
-$imageUrl = fmads_image_url($ad['image_path']);
+$adType   = ($ad['ad_type'] ?? 'image') === 'video' ? 'video' : 'image';
+$imageUrl = $adType === 'image' ? fmads_image_url($ad['image_path']) : '';
+$videoUrl = $adType === 'video' ? fmads_upload_url_for($ad['video_path']) : '';
 
 $pageTitle  = 'Ad: ' . (string)$ad['name'];
 $activePage = 'ads.php';
@@ -81,19 +84,37 @@ fmads_page_start();
 
     <h2>Preview</h2>
     <p>
-        <a href="<?= fmads_h($imageUrl) ?>" target="_blank" rel="noopener noreferrer">
-            <img class="ad-preview" src="<?= fmads_h($imageUrl) ?>"
-                 alt="<?= fmads_h($ad['alt_text']) ?>">
-        </a>
+        <?php if ($adType === 'video'): ?>
+            <video class="ad-preview" controls muted playsinline preload="metadata"
+                   src="<?= fmads_h($videoUrl) ?>"></video>
+        <?php else: ?>
+            <a href="<?= fmads_h($imageUrl) ?>" target="_blank" rel="noopener noreferrer">
+                <img class="ad-preview" src="<?= fmads_h($imageUrl) ?>"
+                     alt="<?= fmads_h($ad['alt_text']) ?>">
+            </a>
+        <?php endif; ?>
     </p>
-    <p class="note"><a href="<?= fmads_h($imageUrl) ?>" target="_blank"
-        rel="noopener noreferrer">Open the image at full size</a></p>
+    <p class="note">
+        <?php if ($adType === 'video'): ?>
+            <a href="<?= fmads_h($videoUrl) ?>" target="_blank" rel="noopener noreferrer">Open the video file</a>
+        <?php else: ?>
+            <a href="<?= fmads_h($imageUrl) ?>" target="_blank" rel="noopener noreferrer">Open the image at full size</a>
+        <?php endif; ?>
+    </p>
 
     <h2>Details</h2>
     <div class="card">
         <dl>
             <dt>Ad name</dt>
             <dd><?= fmads_h($ad['name']) ?></dd>
+
+            <dt>Ad type</dt>
+            <dd><?= $adType === 'video' ? 'Video' : 'Image' ?></dd>
+
+            <?php if ($adType === 'video'): ?>
+                <dt>Video length</dt>
+                <dd><?= (int)$ad['duration_seconds'] ?> seconds</dd>
+            <?php endif; ?>
 
             <dt>Zone</dt>
             <dd><?= fmads_h($ad['zone']) ?></dd>
@@ -150,7 +171,7 @@ fmads_page_start();
 
     <h2>Delete</h2>
     <p class="note">
-        Deleting removes the ad, its image file and its impression / click history.
+        Deleting removes the ad, its media file and its impression / click history.
         This cannot be undone.
     </p>
 
@@ -158,7 +179,7 @@ fmads_page_start();
         <input type="hidden" name="csrf" value="<?= fmads_h(fmads_csrf_token()) ?>">
         <input type="hidden" name="ad_id" value="<?= (int)$ad['id'] ?>">
         <button type="submit"
-            onclick="return confirm('Delete this ad and its image? This cannot be undone.');">
+            onclick="return confirm('Delete this ad and its media? This cannot be undone.');">
             Delete this ad
         </button>
     </form>

@@ -3668,7 +3668,7 @@ EOF;
                 'title' => _t('_bx_ads_wall_added_new_title_items', $sOwner, $iItems),
                 'description' => '',
                 'content' => $sCss . $this->_oTemplate->parseHtmlByName('wall_post_grouped.html', array(
-	                'cpt_user_name' => $sOwner,
+	                'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
 	                'cpt_added_new' => _t('_bx_ads_wall_added_new_items', $iItems),
 	                'bx_repeat:items' => $aTmplItems,
 	                'post_id' => $aEvent['id']
@@ -3688,7 +3688,7 @@ EOF;
             'title' => _t('_bx_ads_wall_added_new_title', $sOwner, $sPostTxt),
             'description' => _t('_bx_ads_wall_added_new_title', $sOwner, $sPostTxt),
             'content' => $sCss . $this->_oTemplate->parseHtmlByName('wall_post.html', array(
-                'cpt_user_name' => $sOwner,
+                'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
                 'cpt_added_new' => _t('_bx_ads_wall_added_new'),
                 'cpt_object' => $sPostTxt,
                 'cpt_item_url' => $aItem['url'],
@@ -3745,7 +3745,7 @@ EOF;
             'title'       => _t('_bx_ads_wall_added_new_title_comment', $sOwner, $sTextWallObject),
             'description' => $aComment['cmt_text'],
             'content'     => $sCss . $this->_oTemplate->parseHtmlByName('wall_post_comment.html', array(
-                    'cpt_user_name'    => $sOwner,
+                    'cpt_user_name'    => $sOwner . getBrandBadge($iOwner),
                     'cpt_added_new'    => _t('_bx_ads_wall_added_new_comment'),
                     'cpt_object'       => $sTextWallObject,
                     'cpt_item_url'     => $aItem['url'],
@@ -3803,7 +3803,7 @@ EOF;
             'title'       => _t('_bx_ads_wall_added_new_title_comment', $sOwner, $sTextWallObject),
             'description' => $aComment['cmt_text'],
             'content'     => $sCss . $this->_oTemplate->parseHtmlByName('wall_post_comment.html', array(
-                    'cpt_user_name'    => $sOwner,
+                    'cpt_user_name'    => $sOwner . getBrandBadge($iOwner),
                     'cpt_added_new'    => _t('_bx_ads_wall_added_new_comment'),
                     'cpt_object'       => $sTextWallObject,
                     'cpt_item_url'     => $aItem['url'],
@@ -3922,7 +3922,7 @@ EOF;
             $aResult['content'] = $sCss . $this->_oTemplate->parseHtmlByName($sTmplName, array(
                     'mod_prefix'         => $sPrefix,
                     'mod_icon'           => 'money',
-                    'user_name'          => $sOwner,
+                    'user_name'          => $sOwner . getBrandBadge($iOwner),
                     'user_link'          => $sOwnerLink,
                     'bx_repeat:items'    => $aTmplItems,
                     'item_comments'      => 0 ? _t('_wall_n_comments', 0) : _t('_wall_no_comments'),
@@ -3942,7 +3942,7 @@ EOF;
         $aResult['content'] = $sCss . $this->_oTemplate->parseHtmlByName($sTmplName, array_merge($aTmplItem, array(
                 'mod_prefix'         => $sPrefix,
                 'mod_icon'           => 'money',
-                'user_name'          => $sOwner,
+                'user_name'          => $sOwner . getBrandBadge($iOwner),
                 'user_link'          => $sOwnerLink,
                 'item_page'          => $aItem['EntryUri'],
                 'item_title'         => $aItem['Subject'],

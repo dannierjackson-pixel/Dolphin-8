@@ -1,3 +1,7 @@
+-- Brand Pro permissions
+DELETE FROM `sys_acl_matrix` WHERE `IDAction` IN (SELECT `ID` FROM `sys_acl_actions` WHERE `Name` IN ('brand analytics', 'brand unlimited pages'));
+DELETE FROM `sys_acl_actions` WHERE `Name` IN ('brand analytics', 'brand unlimited pages');
+
 -- tables
 DROP TABLE IF EXISTS `[db_prefix]main`;
 DROP TABLE IF EXISTS `[db_prefix]posts`;

@@ -127,6 +127,14 @@ class BxPagesDb extends BxDolModuleDb
     }
 
     /**
+     * Count the timeline posts of one page.
+     */
+    function getPostsCount($iPageId)
+    {
+        return (int)$this->getOne("SELECT COUNT(*) FROM `" . BX_PAGES_POSTS_TABLE . "` WHERE `PageID` = ?", array((int)$iPageId));
+    }
+
+    /**
      * Get the last post of one page.
      */
     function getLatestPost($iPageId)

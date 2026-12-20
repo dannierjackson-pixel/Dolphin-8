@@ -472,6 +472,35 @@ function getNickName( $ID = '' )
 }
 
 /*
+ * True when the profile is a Brand account.
+ */
+function is_brand_account($iProfileId)
+{
+    $iProfileId = (int)$iProfileId;
+    if ($iProfileId <= 0)
+        return false;
+
+    static $aCache = array();
+    if (!isset($aCache[$iProfileId])) {
+        $sAccountType = $GLOBALS['MySQL']->getOne("SELECT `AccountType` FROM `Profiles` WHERE `ID`='" . $iProfileId . "' LIMIT 1");
+        $aCache[$iProfileId] = (strtolower((string)$sAccountType) === 'brand');
+    }
+
+    return $aCache[$iProfileId];
+}
+
+/*
+ * Returns the Brand badge HTML for a profile, or an empty string.
+ */
+function getBrandBadge($iProfileId)
+{
+    if (!is_brand_account($iProfileId))
+        return '';
+
+    return '<span class="bx-brand-badge" title="' . bx_html_attribute(_t('_bx_brand_badge_title')) . '">' . _t('_bx_brand_badge') . '</span>';
+}
+
+/*
  * The function returns Password by given ID.
  */
 function getPassword( $ID = '' )
@@ -481,6 +510,14 @@ function getPassword( $ID = '' )
 
     $arr = getProfileInfo( $ID );
     return $arr['Password'];
+}
+
+/*
+ * Returns the nickname with the Brand badge next to it.
+ */
+function getNickNameWithBrandBadge($iProfileId)
+{
+    return getNickName($iProfileId) . getBrandBadge($iProfileId);
 }
 
 function getProfileLink( $iID, $sLinkAdd = '' )

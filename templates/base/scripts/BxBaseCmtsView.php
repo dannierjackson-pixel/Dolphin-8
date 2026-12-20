@@ -255,7 +255,7 @@ class BxBaseCmtsView extends BxDolCmts
     function _getCommentHeadBox (&$a)
     {
         if ($a['cmt_author_id'] && $a['cmt_author_name'])
-            $sAuthor = '<a href="' . getProfileLink($a['cmt_author_id']) . '" class="cmt-author">' . getNickName($a['cmt_author_id']) . '</a>';
+            $sAuthor = '<a href="' . getProfileLink($a['cmt_author_id']) . '" class="cmt-author">' . getNickName($a['cmt_author_id']) . '</a>' . getBrandBadge($a['cmt_author_id']);
         else
             $sAuthor = _t('_Anonymous');
 

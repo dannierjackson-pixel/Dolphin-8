@@ -691,7 +691,7 @@ class BxFilesSearch extends BxTemplSearchResult
             'description' => $aComment['cmt_text'],
             'content' => $sCss . $this->oModule->_oTemplate->parseHtmlByName('modules/boonex/wall/|timeline_comment.html', array(
         		'mod_prefix' => 'bx_files',
-				'cpt_user_name' => $sOwner,
+				'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
 	            'cpt_added_new' => _t('_bx_files_wall_added_new_comment'),
 	            'cpt_object' => $sTextWallObject,
 	            'cpt_item_url' => $aItem['url'],

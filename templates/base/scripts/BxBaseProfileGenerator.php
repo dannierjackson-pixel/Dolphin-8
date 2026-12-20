@@ -447,7 +447,7 @@ class BxBaseProfileGenerator extends BxDolProfile
                     'letter' => mb_substr($sProfileNickname, 0, 1)
                 )
             ),
-            'nickname' => $sProfileNickname,
+            'nickname' => $sProfileNickname . getBrandBadge((int)$p_arr['ID']),
             'status' => $sProfileStatus,
             'bx_repeat:menu_items' => $aTmplVarsMenu,
         ));

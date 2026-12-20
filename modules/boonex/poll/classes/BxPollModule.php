@@ -2170,7 +2170,7 @@
                 'title' => _t('_bx_poll_wall_added_new_title', $sOwner, $sTextWallObject),
                 'description' => $aItem['poll_question'],
                 'content' => $sJs . $sCss . $sInit . $this->_oTemplate->parseHtmlByName('wall_post.html', array(
-	                'cpt_user_name' => $sOwner,
+	                'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
 	                'cpt_added_new' => _t('_bx_poll_wall_added_new'),
 	                'cpt_object' => $sTextWallObject,
 	                'cpt_item_url' => $aItem['url'],
@@ -2212,7 +2212,7 @@
                 'content' => $sCss . $this->_oTemplate->parseHtmlByName('modules/boonex/wall/|outline_item_text.html', array(
 	                'mod_prefix' => $sPrefix,
 	                'mod_icon' => 'tasks',
-	                'user_name' => $sOwner,
+	                'user_name' => $sOwner . getBrandBadge($iOwner),
 	                'user_link' => $sOwnerLink,
 	                'item_page' => $aItem['poll_url'],
 	                'item_title' => $aItem['poll_question'],
@@ -2266,7 +2266,7 @@
                 'title' => _t('_bx_poll_wall_added_new_title_comment', $sOwner, $sTextWallObject),
                 'description' => $aComment['cmt_text'],
                 'content' => $sCss . $this->_oTemplate->parseHtmlByName('wall_post_comment.html', array(
-	                'cpt_user_name' => $sOwner,
+	                'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
 	                'cpt_added_new' => _t('_bx_poll_wall_added_new_comment'),
 	                'cpt_object' => $sTextWallObject,
 	                'cpt_item_url' => $aItem['url'],
@@ -2321,7 +2321,7 @@
                 'title' => _t('_bx_poll_wall_added_new_title_comment', $sOwner, $sTextWallObject),
                 'description' => $aComment['cmt_text'],
                 'content' => $sCss . $this->_oTemplate->parseHtmlByName('wall_post_comment.html', array(
-	                'cpt_user_name' => $sOwner,
+	                'cpt_user_name' => $sOwner . getBrandBadge($iOwner),
 	                'cpt_added_new' => _t('_bx_poll_wall_added_new_comment'),
 	                'cpt_object' => $sTextWallObject,
 	                'cpt_item_url' => $aItem['url'],

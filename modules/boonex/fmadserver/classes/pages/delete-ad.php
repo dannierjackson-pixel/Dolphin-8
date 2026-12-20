@@ -30,7 +30,7 @@ if (!$adId || $adId < 1) {
 }
 
 $stmt = $pdo->prepare(
-    'SELECT id, owner_user_id, image_path FROM `bx_fmadserver_ads` WHERE id = :id LIMIT 1'
+    'SELECT id, owner_user_id, image_path, video_path FROM `bx_fmadserver_ads` WHERE id = :id LIMIT 1'
 );
 $stmt->execute(array('id' => $adId));
 $ad = $stmt->fetch();
@@ -64,6 +64,7 @@ try {
 }
 
 fmads_delete_image((string)$ad['image_path']);
+fmads_delete_image((string)$ad['video_path']);
 
 header('Location: ' . fmads_url('ads', array('deleted' => 1)));
 exit;

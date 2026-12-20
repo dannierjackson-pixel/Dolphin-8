@@ -1,3 +1,9 @@
+-- Brand Pro permissions
+INSERT INTO `sys_acl_actions` (`Name`) SELECT 'brand analytics' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_acl_actions` WHERE `Name` = 'brand analytics');
+INSERT INTO `sys_acl_actions` (`Name`) SELECT 'brand unlimited pages' FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_acl_actions` WHERE `Name` = 'brand unlimited pages');
+INSERT IGNORE INTO `sys_acl_matrix` (`IDLevel`, `IDAction`)
+SELECT l.`ID`, a.`ID` FROM `sys_acl_levels` l JOIN `sys_acl_actions` a ON a.`Name` IN ('brand analytics', 'brand unlimited pages') WHERE l.`Name` = 'Brand Pro';
+
 -- tables
 CREATE TABLE IF NOT EXISTS `[db_prefix]main` (
   `ID` int(10) unsigned NOT NULL auto_increment,

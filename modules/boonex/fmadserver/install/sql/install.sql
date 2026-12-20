@@ -23,8 +23,11 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]ads` (
   `owner_user_id` BIGINT UNSIGNED NOT NULL,
   `zone` VARCHAR(64) NOT NULL,
   `name` VARCHAR(160) NOT NULL,
+  `ad_type` ENUM('image', 'video') NOT NULL DEFAULT 'image',
   `destination_url` VARCHAR(2048) NOT NULL,
-  `image_path` VARCHAR(500) NOT NULL,
+  `image_path` VARCHAR(500) NOT NULL DEFAULT '',
+  `video_path` VARCHAR(500) NOT NULL DEFAULT '',
+  `duration_seconds` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   `alt_text` VARCHAR(255) NOT NULL DEFAULT '',
   `status` ENUM('pending', 'active', 'paused', 'rejected') NOT NULL DEFAULT 'pending',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -98,7 +101,7 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]ad_stats` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- default pricing settings
-INSERT IGNORE INTO `[db_prefix]settings` (`setting_key`, `setting_value`) VALUES ('free_impressions', '1000'), ('cpm_cents', '0'), ('cpc_cents', '0'), ('articles_iframe_enabled', '0');
+INSERT IGNORE INTO `[db_prefix]settings` (`setting_key`, `setting_value`) VALUES ('free_impressions', '1000'), ('cpm_cents', '0'), ('cpc_cents', '0'), ('video_cpm_cents', '0'), ('video_cpc_cents', '0'), ('articles_iframe_enabled', '0');
 
 -- Quick Links item for member.php
 INSERT INTO `sys_menu_top` (`Parent`, `Name`, `Caption`, `Link`, `Order`, `Visible`, `Target`, `Onclick`, `Check`, `Movable`, `Clonable`, `Editable`, `Deletable`, `Active`, `Type`, `Picture`, `Icon`, `BQuickLink`, `Statistics`) VALUES (0, 'FMAdServer', '_bx_fmadserver_menu', 'modules/?r=fmadserver/', 99, 'memb', '', '', '', 0, 0, 1, 1, 1, 'custom', '', 'link', 1, '');

@@ -1,7 +1,7 @@
 <?php
 /**
  * Family Market CMS - Client Ad Server
- * Advertiser submits a new ad (image + destination) for review.
+ * Advertiser submits a new ad (image or video + destination) for review.
  *
  * Developer: Dannie Jackson  Copyright 2026 All Rights Reserved
  * Dolphin 8 module integration. Authorized for Dolphin 8.
@@ -11,29 +11,77 @@ $pdo = fmads_pdo();
 $user = fmads_require_login($pdo);
 
 $allowedZones = fmads_zones();
+$imageZones = array_values(array_filter($allowedZones, function ($z) { return $z !== 'video'; }));
 
 $error = '';
 $name = '';
+$adType = 'image';
 $zone = '';
 $destinationUrl = '';
 $altText = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim((string)($_POST['name'] ?? ''));
+    $adType = (string)($_POST['ad_type'] ?? 'image');
     $zone = (string)($_POST['zone'] ?? '');
     $destinationUrl = trim((string)($_POST['destination_url'] ?? ''));
     $altText = trim((string)($_POST['alt_text'] ?? ''));
 
     if (!fmads_verify_csrf($_POST['csrf'] ?? null)) {
         $error = 'Please reload the page and try again.';
+    } elseif (!in_array($adType, array('image', 'video'), true)) {
+        $error = 'Choose an ad type.';
     } elseif ($name === '' || strlen($name) > 160) {
         $error = 'Enter an ad name of 1–160 characters.';
-    } elseif (!in_array($zone, $allowedZones, true)) {
-        $error = 'Choose a valid ad zone.';
+    } elseif (!in_array($zone, $allowedZones, true) || ($adType === 'video') !== ($zone === 'video')) {
+        $error = $adType === 'video'
+            ? 'Video ads play over embedded videos, so their zone must be video.'
+            : 'Choose a valid ad zone.';
     } elseif (!fmads_is_http_url($destinationUrl)) {
         $error = 'Enter a valid http or https destination URL (up to 2048 characters).';
     } elseif (strlen($altText) > 255) {
         $error = 'Alt text must be 255 characters or fewer.';
+    } elseif ($adType === 'video') {
+        $duration = filter_var(
+            $_POST['video_duration'] ?? null,
+            FILTER_VALIDATE_INT,
+            array('options' => array('min_range' => 1, 'max_range' => ADS_MAX_VIDEO_DURATION))
+        );
+
+        if ($duration === false) {
+            $error = 'Upload an MP4 or WebM video that is 1 to 60 seconds long.';
+        } else {
+            $dbVideoPath = fmads_store_video_upload($_FILES['video'] ?? array(), $error);
+
+            if ($dbVideoPath !== null) {
+                try {
+                    $stmt = $pdo->prepare(
+                        "INSERT INTO `bx_fmadserver_ads`
+                            (owner_user_id, zone, name, ad_type, destination_url,
+                             image_path, video_path, duration_seconds, alt_text, status)
+                         VALUES
+                            (:owner_id, :zone, :name, 'video', :destination_url,
+                             '', :video_path, :duration_seconds, :alt_text, 'pending')"
+                    );
+                    $stmt->execute(array(
+                        'owner_id' => $user['id'],
+                        'zone' => $zone,
+                        'name' => $name,
+                        'destination_url' => $destinationUrl,
+                        'video_path' => $dbVideoPath,
+                        'duration_seconds' => (int)$duration,
+                        'alt_text' => $altText,
+                    ));
+
+                    header('Location: ' . fmads_url('dashboard'));
+                    exit;
+                } catch (Throwable $e) {
+                    fmads_delete_image($dbVideoPath);
+                    error_log('Ad creation failed: ' . $e->getMessage());
+                    $error = 'The ad could not be saved. Please try again.';
+                }
+            }
+        }
     } else {
         $dbImagePath = fmads_store_upload($_FILES['image'] ?? array(), $error);
 
@@ -41,11 +89,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             try {
                 $stmt = $pdo->prepare(
                     "INSERT INTO `bx_fmadserver_ads`
-                        (owner_user_id, zone, name, destination_url,
-                         image_path, alt_text, status)
+                        (owner_user_id, zone, name, ad_type, destination_url,
+                         image_path, video_path, duration_seconds, alt_text, status)
                      VALUES
-                        (:owner_id, :zone, :name, :destination_url,
-                         :image_path, :alt_text, 'pending')"
+                        (:owner_id, :zone, :name, 'image', :destination_url,
+                         :image_path, '', 0, :alt_text, 'pending')"
                 );
                 $stmt->execute(array(
                     'owner_id' => $user['id'],
@@ -79,9 +127,16 @@ fmads_page_start();
         <p class="err"><?= fmads_h($error) ?></p>
     <?php endif; ?>
 
-    <form method="post" enctype="multipart/form-data">
+    <form id="fm-ad-form" method="post" enctype="multipart/form-data">
         <input type="hidden" name="csrf" value="<?= fmads_h(fmads_csrf_token()) ?>">
-        <input type="hidden" name="MAX_FILE_SIZE" value="<?= (int)ADS_MAX_UPLOAD_BYTES ?>">
+
+        <fieldset>
+            <legend>Ad type</legend>
+            <label><input type="radio" name="ad_type" value="image"
+                <?= $adType !== 'video' ? 'checked' : '' ?>> Image ad (standard zone ad)</label>
+            <label><input type="radio" name="ad_type" value="video"
+                <?= $adType === 'video' ? 'checked' : '' ?>> Video ad (plays over 16:9 embedded videos, up to 1 minute)</label>
+        </fieldset>
 
         <label for="name">Ad name</label>
         <input id="name" type="text" name="name" maxlength="160" required
@@ -93,7 +148,7 @@ fmads_page_start();
             <?php foreach ($allowedZones as $option): ?>
                 <option value="<?= fmads_h($option) ?>"
                     <?= $zone === $option ? 'selected' : '' ?>>
-                    <?= fmads_h($option) ?>
+                    <?= fmads_h($option) ?><?= $option === 'video' ? ' (embedded videos)' : '' ?>
                 </option>
             <?php endforeach; ?>
         </select>
@@ -103,17 +158,127 @@ fmads_page_start();
                placeholder="https://example.com/" required
                value="<?= fmads_h($destinationUrl) ?>">
 
-        <label for="image">Image (JPEG, PNG, GIF, or WebP; maximum 2 MB)</label>
-        <input id="image" type="file" name="image"
-               accept="image/jpeg,image/png,image/gif,image/webp" required>
+        <div id="fm-type-image"<?= $adType === 'video' ? ' style="display:none"' : '' ?>>
+            <label for="image">Image (JPEG, PNG, GIF, or WebP; maximum 2 MB)</label>
+            <input id="image" type="file" name="image"
+                   accept="image/jpeg,image/png,image/gif,image/webp" required>
 
-        <label for="alt_text">Image alt text</label>
-        <input id="alt_text" type="text" name="alt_text" maxlength="255"
-               value="<?= fmads_h($altText) ?>">
+            <label for="alt_text">Image alt text</label>
+            <input id="alt_text" type="text" name="alt_text" maxlength="255"
+                   value="<?= fmads_h($altText) ?>">
+        </div>
+
+        <div id="fm-type-video"<?= $adType === 'video' ? '' : ' style="display:none"' ?>>
+            <label for="video">Video (MP4 or WebM; maximum 25 MB; 1 to 60 seconds)</label>
+            <input id="video" type="file" name="video"
+                   accept="video/mp4,video/webm">
+            <input id="video_duration" type="hidden" name="video_duration" value="">
+            <p id="video_note" class="note">Choose a video file. The ad opens with sound off and plays over each 16:9 embedded video.</p>
+        </div>
 
         <button type="submit">Submit ad for review</button>
     </form>
 
     <p><a href="<?= fmads_h(fmads_url('dashboard')) ?>">Back to dashboard</a></p>
+
+    <script>
+    (function () {
+        var form = document.getElementById('fm-ad-form');
+        var imageBox = document.getElementById('fm-type-image');
+        var videoBox = document.getElementById('fm-type-video');
+        var imageInput = document.getElementById('image');
+        var videoInput = document.getElementById('video');
+        var durationInput = document.getElementById('video_duration');
+        var note = document.getElementById('video_note');
+        var zone = document.getElementById('zone');
+        var maxBytes = <?= (int)ADS_MAX_VIDEO_UPLOAD_BYTES ?>;
+
+        function selectedType() {
+            var checked = form.querySelector('input[name="ad_type"]:checked');
+            return checked ? checked.value : 'image';
+        }
+
+        function syncType() {
+            var isVideo = selectedType() === 'video';
+            imageBox.style.display = isVideo ? 'none' : 'block';
+            videoBox.style.display = isVideo ? 'block' : 'none';
+            imageInput.required = !isVideo;
+            videoInput.required = isVideo;
+
+            for (var i = 0; i < zone.options.length; i++) {
+                var opt = zone.options[i];
+                if (!opt.value) continue;
+                var hide = isVideo ? opt.value !== 'video' : opt.value === 'video';
+                opt.hidden = hide;
+                opt.disabled = hide;
+            }
+
+            if (isVideo)
+                zone.value = 'video';
+            else if (zone.value === 'video')
+                zone.value = '';
+        }
+
+        Array.prototype.forEach.call(form.querySelectorAll('input[name="ad_type"]'), function (radio) {
+            radio.addEventListener('change', syncType);
+        });
+
+        videoInput.addEventListener('change', function () {
+            durationInput.value = '';
+            note.textContent = '';
+            var file = videoInput.files && videoInput.files[0];
+            if (!file) return;
+
+            if (file.size > maxBytes) {
+                note.textContent = 'The video is larger than 25 MB. Choose a smaller file.';
+                videoInput.value = '';
+                return;
+            }
+
+            note.textContent = 'Reading video length…';
+            var probe = document.createElement('video');
+            probe.preload = 'metadata';
+            var url = URL.createObjectURL(file);
+
+            probe.onloadedmetadata = function () {
+                var seconds = probe.duration;
+                URL.revokeObjectURL(url);
+                if (!isFinite(seconds) || seconds <= 0) {
+                    note.textContent = 'Could not read the video length. Try an MP4 file.';
+                    videoInput.value = '';
+                    durationInput.value = '';
+                    return;
+                }
+                if (seconds > 60.05) {
+                    note.textContent = 'The video is ' + Math.round(seconds) + ' seconds long. The limit is 60 seconds.';
+                    videoInput.value = '';
+                    durationInput.value = '';
+                    return;
+                }
+                durationInput.value = Math.max(1, Math.round(seconds));
+                note.textContent = 'Video length: ' + durationInput.value + ' seconds.';
+            };
+
+            probe.onerror = function () {
+                URL.revokeObjectURL(url);
+                note.textContent = 'Could not read this video file. Choose an MP4 or WebM file.';
+                videoInput.value = '';
+                durationInput.value = '';
+            };
+
+            probe.src = url;
+        });
+
+        form.addEventListener('submit', function (e) {
+            if (selectedType() === 'video' && !durationInput.value) {
+                e.preventDefault();
+                note.textContent = 'Choose a valid MP4 or WebM video that is 1 to 60 seconds long.';
+                return;
+            }
+        });
+
+        syncType();
+    })();
+    </script>
 <?php
 fmads_page_finish($pageTitle, $activePage, $pageUser);

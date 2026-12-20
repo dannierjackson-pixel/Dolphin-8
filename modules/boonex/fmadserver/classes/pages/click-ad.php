@@ -19,7 +19,7 @@ if (!$adId || $adId < 1) {
 }
 
 $stmt = $pdo->prepare(
-    "SELECT a.destination_url, a.owner_user_id
+    "SELECT a.destination_url, a.owner_user_id, a.ad_type
      FROM `bx_fmadserver_ads` AS a
      JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
      WHERE a.id = :id AND a.status = 'active' AND u.status = 'active'
@@ -51,11 +51,18 @@ try {
 }
 
 $pricing  = fmads_pricing($pdo);
-$cpcCents = max(0, (int)$pricing['cpc_cents']);
+$rates    = fmads_ad_rates($pricing, (string)($ad['ad_type'] ?? 'image'));
+$cpcCents = (int)$rates['cpc_cents'];
 
 if ($cpcCents > 0) {
     try {
-        fmads_charge_wallet($pdo, (int)$ad['owner_user_id'], $cpcCents, 'Click on ad #' . $adId);
+        fmads_charge_wallet(
+            $pdo,
+            (int)$ad['owner_user_id'],
+            $cpcCents,
+            ((string)($ad['ad_type'] ?? 'image') === 'video' ? 'Video: ' : '')
+                . 'Click on ad #' . $adId
+        );
     } catch (Throwable $e) {
         error_log('Click charge failed: ' . $e->getMessage());
     }
