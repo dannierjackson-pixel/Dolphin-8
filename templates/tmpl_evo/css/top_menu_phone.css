@@ -74,4 +74,26 @@ div.sys_phone_menu {
 		font-weight: bold;
 		color: rgba(255, 255, 255, 1.0);
 	}
+
+	/*--- Page submenu popup: keep it inside the screen on the phone ---*/
+	div.sys_sub_menu {
+		width: 100% !important;
+	}
+	div.subMenu div.sys_page_submenu_bottom {
+		float: none;
+		clear: both;
+		max-width: 100%;
+		padding-left: 0px;
+		padding-right: 0px;
+	}
+	div.subMenu div.sys_ph_submenu_submenu {
+		max-width: calc(100vw - 20px);
+		box-sizing: border-box;
+	}
+	div.subMenu div.sys_ph_submenu_submenu div.act,
+	div.subMenu div.sys_ph_submenu_submenu div.pas {
+		float: none;
+		white-space: normal;
+		word-wrap: break-word;
+	}
 }

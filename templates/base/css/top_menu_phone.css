@@ -71,4 +71,74 @@ div.sys_phone_menu {
 		font-weight: bold;
 		color: rgba(255, 255, 255, 1.0);
 	}
+
+	/*--- Page submenu: links stack vertically and the box grows with them ---*/
+	div.sys_sub_menu {
+		width: 100% !important;
+	}
+	div.subMenu {
+		min-height: 0px;
+	}
+	div.subMenuCnt {
+		padding-left: 10px;
+		padding-right: 10px;
+	}
+	div.subMenu div.sys_page_icon {
+		float: left;
+		min-width: 28px;
+		height: 32px;
+	}
+	div.subMenu div.sys_page_header,
+	div.subMenu div.sys_page_status {
+		float: left;
+		max-width: 100%;
+		white-space: normal;
+		word-wrap: break-word;
+		overflow: visible;
+		text-overflow: clip;
+	}
+	div.subMenu div.sys_page_submenu {
+		float: none;
+		clear: both;
+		overflow: visible;
+		line-height: 1.3;
+		margin-top: 6px;
+		padding-left: 0px;
+		padding-right: 0px;
+	}
+	div.subMenu div.sys_page_submenu div.act,
+	div.subMenu div.sys_page_submenu div.pas {
+		float: none;
+		display: block;
+	}
+	div.subMenu div.sys_page_submenu div.sys-bullet {
+		display: none;
+	}
+	div.subMenu div.sys_page_submenu a.sublinks,
+	div.subMenu div.sys_page_submenu a.sublinks:link,
+	div.subMenu div.sys_page_submenu a.sublinks:visited {
+		display: block;
+		padding: 8px 0px;
+		border-top: 1px solid rgba(0, 0, 0, 0.1);
+		white-space: normal;
+		word-wrap: break-word;
+	}
+	div.subMenu div.sys_page_submenu div.act:first-child a.sublinks,
+	div.subMenu div.sys_page_submenu div.pas:first-child a.sublinks {
+		border-top: 0px;
+	}
+	div.subMenu div.sys_page_submenu_bottom {
+		float: none;
+		clear: both;
+		padding-left: 0px;
+		padding-right: 0px;
+	}
+	div.subMenu div.sys_page_submenu_bottom div.sys_page_submenu {
+		margin-top: 4px;
+	}
+	div.subMenu div.sys_page_actions {
+		float: none;
+		clear: both;
+		padding-top: 4px;
+	}
 }
