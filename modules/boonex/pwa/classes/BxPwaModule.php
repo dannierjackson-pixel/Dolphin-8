@@ -120,13 +120,14 @@ class BxPwaModule extends BxDolModule
             _t('_bx_pwa_offline_content_help')
         );
 
-        $sHtml .= '<div style="margin-top:18px;"><input type="submit" name="save" value="' . $this->_h(_t('_bx_pwa_btn_save')) . '" class="bx-btn bx-btn-primary" /></div>';
+        $sHtml .= '<div class="clearfix" style="margin-top:18px;margin-bottom:50px;"><input type="submit" name="save" value="' . $this->_h(_t('_bx_pwa_btn_save')) . '" class="bx-btn bx-btn-primary" /></div>';
         $sHtml .= '</form>';
 
-        echo $this->_oTemplate->adminBlock($this->_oTemplate->parseHtmlByName('default_padding', array('content' => $sHtml)), _t('_bx_pwa_admin_title'));
+        $sPadStart = '<div style="padding-left:20px;padding-right:20px;">';
+        echo $this->_oTemplate->adminBlock($sPadStart . $sHtml . '</div>', _t('_bx_pwa_admin_title'));
 
         $sStatus = $this->_renderStatus($aSettings);
-        echo $this->_oTemplate->adminBlock($this->_oTemplate->parseHtmlByName('default_padding', array('content' => $sStatus)), _t('_bx_pwa_status_title'));
+        echo $this->_oTemplate->adminBlock($sPadStart . $sStatus . '</div>', _t('_bx_pwa_status_title'));
 
         $this->_oTemplate->pageCodeAdmin(_t('_bx_pwa_admin_title'));
     }
