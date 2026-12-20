@@ -1,47 +1,80 @@
 @media (max-width:720px) {
-	
-	div.wall-divider::before, 
-	div.wall-divider-today::before, 
-	div.wall-event::before, 
+
+	/* Phone view: no left timeline rail. The cards use the full width. */
+	div.wall-divider::before,
+	div.wall-divider-today::before,
+	div.wall-event::before,
 	div.wall-view div.wall-load-more::before {
-		left: 20px;
+		display: none;
 	}
-		
+
 	div.wall-event div.wall-event-owner div.thumbnail_block,
 	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image,
-	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image img.thumbnail_image_file, 
+	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image img.thumbnail_image_file,
 	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image img.thumbnail_image_file2,
 	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image p.thumbnail_image_letter,
 	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image p.thumbnail_image_letter2 {
 		width: 32px;
 		height: 32px;
 	}
-	
+
 	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image p.thumbnail_image_letter,
 	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image p.thumbnail_image_letter2 {
 		line-height: 32px;
 		font-size: 22px;
 	}
-	
-	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image .sys-online-offline, 
+
+	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image .sys-online-offline,
 	div.wall-event div.wall-event-owner div.thumbnail_block div.thumbnail_image .sys-online-offline-changer {
 		bottom: -3px !important;
 	}
-	
-	div.wall-event-cnt {
-		margin-left: 50px;
+
+	/* Phone view: the author picture sits inside the post card, next to the name. */
+	div.wall-event div.wall-event-owner div.thumbnail_block {
+		position: absolute;
+		top: 8px;
+		left: 8px;
+		z-index: 2;
+		display: block;
 	}
-	
+
+	div.wall-event-cnt {
+		margin-left: 0px;
+	}
+
+	div.wall-event div.wall-caption {
+		min-height: 40px;
+		margin-left: 52px;
+		margin-right: 16px;
+	}
+
+	div.wall-event div.wall-content,
+	div.wall-event div.wall-snippet {
+		margin-left: 12px;
+		margin-right: 12px;
+	}
+
+	div.wall-event div.wall-comments {
+		margin-left: 10px;
+		margin-right: 10px;
+	}
+
 	div.wall-event-cnt div.wall-event-circle .sys-icon {
 		font-size: 22px;
 	}
-	
-	/* Phone view: no author picture in the timeline. It gives more width
-	   to the text and to the comments. The PC view keeps the picture. */
-	div.wall-event div.wall-event-owner div.thumbnail_block {
-		display: none;
+
+	/* Phone view: comment pictures fit the comment space. */
+	div.wall-event div.wall-content img.cmt-image,
+	div.wall-event div.wall-comments div.cmt-body img.cmt-image {
+		display: block;
+		width: 100%;
+		max-width: 100%;
+		height: auto;
 	}
-	div.wall-event-cnt {
-		margin-left: 24px;
+
+	/* Phone view: comment avatars sit inside the comment bubble. */
+	div.wall-event div.wall-comments div.thumbnail_block {
+		left: 6px;
+		top: 4px;
 	}
 }

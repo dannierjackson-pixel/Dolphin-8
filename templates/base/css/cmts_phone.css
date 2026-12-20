@@ -1,5 +1,56 @@
 @media (max-width:720px) {
-	ul.cmts-margin {
-		margin-left: -28px;
+
+	/* Phone view: comment blocks use the full width. */
+	ul.cmts li.cmt {
+		margin-left: 0px;
+	}
+
+	/* Replies stay slightly indented under the parent comment. */
+	ul.cmts-margin,
+	li.cmt > ul.cmts {
+		margin-left: 14px;
+	}
+
+	/* Phone view: comment avatars sit inside the comment bubble. */
+	div.cmt-cont div.thumbnail_block,
+	div.cmt-post-reply div.thumbnail_block {
+		position: absolute;
+		left: 6px;
+		top: 4px;
+		z-index: 2;
+	}
+
+	div.cmt-cont > div.thumbnail_block + table.cmt-balloon tr.cmt-head td,
+	div.cmt-post-reply > div.thumbnail_block + table.cmt-balloon tr.cmt-head td {
+		height: 40px;
+		padding-top: 0px;
+		padding-bottom: 0px;
+	}
+
+	div.cmt-cont > div.thumbnail_block + table.cmt-balloon tr.cmt-head td.cmt-head-m,
+	div.cmt-post-reply > div.thumbnail_block + table.cmt-balloon tr.cmt-head td.cmt-head-m {
+		padding-left: 36px;
+	}
+
+	div.cmt-post-reply {
+		margin-left: 0px;
+	}
+
+	div.cmt-post-reply-expanded {
+		margin-left: 0px;
+	}
+
+	/* Phone view: comment photos fit the comment space. */
+	div.cmt-body img {
+		max-width: 100%;
+		height: auto;
+	}
+
+	div.cmt-body img.cmt-image {
+		display: block;
+		width: 100%;
+		max-width: 100%;
+		height: auto;
+		margin-top: 6px;
 	}
 }
