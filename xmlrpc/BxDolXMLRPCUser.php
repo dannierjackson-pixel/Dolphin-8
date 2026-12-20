@@ -70,7 +70,7 @@ class BxDolXMLRPCUser
             'zoom' => new xmlrpcval($aLocation['zoom']),
             'type' => new xmlrpcval($aLocation['type']),
             'address' => new xmlrpcval($aLocation['address']),
-            'country' => new xmlrpcval($aLocation['country']),
+            'state' => new xmlrpcval(isset($aLocation['state']) ? $aLocation['state'] : ''),
         ), 'struct');
     }
 

@@ -273,13 +273,8 @@
                             ? _t( "_y/o", age($aProfileInfo['DateOfBirth']) )
                             : null;
 
-                        // define the member's country, sex, etc ... ;
-                        $sMemberCountry =  $aProfileInfo['Country'];
-                        $sMemberFlag    =  $site['flags'] . strtolower($sMemberCountry) . $this -> sMembersFlagExtension;
+                        // define the member's sex, etc ... ;
                         $sMemberSexImg  =  $oFunctions -> genSexIcon($aProfileInfo['Sex']);
-
-                        if ( $sMemberCountry )
-                            $sMemberCountryFlag = '<img src="' . $sMemberFlag . '" alt="' . $sMemberCountry . '" />';
 
                         $iMemberMutualFriends = getMutualFriendsCount($aItems['member_id'], getLoggedId());
                     } else {
@@ -292,8 +287,6 @@
                         $sMemberLocation    = null;
                         $sMemberSexImg      = null;
                         $sMemberAge         = null;
-                        $sMemberCountryFlag = null;
-                        $sMemberCountry     = null;
                     }
 
                     $aProcessedRows[] = array (
@@ -310,8 +303,6 @@
                         'member_sex_img' => $sMemberSexImg ? ' <img src="' . $sMemberSexImg . '" alt="' . $aProfileInfo['Sex'] . '" />' : '',
 
                         'member_age' => $sMemberAge,
-                        'member_flag' => $sMemberCountryFlag,
-                        'member_country' => $sMemberCountry,
 
                         'member_mutual_friends' => _t('_sys_cnts_txt_mutual_friends', ($iMemberMutualFriends > 0 ? $iMemberMutualFriends : _t('_sys_cnts_txt_mf_no'))),
 

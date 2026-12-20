@@ -14,20 +14,20 @@ UPDATE `sys_page_compose_pages` SET `System` = 1 WHERE `Name` IN ('bx_pages_busi
 
 -- Left column: the page header, the pictures and the text.
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
-SELECT 'bx_pages_business_view', '1140px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 73.7, 'non,memb', 0, 0
+SELECT 'bx_pages_business_view', '1200px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 73.7, 'non,memb', 0, 0
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_business_view');
 
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
-SELECT 'bx_pages_band_view', '1140px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 73.7, 'non,memb', 0, 0
+SELECT 'bx_pages_band_view', '1200px', 'Page header, pictures and text', '_bx_pages_page_block', 1, 0, 'Content', '', 0, 73.7, 'non,memb', 0, 0
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_band_view');
 
 -- Right sidebar: an empty HTML block. Put links and advertisements here.
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
-SELECT 'bx_pages_business_view', '1140px', 'Simple HTML Block', '_HTML Block', 2, 0, 'Echo', '', 11, 26.3, 'non,memb', 0, 0
+SELECT 'bx_pages_business_view', '1200px', 'Simple HTML Block', '_HTML Block', 2, 0, 'Echo', '', 11, 26.3, 'non,memb', 0, 0
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_business_view' AND `Column` = 2);
 
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`)
-SELECT 'bx_pages_band_view', '1140px', 'Simple HTML Block', '_HTML Block', 2, 0, 'Echo', '', 11, 26.3, 'non,memb', 0, 0
+SELECT 'bx_pages_band_view', '1200px', 'Simple HTML Block', '_HTML Block', 2, 0, 'Echo', '', 11, 26.3, 'non,memb', 0, 0
 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_pages_band_view' AND `Column` = 2);
 
 -- An older run made the left column full width. Change it only if nobody

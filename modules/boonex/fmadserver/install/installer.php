@@ -52,7 +52,7 @@ class BxFmadserverInstaller extends BxDolInstaller
 
         $aBlocks = array(
             array('index', 'Sponsored Ad', 1, '100', $sMain),
-            array('index', 'Ads', 3, '28.1', $sSidebarTall),
+            array('index', 'Ads', 3, '25', $sSidebarTall),
             array('ads_home', 'Sponsored Ad', 1, '100', $sMain),
             array('ads_home', 'Ads', 3, '28.1', $sSidebar),
             array('articles_home', 'Sponsored Ad', 1, '100', $sMain),
@@ -80,7 +80,7 @@ class BxFmadserverInstaller extends BxDolInstaller
                 "INSERT INTO `sys_page_compose`
                     (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `VisibleDevices`, `MinWidth`, `Cache`)
                  VALUES
-                    (:page, '1140px', 'Simple Text Block', :caption, :col, 0, 'Text', :content, 11, :width, 'non,memb', 'pc,phone', 0, 0)",
+                    (:page, '1200px', 'Simple Text Block', :caption, :col, 0, 'Text', :content, 11, :width, 'non,memb', 'pc,phone', 0, 0)",
                 array(
                     'page' => $sPage,
                     'caption' => $sCaption,

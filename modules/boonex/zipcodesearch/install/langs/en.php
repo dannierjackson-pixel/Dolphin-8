@@ -23,7 +23,7 @@ The distance search then uses the profile points that the <b>World Map</b> modul
 <p>
 To enable search by ZIP code in profiles\' search forms go to: <br />
 <b>Dolphin admin panel -> Builders -> Profile Fields -> Search Profiles</b>.<br />
-You need to drag "Country" and "Location" fields, at least. Please remove any other location related blocks like "zip code" and/or "city".
+You need to drag "Location" field, at least. Please remove any other location related blocks like "zip code" and/or "city".
 </p>
 ',
     '_bx_zip_err_no_wmap' => 'The World Map module must be installed for the ZIP code search.',

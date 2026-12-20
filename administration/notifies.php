@@ -374,9 +374,9 @@ function getQueueMessage()
             $aEndAgesOptions[$i] = $i;
         }
 
-        $aCountryOptions = array('all' => _t('_All'));
-        foreach ( $aPreValues['Country'] as $key => $value ) {
-            $aCountryOptions[$key] = _t($value['LKey']);
+        $aStateOptions = array('all' => _t('_All'));
+        foreach ( $aPreValues['State'] as $key => $value ) {
+            $aStateOptions[$key] = _t($value['LKey']);
         }
 
         $aMembershipOptions = array('all' => _t('_All'));
@@ -453,11 +453,11 @@ function getQueueMessage()
                     'values' => $aEndAgesOptions,
                     'value' => $gl_search_end_age,
                 ),
-                'Country' => array (
+                'State' => array (
                     'type' => 'select',
-                    'name' => 'country',
-                    'caption' => _t('_Country'),
-                    'values' => $aCountryOptions,
+                    'name' => 'state',
+                    'caption' => _t('_State'),
+                    'values' => $aStateOptions,
                     'value' => 'all',
                 ),
                 'Membership' => array (
@@ -557,17 +557,17 @@ function QueueMessage()
 	        }
         }
 
-        //--- Country filter
-        $country_filter_sql = '';
-        if($_POST['country'] != 'all') {
-            $country = process_db_input($_POST['country']);
-            $country_filter_sql = "AND `Country` = '{$country}'";
+        //--- State filter
+        $state_filter_sql = '';
+        if($_POST['state'] != 'all') {
+            $state = process_db_input($_POST['state']);
+            $state_filter_sql = "AND `State` = '{$state}'";
         }
 
         //--- Membership filter
         $membershipID = $_POST['membership'] != 'all' ? (int)$_POST['membership'] : -1;
 
-        $aMembers = $MySQL->getAll("SELECT `ID` AS `id`, `Email` AS `email` FROM `Profiles` WHERE `Status` <> 'Unconfirmed' AND `EmailNotify` = 1 AND (`Couple` = '0' OR `Couple` > `ID`) {$sex_filter_sql} {$age_filter_sql} {$country_filter_sql}");
+        $aMembers = $MySQL->getAll("SELECT `ID` AS `id`, `Email` AS `email` FROM `Profiles` WHERE `Status` <> 'Unconfirmed' AND `EmailNotify` = 1 AND (`Couple` = '0' OR `Couple` > `ID`) {$sex_filter_sql} {$age_filter_sql} {$state_filter_sql}");
         foreach($aMembers as $aMember) {
             if(empty($aMember['email']))
                 continue;

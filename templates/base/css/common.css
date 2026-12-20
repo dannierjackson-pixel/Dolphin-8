@@ -1291,13 +1291,6 @@ div.admin_fp_cnt_in {
     text-transform: lowercase;
 }
 
-.sys_file_search_country {
-    margin: 0px 0px 2px 2px;
-    font-size: 9px;
-    height:12px;
-    overflow:hidden;
-}
-
 .sys_album_unit {
     position: relative;
     background-color: #ffffff;

@@ -47,7 +47,7 @@ class BxEventsTemplate extends BxDolTwigTemplate
             'event_start' => $this->_oMain->_formatDateInBrowse($aData),
             'spacer' => getTemplateIcon('spacer.gif'),
             'participants' => $aData['FansCount'],
-            'country_city' => $this->_oMain->_formatLocation($aData),
+            'state_city' => $this->_oMain->_formatLocation($aData),
             'snippet_text' => $this->_oMain->_formatSnippetText($aData),
             'bx_if:full' => array (
                 'condition' => !$isShort,
@@ -104,7 +104,10 @@ class BxEventsTemplate extends BxDolTwigTemplate
             $sRet .= '<tr><td class="bx_events_field_name bx-def-font-grayed bx-def-padding-sec-right" valign="top">' . $a['caption'] . '</td><td class="bx_events_field_value">';
             if (is_string($a['display']) && is_callable(array($this, $a['display'])))
                 $sRet .= call_user_func_array(array($this, $a['display']), array($aEvent[$k]));
-            else
+            else if (0 === strcasecmp($k, 'state')) {
+                $sStateKey = $aEvent[$k];
+                $sRet .= (!empty($sStateKey) && isset($GLOBALS['aPreValues']['State'][$sStateKey]['LKey'])) ? _t($GLOBALS['aPreValues']['State'][$sStateKey]['LKey']) : '';
+            } else
                 $sRet .= $aEvent[$k];
             $sRet .= '</td></tr>';
         }

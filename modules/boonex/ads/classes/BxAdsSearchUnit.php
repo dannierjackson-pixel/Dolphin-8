@@ -57,7 +57,7 @@ class BxAdsSearchUnit extends BxTemplSearchResultText
             'categoryID'=> array('value'=>'', 'field'=>'ID', 'operator'=>'=', 'table' => 'bx_ads_category'),
             'subcategoryID'=> array('value'=>'', 'field'=>'ID', 'operator'=>'=', 'table' => 'bx_ads_category_subs'),
             'id'=> array('value'=>'', 'field'=>'ID', 'operator'=>'='),
-            'country'=> array('value'=>'', 'field'=>'Country', 'operator'=>'=', 'table' => 'bx_ads_main'),
+            'state'=> array('value'=>'', 'field'=>'State', 'operator'=>'=', 'table' => 'bx_ads_main'),
             'message_filter'=> array('value'=>'', 'field'=>'Subject', 'operator'=>'like'),
             'today'=> array('value'=>'', 'field'=>'ID', 'operator'=>'=', 'table' => 'bx_ads_category'),
             'allow_view' => array('value'=>'', 'field'=>'AllowView', 'operator'=>'in', 'table'=> 'bx_ads_main'),

@@ -45,7 +45,7 @@ class BxDolPageViewAdmin
 
                 case 'addCodeBlock':
                 	header('Content-Type:text/javascript');
-                    echo json_encode(array('result' => $GLOBALS['MySQL']->query("INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`) VALUES ('', '1140px', 'Simple PHP Block', '_Code Block', 0, 0, 'Sample', 'Code', 11, 0, 'non,memb', 0, 0)") ? 'ok' : 'fail'));
+                    echo json_encode(array('result' => $GLOBALS['MySQL']->query("INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`) VALUES ('', '1200px', 'Simple PHP Block', '_Code Block', 0, 0, 'Sample', 'Code', 11, 0, 'non,memb', 0, 0)") ? 'ok' : 'fail'));
                 break;
 
                 case 'removeCodeBlock':
@@ -845,7 +845,7 @@ class BxDolPVAPage
         $this->iPageWidth = $MySQL->getOne($sQuery);
 
         if(!$this->iPageWidth)
-			$this->iPageWidth = '960px';
+			$this->iPageWidth = '1200px';
 
         //get columns widths
         $sQuery = "SELECT
@@ -988,7 +988,7 @@ class BxDolPageViewCacher
             $aPageN['Title'] = db_value("SELECT `Title` FROM `{$this -> sDBTable}_pages` WHERE `Name` = '$sPageName'");
             $sPageTitle = addslashes($aPageN['Title']);
             $sPageWidth = db_value("SELECT `PageWidth` FROM `{$this -> sDBTable}` WHERE `Page` = '$sPageName' LIMIT 1");
-            $sPageWidth = empty($sPageWidth) ? '998px' : $sPageWidth;
+            $sPageWidth = empty($sPageWidth) ? '1200px' : $sPageWidth;
 
             $sCacheString .= "  '$sPageName' => array(\n";
             $sCacheString .= "    'Title' => '$sPageTitle',\n";

@@ -22,7 +22,7 @@ class BxDolProfileFields extends Thing
     var $sLinkPref = '#!'; //prefix for values links
 
     var $aAddPleaseSelect = array(
-    	'join' => array('Country'),
+    	'join' => array('State'),
     );
 
     function __construct( $iAreaID )
@@ -661,8 +661,8 @@ class BxDolProfileFields extends Thing
     {
         $aAllItems = $this -> aCache[100][0]['Items'];
 
-        $this -> aCoupleMutual = array( 'NickName', 'Password', 'Email', 'Country', 'City', 'zip', 'EmailNotify' );
-        $this -> aCoupleMutualCopy = array('Country', 'City', 'zip');
+        $this -> aCoupleMutual = array( 'NickName', 'Password', 'Email', 'State', 'City', 'zip', 'EmailNotify' );
+        $this -> aCoupleMutualCopy = array('State', 'City', 'zip');
 
         foreach( $aAllItems as $aItem ) {
             if( $aItem['Name'] == 'Couple' ) {
@@ -716,11 +716,6 @@ class BxDolProfileFields extends Thing
 
             case 'select_one':
                 $sValueView = $this -> getViewableSelectOne( $aItem['Values'], $sValue );
-
-                if ($aItem['Name'] == 'Country') {
-                    $sFlagName = strtolower($sValue);
-                    $sValueView = '<img src="' . $site['flags']  . $sFlagName . '.gif" /> ' . $sValueView;
-                }
 
                 return $sValueView;
 
@@ -1826,7 +1821,7 @@ EOF;
                     $aValues[$k] = _t($r[$sUseLKey]);
                 }
 
-                if ('Country' == $sKey && $GLOBALS['oTemplConfig']->bForceSortCountries)
+                if ('State' == $sKey)
                     natsort($aValues);
 
                 if(!empty($sFormName) && !empty($this->aAddPleaseSelect[$sFormName]) && is_array($this->aAddPleaseSelect[$sFormName]) && in_array($sKey, $this->aAddPleaseSelect[$sFormName]))

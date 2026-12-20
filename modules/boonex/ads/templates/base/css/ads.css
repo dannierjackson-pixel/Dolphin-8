@@ -114,7 +114,7 @@ input.cur_pnt
     margin-top: 5px;
 }
 
-select#FilterCountry, input#FilterKeywords {
+select#FilterState, input#FilterKeywords {
 	width:150px;
 }
 

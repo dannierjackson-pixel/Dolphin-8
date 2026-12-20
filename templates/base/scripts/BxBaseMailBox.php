@@ -405,23 +405,9 @@
                     ? _t( "_y/o", age($aMemberInfo['DateOfBirth']) )
                     : null;
 
-                $sMemberCountry = ( isset($aMemberInfo['Country']) && $aMemberInfo['Country'])
-                    ? $aMemberInfo['Country']
-                    : null;
-
-                $sMemberFlag =  ($sMemberCountry)
-                    ? $site['flags'] . strtolower($sMemberCountry) . $this -> sMembersFlagExtension
-                    : null;
-
-                if ( $sMemberCountry )
-                    $sMemberCountryFlag = '<img src="' . $sMemberFlag . '" alt="' . $sMemberCountry . '" />';
-
                 $sCity = ( isset($aMemberInfo['City']) && $aMemberInfo['City'] )
-                    ? $aMemberInfo['City'] . ', '
+                    ? $aMemberInfo['City']
                     : null;
-
-                // member's city and country;
-                $sMemberCountry = $sCity . $sMemberCountry;
 
                 // generate the member's actions list;
                 if ( $aRow['Sender'] != $this -> aMailBoxSettings['member_id'] ) {
@@ -595,8 +581,6 @@
                     'member_sex'        => $aMemberInfo['Sex'],
 
                     'member_age'        => $sMemberAge,
-                    'member_flag'       => $sMemberCountryFlag,
-                    'city_country'      => $sMemberCountry,
 
                     'date_create'       => $aRow['Date'],
 
@@ -758,7 +742,6 @@
 
                         // generate list of members ;
                         foreach($aMembersList AS $sKey => $aProfileInfo ) {
-                            $sMemberFlag    = null;
                             $sMemberSexImg  = null;
 
                             $sMemberIcon        = get_member_thumbnail($aProfileInfo['ID'], 'left');
@@ -770,14 +753,6 @@
                                 : null;
 
 
-                            if( isset($aProfileInfo['Country']) && $aProfileInfo['Country'] ) {
-                                $sMemberFlag = $site['flags'] . strtolower($aProfileInfo['Country']) . $this -> sMembersFlagExtension;
-                            }
-
-                            $sMemberCountryFlag = ($sMemberFlag)
-                                    ? '<img src="' . $sMemberFlag . '" alt="' . $aProfileInfo['Country'] . '" />'
-                                    : null;
-
                             $aMemberKeys[] = array
                             (
                                 'member_icon'          => $sMemberIcon,
@@ -787,8 +762,6 @@
                                 'member_sex_img'       => $sMemberSexImg,
                                 'member_sex_img_alt'   => $aProfileInfo['Sex'],
                                 'member_age'           => $sMemberAge,
-                                'member_flag'          => $sMemberCountryFlag,
-                                'member_country'       => $aProfileInfo['Country'],
 
                                 'compose_img'          => $sComposeImg,
                                 'member_action_date'   => $aProfileInfo['When'],
@@ -1156,12 +1129,7 @@
                             ? _t( "_y/o", age($aProfileInfo['DateOfBirth']) )
                             : null;
 
-                        $sMemberCountry =  $aProfileInfo['Country'];
-                        $sMemberFlag    =  $site['flags'] . strtolower($sMemberCountry) . $this -> sMembersFlagExtension;
                         $sMemberSexImg  =  $oFunctions -> genSexIcon($aProfileInfo['Sex']);
-
-                        if ( $sMemberCountry )
-                            $sMemberCountryFlag = '<img src="' . $sMemberFlag . '" alt="' . $sMemberCountry . '" />';
 
                         // generate the message status ;
                         $sMessageStatus = ($aItems['New']) ? 'unread' : 'read';
@@ -1180,8 +1148,6 @@
                             'member_sex_img' => $sMemberSexImg,
                             'member_sex' => $aProfileInfo['Sex'],
                             'member_age' => $sMemberAge,
-                            'member_flag' => $sMemberCountryFlag,
-                            'member_country' => $sMemberCountry,
 
                             'message_type' => $sTypeLang,
                             'message_type_icon' => $sTypeIcon,

@@ -642,16 +642,6 @@ function getVisitorIP($isProxyCheck = true)
     return $ip;
 }
 
-function genFlag($country)
-{
-    return '<img src="' . genFlagUrl($country) . '" />';
-}
-
-function genFlagUrl($country)
-{
-    return $GLOBALS['site']['flags'] . strtolower($country) . '.gif';
-}
-
 // print debug information ( e.g. arrays )
 function echoDbg($what, $desc = '')
 {

@@ -44,10 +44,10 @@
                 "docstring" => "get user contacts",
             ),
 
-            "dolphin.getCountries" => array(
-                "function" => "BxDolXMLRPCUtil::getCountries",
+            "dolphin.getStates" => array(
+                "function" => "BxDolXMLRPCUtil::getStates",
                 "signature" => array (array ($xmlrpcArray, $xmlrpcString, $xmlrpcString, $xmlrpcString)),
-                "docstring" => "get countries list",
+                "docstring" => "get states list",
             ),
 
             "dolphin.service" => array(

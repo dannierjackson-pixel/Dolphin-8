@@ -11,7 +11,6 @@ CREATE TABLE `[db_prefix]parts` (
   `join_table` varchar(64) NOT NULL,
   `join_where` varchar(255) NOT NULL,
   `join_field_id` varchar(64) NOT NULL,
-  `join_field_country` varchar(64) NOT NULL,
   `join_field_city` varchar(64) NOT NULL,
   `join_field_state` varchar(64) NOT NULL,
   `join_field_zip` varchar(64) NOT NULL,
@@ -39,7 +38,7 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]locations` (
   `type` char(16) NOT NULL,
   `address` varchar(255) NOT NULL,
   `city` varchar(255) NOT NULL,
-  `country` varchar(2) NOT NULL,
+  `state` varchar(2) NOT NULL,
   `title` varchar(255) NOT NULL,
   `uri` varchar(255) NOT NULL,
   `privacy` varchar(64) NOT NULL,
@@ -56,10 +55,10 @@ INSERT INTO `sys_page_compose_pages` (`Name`, `Title`, `Order`) VALUES ('bx_wmap
 
 SET @iMaxOrderProfile = (SELECT `Order` + 1 FROM `sys_page_compose` WHERE `Page` = 'profile' AND `Column` = 2 ORDER BY `Order` DESC LIMIT 1);
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`) VALUES 
-('bx_wmap', '1140px', 'Map', '_bx_wmap_block_title_block_map', '1', '0', 'Map', '', '1', 100, 'non,memb', '0'),
-('bx_wmap_edit', '1140px', 'Map', '_bx_wmap_block_title_block_map_edit', '1', '0', 'MapEdit', '', '1', 100, 'non,memb', '0'),
-('index', '1140px', 'Map', '_bx_wmap_block_title_block_map_homepage', 0, 0, 'PHP', 'return BxDolService::call(''wmap'', ''homepage_block'');', 1, 71.9, 'non,memb', 0),
-('profile', '1140px', 'Location', '_Location', 2, IFNULL(@iMaxOrderProfile, 0), 'PHP', 'return BxDolService::call(''wmap'', ''location_block'', array(''profiles'', $this->oProfileGen->_iProfileID));', 1, 28.1, 'non,memb', 0);
+('bx_wmap', '1200px', 'Map', '_bx_wmap_block_title_block_map', '1', '0', 'Map', '', '1', 100, 'non,memb', '0'),
+('bx_wmap_edit', '1200px', 'Map', '_bx_wmap_block_title_block_map_edit', '1', '0', 'MapEdit', '', '1', 100, 'non,memb', '0'),
+('index', '1200px', 'Map', '_bx_wmap_block_title_block_map_homepage', 0, 0, 'PHP', 'return BxDolService::call(''wmap'', ''homepage_block'');', 1, 71.9, 'non,memb', 0),
+('profile', '1200px', 'Location', '_Location', 2, IFNULL(@iMaxOrderProfile, 0), 'PHP', 'return BxDolService::call(''wmap'', ''location_block'', array(''profiles'', $this->oProfileGen->_iProfileID));', 1, 28.1, 'non,memb', 0);
 
 -- permalinks
 INSERT INTO `sys_permalinks` VALUES (NULL, 'modules/?r=wmap/', 'm/wmap/', 'bx_wmap_permalinks');

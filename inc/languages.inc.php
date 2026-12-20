@@ -71,7 +71,7 @@ function tryToGetLang( $sLangs, $bSetCookie = false )
         list( $sLang ) = explode( ';', $sLang, 2 ); // en-us;q=0.7 => en-us
         if( !$sLang ) continue;
 
-        // check with country
+        // check full locale code
         if( checkLangExists( $sLang ) ) {
             if( $bSetCookie && ($_COOKIE['lang'] != $sLang) && ($GLOBALS['glLangSet'] != $sLang) ) {
                 setLangCookie( $sLang );
@@ -80,11 +80,11 @@ function tryToGetLang( $sLangs, $bSetCookie = false )
             return $sLang;
         }
 
-        //drop country
+        //drop region part
         list( $sLang, $sCntr ) = explode( '-', $sLang, 2 ); // en-us => en
         if( !$sLang or !$sCntr ) continue; //no lang or nothing changed
 
-        //check again. without country
+        //check again with language code only
         if( checkLangExists( $sLang ) ) {
             if( $bSetCookie )
                 setLangCookie( $sLang );

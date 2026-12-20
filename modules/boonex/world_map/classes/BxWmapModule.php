@@ -89,10 +89,10 @@ class BxWmapModule extends BxDolModule
         $fLng,
         $sMapClassInstanceName,
         $sAddress,
-        $sCountry
+        $sState
     ) {
         $iRet = $this->_saveData($iEntryId, $sPart, $iZoom, $sMapType, $fLat, $fLng, $sMapClassInstanceName, $sAddress,
-            $sCountry);
+            $sState);
 
         switch ((int)$iRet) {
             case 404:
@@ -171,12 +171,12 @@ class BxWmapModule extends BxDolModule
 
         $a = $this->_geocodeReverse((float)$fLat, (float)$fLng);
         if (!$a) {
-            echo json_encode(array('address' => '', 'country' => ''));
+            echo json_encode(array('address' => '', 'state' => ''));
 
             return;
         }
 
-        echo json_encode(array('address' => $a['address'], 'country' => $a['country']));
+        echo json_encode(array('address' => $a['address'], 'state' => $a['state']));
     }
 
     function actionGetData(
@@ -502,7 +502,6 @@ class BxWmapModule extends BxDolModule
      * @param $fLng     longitude
      * @param $iZoom    zoom level
      * @param $sMapType map type: normal, satellite, hybrid, terrain
-     * @param $sCountry
      * @param $sState
      * @param $sCity
      * @param $sAddress
@@ -515,19 +514,18 @@ class BxWmapModule extends BxDolModule
         $fLng,
         $iZoom,
         $sMapType,
-        $sCountry = '',
         $sState = '',
         $sCity = '',
         $sAddress = ''
     ) {
-        $a = array('fLat', 'fLng', 'iZoom', 'sMapType', 'sCountry', 'sState', 'sCity', 'sAddress');
+        $a = array('fLat', 'fLng', 'iZoom', 'sMapType', 'sState', 'sCity', 'sAddress');
         foreach ($a as $sVar) {
             if ('' === $$sVar || false === $$sVar) {
                 $$sVar = 'null';
             }
         }
 
-        return $this->_saveData($iEntryId, $sPart, $iZoom, $sMapType, $fLat, $fLng, '', $sAddress, $sCountry);
+        return $this->_saveData($iEntryId, $sPart, $iZoom, $sMapType, $fLat, $fLng, '', $sAddress, $sState);
     }
 
     /**
@@ -566,10 +564,15 @@ class BxWmapModule extends BxDolModule
         }
 
         if (false === $fLat || false === $fLng) {
-            $aLocationCountry = $this->_geocode($aLocation['country'], $aLocation['country']);
-            $fLat             = isset($aLocationCountry[0]) ? $aLocationCountry[0] : 0;
-            $fLng             = isset($aLocationCountry[1]) ? $aLocationCountry[1] : 0;
-            $iZoom            = BX_WMAP_ZOOM_DEFAULT_EDIT;
+            $sGeocodeQuery = implode(', ', array_filter(array(
+                isset($aLocation['city']) ? trim($aLocation['city']) : '',
+                isset($aLocation['state']) ? trim($aLocation['state']) : '',
+                'USA',
+            )));
+            $aGeocode = $this->_geocode($sGeocodeQuery);
+            $fLat     = isset($aGeocode[0]) ? $aGeocode[0] : 0;
+            $fLng     = isset($aGeocode[1]) ? $aGeocode[1] : 0;
+            $iZoom    = BX_WMAP_ZOOM_DEFAULT_EDIT;
         }
 
         if (false === $iZoom || -1 == $iZoom) {
@@ -596,7 +599,7 @@ class BxWmapModule extends BxDolModule
             'suffix'                   => 'Edit',
             'subclass'                 => 'bx_wmap_edit',
             'data_url'                 => BX_DOL_URL_MODULES . "?r=wmap/get_data_location/$iEntryId/{parts}/{instance}/{ts}",
-            'save_data_url'            => BX_DOL_URL_MODULES . "?r=wmap/save_data/$iEntryId/{parts}/{zoom}/{map_type}/{lat}/{lng}/{instance}/{address}/{country}/{ts}",
+            'save_data_url'            => BX_DOL_URL_MODULES . "?r=wmap/save_data/$iEntryId/{parts}/{zoom}/{map_type}/{lat}/{lng}/{instance}/{address}/{state}/{ts}",
             'save_location_url'        => '',
             'shadow_url'               => '',
             'address_url'              => BX_DOL_URL_MODULES . '?r=wmap/get_address',
@@ -869,7 +872,6 @@ class BxWmapModule extends BxDolModule
             'join_table'           => '',
             'join_where'           => '',
             'join_field_id'        => 'id',
-            'join_field_country'   => '',
             'join_field_city'      => '',
             'join_field_state'     => '',
             'join_field_zip'       => '',
@@ -972,7 +974,7 @@ class BxWmapModule extends BxDolModule
     /**
      * Get an address for a point. Uses the free OpenStreetMap geocoder.
      *
-     * @return array(address, country) or false
+     * @return array(address, state) or false
      */
     function _geocodeReverse($fLat, $fLng)
     {
@@ -989,28 +991,38 @@ class BxWmapModule extends BxDolModule
             return false;
         }
 
+        $sState = '';
+        if (!empty($aData['address']['ISO3166-2-lvl4']) && preg_match('/^[A-Z]{2}-([A-Z]{2})$/', strtoupper($aData['address']['ISO3166-2-lvl4']), $aMatchState)) {
+            $sState = $aMatchState[1];
+        } elseif (!empty($aData['address']['state_code'])) {
+            $sState = strtoupper($aData['address']['state_code']);
+        }
+
         return array(
             'lat'     => isset($aData['lat']) ? $aData['lat'] : $fLat,
             'lng'     => isset($aData['lon']) ? $aData['lon'] : $fLng,
             'address' => $aData['display_name'],
-            'country' => !empty($aData['address']['country_code']) ? strtoupper($aData['address']['country_code']) : '',
+            'state'   => $sState,
         );
     }
 
     /**
      * Get the point of an address. Uses the free OpenStreetMap geocoder.
      *
-     * @return array(lat, lng, country code) or false
+     * @return array(lat, lng) or false
      */
-    function _geocode($sAddress, $sCountryCode = '')
+    function _geocode($sAddress)
     {
         $sAddress = trim($sAddress);
+        if ('' == $sAddress) {
+            return false;
+        }
 
         // A pair of numbers is a point, not an address.
         if (preg_match('/^(-?[0-9.]+)\s*,\s*(-?[0-9.]+)$/', $sAddress, $aMatch)) {
             $a = $this->_geocodeReverse($aMatch[1], $aMatch[2]);
 
-            return $a ? array($a['lat'], $a['lng'], $a['country']) : false;
+            return $a ? array($a['lat'], $a['lng']) : false;
         }
 
         // Build the address here: the site helper does not encode spaces.
@@ -1024,15 +1036,12 @@ class BxWmapModule extends BxDolModule
             return false;
         }
 
-        foreach ($aData as $aResult) {
-            $sShortNameCountry = !empty($aResult['address']['country_code']) ? strtoupper($aResult['address']['country_code']) : '';
-
-            if (!$sCountryCode || ($sShortNameCountry && strtoupper($sCountryCode) == $sShortNameCountry)) {
-                return array($aResult['lat'], $aResult['lon'], $sShortNameCountry);
-            }
+        $aResult = reset($aData);
+        if (!is_array($aResult) || empty($aResult['lat']) || empty($aResult['lon'])) {
+            return false;
         }
 
-        return false;
+        return array($aResult['lat'], $aResult['lon']);
     }
 
     /**
@@ -1063,31 +1072,30 @@ class BxWmapModule extends BxDolModule
                 $a = $this->_geocode($r['latitude'] . ', ' . $r['longitude']);
             }
         } else {
-            $sState = '';
-            if (isset($r['state']) && trim($r['state'])) {
-                $sState = ' ' . $r['state'];
-            }
+            $sStateValue = isset($r['state']) ? trim($r['state']) : '';
+            $sCityValue  = isset($r['city']) ? trim($r['city']) : '';
+            $sAddressRow = isset($r['address']) ? trim($r['address']) : '';
+            $sZip        = isset($r['zip']) ? trim($r['zip']) : '';
 
-            if (isset($r['address']) && trim($r['address'])) {
+            if ($sAddressRow) {
                 if ($iDelay) {
                     sleep($iDelay);
                 }
-                $a = $this->_geocode($r['address'] . ' ' . $r['city'] . ' ' . $r['state'] . $r['country'],
-                    $r['country']);
+                $a = $this->_geocode(implode(', ', array_filter(array($sAddressRow, $sCityValue, $sStateValue, 'USA'))));
             }
 
-            if (!$a && isset($r['zip']) && trim($r['zip'])) {
+            if (!$a && $sZip) {
                 if ($iDelay) {
                     sleep($iDelay);
                 }
-                $a = $this->_geocode($r['zip'] . ' ' . $r['country'], $r['country']);
+                $a = $this->_geocode($sZip . ', USA');
             }
 
-            if (!$a) {
+            if (!$a && ($sCityValue || $sStateValue)) {
                 if ($iDelay) {
                     sleep($iDelay);
                 }
-                $a = $this->_geocode($r['city'] . ' ' . $r['state'] . $r['country'], $r['country']);
+                $a = $this->_geocode(implode(', ', array_filter(array($sCityValue, $sStateValue, 'USA'))));
             }
         }
 
@@ -1095,11 +1103,14 @@ class BxWmapModule extends BxDolModule
 
         $mixedPrivacy = !empty($r['privacy']) ? $r['privacy'] : BX_WMAP_PRIVACY_DEFAULT;
 
+        $sStateValue = isset($r['state']) ? trim($r['state']) : '';
+        $sCityValue  = isset($r['city']) ? trim($r['city']) : '';
+
         if ($a) {
             $this->_oDb->insertLocation($iId, $r['part'], $sTitle, $r['uri'], $a[0], $a[1], -1, '',
-                process_db_input($r['city'] . ', ' . $r['country'], BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION),
-                process_db_input($r['city'], BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION),
-                process_db_input($r['country'], BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION), $mixedPrivacy, 0);
+                process_db_input(implode(', ', array_filter(array($sCityValue, $sStateValue, 'USA'))), BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION),
+                process_db_input($sCityValue, BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION),
+                process_db_input($sStateValue, BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION), $mixedPrivacy, 0);
             $bRet = true;
         } else {
             $this->_oDb->insertLocation($iId, $r['part'], $sTitle, $r['uri'], 0, 0, -1, '', '', '', '', $mixedPrivacy,
@@ -1108,9 +1119,9 @@ class BxWmapModule extends BxDolModule
         }
 
         $this->onEventGeolocateProfile($iId, array(
-            'lat'     => (isset($a[0]) ? $a[0] : false),
-            'lng'     => (isset($a[1]) ? $a[1] : false),
-            'country' => $sCountryCode
+            'lat'   => (isset($a[0]) ? $a[0] : false),
+            'lng'   => (isset($a[1]) ? $a[1] : false),
+            'state' => $sStateValue
         ));
 
         return $bRet;
@@ -1198,7 +1209,7 @@ class BxWmapModule extends BxDolModule
         $fLng,
         $sMapClassInstanceName = '',
         $sAddress = 'null',
-        $sCountry = 'null'
+        $sState = 'null'
     ) {
         if (!isset($this->_aParts[$sPart])) {
             return 404;
@@ -1220,10 +1231,10 @@ class BxWmapModule extends BxDolModule
         $iZoom    = 'null' != $iZoom ? (int)$iZoom : ($aLocation ? $aLocation['zoom'] : -1);
         $sMapType = $sMapType && 'null' != $sMapType ? $sMapType : ($aLocation ? $aLocation['type'] : '');
         $sAddress = $sAddress && 'null' != $sAddress ? process_db_input($sAddress,
-            BX_TAGS_STRIP) : ($aLocation ? process_db_input($aLocation['address'], BX_TAGS_NO_ACTION,
+            BX_TAGS_STRIP) : ($aLocation && isset($aLocation['address']) ? process_db_input($aLocation['address'], BX_TAGS_NO_ACTION,
             BX_SLASHES_NO_ACTION) : '');
-        $sCountry = $sCountry && 'null' != $sCountry ? process_db_input($sCountry,
-            BX_TAGS_STRIP) : ($aLocation ? process_db_input($aLocation['country'], BX_TAGS_NO_ACTION,
+        $sState = $sState && 'null' != $sState ? process_db_input($sState,
+            BX_TAGS_STRIP) : ($aLocation && isset($aLocation['state']) ? process_db_input($aLocation['state'], BX_TAGS_NO_ACTION,
             BX_SLASHES_NO_ACTION) : '');
 
         switch ($sMapType) {
@@ -1235,12 +1246,12 @@ class BxWmapModule extends BxDolModule
                 $sMapType = 'normal';
         }
 
-        $aLocation['city']  = process_db_input($aLocation['city'], BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION);
+        $aLocation['city']  = isset($aLocation['city']) ? process_db_input($aLocation['city'], BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION) : '';
         $aLocation['title'] = process_db_input($aLocation['title'], BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION);
         $mixedPrivacy       = !empty($aLocation['privacy']) ? $aLocation['privacy'] : BX_WMAP_PRIVACY_DEFAULT;
 
         if (!$this->_oDb->insertLocation($iEntryId, $sPart, $aLocation['title'], $aLocation['uri'], $fLat, $fLng,
-            $iZoom, $sMapType, $sAddress, $aLocation['city'], $sCountry, $mixedPrivacy)
+            $iZoom, $sMapType, $sAddress, $aLocation['city'], $sState, $mixedPrivacy)
         ) {
             return false;
         }
@@ -1251,7 +1262,7 @@ class BxWmapModule extends BxDolModule
             'zoom'     => $iZoom,
             'map_type' => $sMapType,
             'address'  => $sAddress,
-            'country'  => $sCountry
+            'state'    => $sState
         ));
 
         return true;
@@ -1275,14 +1286,8 @@ class BxWmapModule extends BxDolModule
         return $aPartsRet;
     }
 
-    function _getIconArray($sBaseFilename = '', $isCountryFlag = false)
+    function _getIconArray($sBaseFilename = '')
     {
-        if ($isCountryFlag) {
-            $this->aIconsSizes['country_flag']['url'] = $sBaseFilename;
-
-            return $this->aIconsSizes['country_flag'];
-        }
-
         if (!$sBaseFilename) {
             return $this->aIconsSizes['default'];
         }

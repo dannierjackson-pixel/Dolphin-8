@@ -13,8 +13,8 @@ class BxEventsFormSearch extends BxTemplFormView
     function __construct ()
     {
         $oProfileFields = new BxDolProfileFields(0);
-        $aCountries = $oProfileFields->convertValues4Input('#!Country');
-        $aCountries = array_merge (array('' => _t('_bx_events_all_countries')), $aCountries);
+        $aStates = $oProfileFields->convertValues4Input('#!State');
+        $aStates = array_merge (array('' => _t('_bx_events_all_states')), $aStates);
 
         $aCustomForm = array(
 
@@ -48,16 +48,16 @@ class BxEventsFormSearch extends BxTemplFormView
                         'pass' => 'Xss',
                     ),
                 ),
-                'Country' => array(
+                'State' => array(
                     'type' => 'select_box',
-                    'name' => 'Country',
-                    'caption' => _t('_bx_events_caption_country'),
-                    'values' => $aCountries,
+                    'name' => 'State',
+                    'caption' => _t('_bx_events_caption_state'),
+                    'values' => $aStates,
                     'required' => true,
                     'checker' => array (
                         'func' => 'preg',
                         'params' => array('/^[a-zA-Z]{0,2}$/'),
-                        'error' => _t ('_bx_events_err_country'),
+                        'error' => _t ('_bx_events_err_state'),
                     ),
                     'db' => array (
                         'pass' => 'Preg',

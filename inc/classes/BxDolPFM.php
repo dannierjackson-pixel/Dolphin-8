@@ -298,8 +298,8 @@ class BxDolPFM
         $sSureDeleteItemC = addslashes(_t('_adm_fields_delete_item_desc'));
 
         // field title and description
-        $this -> fieldCaption = "_FieldCaption_{$aField['Name']}_{$this -> areaPageName}"; // _FieldCaption_Country_Join
-        $this -> fieldDesc    = "_FieldDesc_{$aField['Name']}_{$this -> areaPageName}";    // _FieldDesc_Country_Join
+        $this -> fieldCaption = "_FieldCaption_{$aField['Name']}_{$this -> areaPageName}"; // _FieldCaption_State_Join
+        $this -> fieldDesc    = "_FieldDesc_{$aField['Name']}_{$this -> areaPageName}";    // _FieldDesc_State_Join
 
         $this -> showFormTabs = ( $aField['Type'] != 'block' and $aField['Type'] != 'system' );
 
@@ -866,8 +866,8 @@ class BxDolPFM
 
         $sNewName = isset( $aUpdate['Name'] ) ? $aUpdate['Name'] : $aItem['Name'];
 
-        $this -> fieldCaption = "_FieldCaption_{$sNewName}_{$this -> areaPageName}"; // _FieldCaption_Country_Join
-        $this -> fieldDesc    = "_FieldDesc_{$sNewName}_{$this -> areaPageName}";    // _FieldDesc_Country_Join
+        $this -> fieldCaption = "_FieldCaption_{$sNewName}_{$this -> areaPageName}"; // _FieldCaption_State_Join
+        $this -> fieldDesc    = "_FieldDesc_{$sNewName}_{$this -> areaPageName}";    // _FieldDesc_State_Join
 
         // check Caption
         $sCaption = trim( process_pass_data( $aData['Caption'] ) );

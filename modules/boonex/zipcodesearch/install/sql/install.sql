@@ -1,25 +1,4 @@
 
--- create table
-CREATE TABLE IF NOT EXISTS `bx_zip_countries_geonames` (
-  `ISO2` varchar(2) NOT NULL default '',
-  PRIMARY KEY  (`ISO2`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
-
-CREATE TABLE IF NOT EXISTS `bx_zip_countries_google` (
-  `ISO2` varchar(2) NOT NULL default '',
-  PRIMARY KEY  (`ISO2`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
-
-INSERT INTO `bx_zip_countries_google` (`ISO2`) VALUES
-('AR'), ('AT'), ('AU'), ('BB'), ('BE'), ('BR'),
-('CA'), ('CH'), ('CL'), ('CN'), ('CZ'), ('DE'),
-('DK'), ('EE'), ('EG'), ('ES'), ('FI'), ('FR'),
-('GB'), ('HK'), ('HR'), ('HU'), ('IL'), ('IN'),
-('IT'), ('JP'), ('KR'), ('LI'), ('LT'), ('LU'),
-('LV'), ('MO'), ('MY'), ('NL'), ('NO'), ('NZ'),
-('PL'), ('PT'), ('RU'), ('SE'), ('SG'), ('SI'),
-('SK'), ('TW'), ('US'); 
-
 -- permalink
 INSERT IGNORE  INTO `sys_permalinks` (`id`, `standard`, `permalink`, `check`) VALUES 
 (NULL, 'modules/?r=zipcodesearch/', 'm/zipcodesearch/', 'bx_zip_permalinks');

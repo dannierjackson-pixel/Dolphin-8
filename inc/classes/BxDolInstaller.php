@@ -735,7 +735,7 @@ class BxDolInstaller extends BxDolInstallerUtils
         $sLangFlag = $aLangInfo['Flag'];
         $sLangTitle = $aLangInfo['Title'];
         $sLangDir = isset($aLangInfo['Direction']) && $aLangInfo['Direction'] ? $aLangInfo['Direction'] : 'LTR';
-        $sLangCountryCode = isset($aLangInfo['LanguageCountry']) && $aLangInfo['LanguageCountry'] ? $aLangInfo['LanguageCountry'] : $aLangInfo['Name'] . '_' . strtoupper($aLangInfo['Flag']);
+        $sLangLocaleCode = isset($aLangInfo['LanguageLocale']) && $aLangInfo['LanguageLocale'] ? $aLangInfo['LanguageLocale'] : $aLangInfo['Name'] . '_' . strtoupper($aLangInfo['Flag']);
 
         if (!$oDb->res("INSERT INTO `sys_localization_languages` VALUES (?, ?, ?, ?, ?, ?)", [
             NULL,
@@ -743,7 +743,7 @@ class BxDolInstaller extends BxDolInstallerUtils
             $sLangFlag,
             $sLangTitle,
             $sLangDir,
-            $sLangCountryCode
+            $sLangLocaleCode
         ])) {
             return false;
         }

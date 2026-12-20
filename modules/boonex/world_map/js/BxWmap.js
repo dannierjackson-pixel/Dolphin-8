@@ -206,7 +206,7 @@ BxWmap.prototype.saveData = function (fLat, fLng, iZoom, sMapType) {
     if ('null' == fLat || 'null' == fLng) {
 
         sUrl = sUrl.replace('{address}', 'null');
-        sUrl = sUrl.replace('{country}', 'null');
+        sUrl = sUrl.replace('{state}', 'null');
         this.loading(1);
         $.get(sUrl, function(responseText) {
             $this.loading(0);
@@ -216,11 +216,11 @@ BxWmap.prototype.saveData = function (fLat, fLng, iZoom, sMapType) {
     }
 
     var sAddress = 'null';
-    var sCountry = 'null';
+    var sState = 'null';
 
     var fSave = function () {
         sUrl = sUrl.replace('{address}', sAddress);
-        sUrl = sUrl.replace('{country}', sCountry);
+        sUrl = sUrl.replace('{state}', sState);
         $.get(sUrl, function(responseText) {
             $this.onUpdateAddress ('null' != sAddress ? decodeURIComponent(sAddress) : '');
             $this.loading(0);
@@ -234,8 +234,8 @@ BxWmap.prototype.saveData = function (fLat, fLng, iZoom, sMapType) {
     $.getJSON(this._sGetAddressUrl + '/' + fLat + '/' + fLng, function (o) {
         if (o && o.address && o.address.length) {
             sAddress = encodeURIComponent(o.address);
-            if (o.country && o.country.length)
-                sCountry = encodeURIComponent(o.country);
+            if (o.state && o.state.length)
+                sState = encodeURIComponent(o.state);
         }
         fSave();
     }).fail(function () {
@@ -285,7 +285,7 @@ BxWmap.prototype.onLoadMap = function () {
     glBxWmapLocationsMapOnLoadCallback(this);
 }
 
-BxWmap.prototype.onUpdateAddress = function (sAddress, sCountry) {
+BxWmap.prototype.onUpdateAddress = function (sAddress) {
     $('#bx_map_curr_loc').html (sAddress); 
 }
 

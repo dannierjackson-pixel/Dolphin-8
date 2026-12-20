@@ -17,7 +17,7 @@
          * @param 		: $aFilteredSettings (array) ;
          * 					: 	sex (string) - set filter by sex,
          *					: 	age (string) - set filter by age,
-         *					: 	country (string) - set filter by country,
+         *					: 	state (string) - set filter by state,
          *					: 	photos_only (string) - set filter 'with photo only',
          *					: 	online_only (string) - set filter 'online only',
          * @param		: $aDisplaySettings (array) ;

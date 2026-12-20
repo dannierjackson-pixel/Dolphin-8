@@ -25,7 +25,7 @@
 
     $sSex     = ( isset($_GET['sex']) )	    ? $_GET['sex'] : '';
     $sAge     = ( isset($_GET['age']) )	    ? $_GET['age'] : '';
-    $sCountry = ( isset($_GET['country']) ) ? $_GET['country'] : '';
+    $sState   = ( isset($_GET['state']) ) ? $_GET['state'] : '';
     $sSort    = ( isset($_GET['sort']) )	? $_GET['sort']	: '';
 
     //-- change page title --//
@@ -38,8 +38,9 @@
          $_page['header'] .= ' / ' . strip_tags($sAge);
     }
 
-    if($sCountry && $sCountry != 'all') {
-         $_page['header'] .= ' / ' . strip_tags($sCountry);
+    if($sState && $sState != 'all') {
+         $sStateName = (isset($GLOBALS['aPreValues']['State'][$sState]['LKey'])) ? _t($GLOBALS['aPreValues']['State'][$sState]['LKey']) : $sState;
+         $_page['header'] .= ' / ' . strip_tags($sStateName);
     }
 
     //--
@@ -71,7 +72,7 @@
     (
         'sex' 			=> $sSex,
         'age' 			=> $sAge,
-        'country' 		=> $sCountry,
+        'state' 			=> $sState,
         'photos_only'	=> $sPhotos,
         'online_only'	=> $sOnline,
     );

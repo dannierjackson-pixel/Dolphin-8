@@ -19,8 +19,6 @@ class BxFaceBookConnectConfig extends BxDolConnectConfig
     public $aFaceBookReqParams;
     public $sFaceBookFields;
 
-    public $sDefaultCountryCode = 'US';
-
     function __construct($aModule)
     {
         parent::__construct($aModule);

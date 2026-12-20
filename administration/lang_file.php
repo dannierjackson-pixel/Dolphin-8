@@ -65,7 +65,7 @@ if(isset($_POST['create_language'])) {
     if(empty($aResults['langs']))
         $aResults['langs'] = '_adm_txt_langs_success_delete';
 } else if(isset($_GET['action']) && $_GET['action'] == 'export' && isset($_GET['id'])) {
-    $aLanguage = $GLOBALS['MySQL']->getRow("SELECT `Name`, `Flag`, `Title`, `Direction`, `LanguageCountry` FROM `sys_localization_languages` WHERE `ID`= ? LIMIT 1", [$_GET['id']]);
+    $aLanguage = $GLOBALS['MySQL']->getRow("SELECT `Name`, `Flag`, `Title`, `Direction`, `LanguageLocale` FROM `sys_localization_languages` WHERE `ID`= ? LIMIT 1", [$_GET['id']]);
 
     $aContent = array();
     $aItems = $GLOBALS['MySQL']->getAll("SELECT `tlk`.`Key` AS `key`, `tls`.`String` AS `string` FROM `sys_localization_keys` AS `tlk` 
@@ -273,7 +273,7 @@ function _getLanguagesList($mixedResult, $bActive = false)
 function _getLanguageCreateForm($mixedResult, $bActive = false)
 {
     if (isset($_POST['action']) && $_POST['action'] == 'get_edit_form_language' && isset($_POST['id'])) {
-        $aLanguage = $GLOBALS['MySQL']->getRow("SELECT `ID` AS `id`, `Name` AS `name`, `Flag` AS `flag`, `Title` AS `title`, `Direction` AS `direction`, `LanguageCountry` AS `lang_country` 
+        $aLanguage = $GLOBALS['MySQL']->getRow("SELECT `ID` AS `id`, `Name` AS `name`, `Flag` AS `flag`, `Title` AS `title`, `Direction` AS `direction`, `LanguageLocale` AS `lang_locale` 
         FROM `sys_localization_languages` WHERE `ID`= ? LIMIT 1", [$_POST['id']]);
     }
 
@@ -299,11 +299,11 @@ function _getLanguageCreateForm($mixedResult, $bActive = false)
                 'caption' => _t('_adm_txt_langs_code'),
                 'value' => isset($aLanguage['name']) ? $aLanguage['name'] : '',
             ),
-            'LanguageCountry' => array(
+            'LanguageLocale' => array(
                 'type' => 'text',
-                'name' => 'LanguageCountry',
-                'caption' => _t('_adm_txt_langs_country_code'),
-                'value' => isset($aLanguage['lang_country']) ? $aLanguage['lang_country'] : '',
+                'name' => 'LanguageLocale',
+                'caption' => _t('_adm_txt_langs_locale_code'),
+                'value' => isset($aLanguage['lang_locale']) ? $aLanguage['lang_locale'] : '',
             ),
             'Direction' => array(
                 'type' => 'select',
@@ -317,7 +317,7 @@ function _getLanguageCreateForm($mixedResult, $bActive = false)
                 'name' => 'Flag',
                 'caption' => _t('_adm_txt_langs_flag'),
                 'values' => array(),
-                'value' => isset($aLanguage['flag']) ? $aLanguage['flag'] : strtolower(getParam('default_country')),
+                'value' => isset($aLanguage['flag']) ? $aLanguage['flag'] : 'gb',
             ),
             'CopyLanguage_SourceLangID' => array(
                 'type' => 'select',
@@ -338,10 +338,10 @@ function _getLanguageCreateForm($mixedResult, $bActive = false)
         $aFormCreate['inputs']['CopyLanguage_SourceLangID']['values'][] = array('key' => $iId, 'value' => htmlspecialchars_adv( $sName ));
 
     //--- Flags ---//
-    $aCountries = $GLOBALS['MySQL']->getAll("SELECT `ISO2` AS `code`, `Country` AS `title` FROM `sys_countries` ORDER BY `Country`");
-    foreach($aCountries AS $aCountry) {
-        $sCode = strtolower($aCountry['code']);
-        $aFormCreate['inputs']['Flag']['values'][] = array('key' => $sCode, 'value' => $aCountry['title']);
+    $aLangFlags = $GLOBALS['MySQL']->getAll("SELECT DISTINCT `Flag` AS `code`, `Title` AS `title` FROM `sys_localization_languages` ORDER BY `Title`");
+    foreach($aLangFlags AS $aLangFlag) {
+        $sCode = strtolower($aLangFlag['code']);
+        $aFormCreate['inputs']['Flag']['values'][] = array('key' => $sCode, 'value' => $aLangFlag['title']);
     }
 
     $bLanguage = !empty($aLanguage);
@@ -553,7 +553,7 @@ function createLanguage(&$aData)
     $sName  = mb_strtolower( process_db_input($aData['CopyLanguage_Name']) );
     $sFlag = process_db_input($aData['Flag']);
     $sDir = process_db_input($aData['Direction']);
-    $sLangCountry = process_db_input($aData['LanguageCountry']);
+    $sLangLocale = process_db_input($aData['LanguageLocale']);
     $iSourceId = isset($aData['CopyLanguage_SourceLangID']) ? (int)$aData['CopyLanguage_SourceLangID'] : 0;
 
     if(strlen($sTitle) <= 0)
@@ -562,7 +562,7 @@ function createLanguage(&$aData)
         return '_adm_txt_langs_empty_name';
 
     if(isset($aData['id']) && (int)$aData['id'] != 0) {
-        $MySQL->query("UPDATE `sys_localization_languages` SET `Name`='" . $sName . "', `Flag`='" . $sFlag . "', `Title`='" . $sTitle . "', `Direction`='" . $sDir . "', `LanguageCountry`='" . $sLangCountry . "' WHERE `ID`='" . (int)$aData['id'] . "'");
+        $MySQL->query("UPDATE `sys_localization_languages` SET `Name`='" . $sName . "', `Flag`='" . $sFlag . "', `Title`='" . $sTitle . "', `Direction`='" . $sDir . "', `LanguageLocale`='" . $sLangLocale . "' WHERE `ID`='" . (int)$aData['id'] . "'");
 
         return '_adm_txt_langs_success_updated';
     }
@@ -570,7 +570,7 @@ function createLanguage(&$aData)
     if (_checkLangUnique($sName) === true)
         return '_adm_txt_langs_cannot_create';
 
-    $mixedResult = $MySQL->query("INSERT INTO `sys_localization_languages` (`Name`, `Flag`, `Title`, `Direction`, `LanguageCountry`) VALUES ('{$sName}', '{$sFlag}', '{$sTitle}', '{$sDir}', '{$sLangCountry}')");
+    $mixedResult = $MySQL->query("INSERT INTO `sys_localization_languages` (`Name`, `Flag`, `Title`, `Direction`, `LanguageLocale`) VALUES ('{$sName}', '{$sFlag}', '{$sTitle}', '{$sDir}', '{$sLangLocale}')");
     if($mixedResult === false)
         return '_adm_txt_langs_cannot_create';
     $iId = (int)$MySQL->lastId();
@@ -607,13 +607,13 @@ function importLanguage(&$aData, &$aFiles)
     if (_checkLangUnique($aLangInfo['Name']) === true)
         return '_adm_txt_langs_cannot_create';
 
-    $mixedResult = $MySQL->query("INSERT INTO `sys_localization_languages` (`Name`, `Flag`, `Title`, `Direction`, `LanguageCountry`) 
+    $mixedResult = $MySQL->query("INSERT INTO `sys_localization_languages` (`Name`, `Flag`, `Title`, `Direction`, `LanguageLocale`) 
                                   VALUES (?, ?, ?, ?, ?)", [
             $aLangInfo['Name'],
             $aLangInfo['Flag'],
             $aLangInfo['Title'],
             $aLangInfo['Direction'],
-            $aLangInfo['LanguageCountry']
+            $aLangInfo['LanguageLocale']
         ]
     );
     if($mixedResult === false) {

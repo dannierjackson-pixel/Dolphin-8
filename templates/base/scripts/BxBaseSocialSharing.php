@@ -33,7 +33,7 @@ class BxBaseSocialSharing extends BxDolSocialSharing
             'url' => $sUrl,
             'url_encoded' => rawurlencode($sUrl),
             'lang' => $GLOBALS['sCurrentLanguage'],
-            'locale' => $this->_getLocaleFacebook($aLang['LanguageCountry']),
+            'locale' => $this->_getLocaleFacebook($aLang['LanguageLocale']),
             'twit' => _t('_sys_social_sharing_twit'),
             'title' => $sTitle,
             'title_encoded' => rawurlencode($sTitle),

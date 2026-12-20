@@ -398,7 +398,7 @@ function getMembers($aParams)
             `tp`.`NickName` AS `username`,
             `tp`.`Sex` AS `sex`,
             `tp`.`DateOfBirth` AS `date_of_birth`,
-            `tp`.`Country` AS `country`,
+            `tp`.`State` AS `state`,
             `tp`.`City` AS `city`,
             `tp`.`DescriptionMe` AS `description`,
             `tp`.`Email` AS `email`,

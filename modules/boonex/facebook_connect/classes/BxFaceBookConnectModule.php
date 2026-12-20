@@ -347,7 +347,8 @@ class BxFaceBookConnectModule extends BxDolConnectModule
                 : '';
         }
 
-        // define user's country and city
+        // define user's state and city
+        $sCity = $sState = '';
         $aLocation = array();
         if (isset($aProfileInfo['location']['name'])) {
             $aLocation = $aProfileInfo['location']['name'];
@@ -356,13 +357,20 @@ class BxFaceBookConnectModule extends BxDolConnectModule
         }
 
         if ($aLocation) {
-            $aCountryInfo = explode(',', $aLocation);
-            $sCountry     = $this->_oDb->getCountryCode(trim($aCountryInfo[1]));
-            $sCity        = trim($aCountryInfo[0]);
-
-            //set default country name, especially for American brothers
-            if ($sCity && !$sCountry) {
-                $sCountry = $this->_oConfig->sDefaultCountryCode;
+            $aLocationInfo = explode(',', $aLocation);
+            $sCity         = trim($aLocationInfo[0]);
+            $sStateName    = isset($aLocationInfo[1]) ? trim($aLocationInfo[1]) : '';
+            if ($sStateName && isset($GLOBALS['aPreValues']['State']) && is_array($GLOBALS['aPreValues']['State'])) {
+                if (isset($GLOBALS['aPreValues']['State'][strtoupper($sStateName)]))
+                    $sState = strtoupper($sStateName);
+                else {
+                    foreach ($GLOBALS['aPreValues']['State'] as $sCode => $aState) {
+                        if (strcasecmp(_t($aState['LKey']), $sStateName) == 0) {
+                            $sState = $sCode;
+                            break;
+                        }
+                    }
+                }
             }
         }
 
@@ -386,7 +394,7 @@ class BxFaceBookConnectModule extends BxDolConnectModule
             'Interests'     => isset($aProfileInfo['interests']) ? $aProfileInfo['interests'] : '',
 
             'Religion' => isset($aProfileInfo['religion']) ? $aProfileInfo['religion'] : '',
-            'Country'  => $sCountry,
+            'State'    => $sState,
             'City'     => $sCity,
         );
 

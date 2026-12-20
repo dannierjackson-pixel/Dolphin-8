@@ -5,7 +5,7 @@
 -- --------------------------------------------------------
 
 SET NAMES 'utf8';
-DROP TABLE IF EXISTS `sys_account_custom_stat_elements`, `sys_admin_ban_list`, `sys_menu_admin`, `sys_menu_admin_top`, `sys_menu_bottom`, `sys_menu_service`, `sys_albums`, `sys_albums_objects`,`sys_banners`, `sys_banners_clicks`, `sys_banners_shows`, `sys_block_list`, `sys_categories`, `sys_objects_categories`, `sys_objects_cmts`, `sys_cmts_profile`, `sys_cmts_track`, `sys_color_base`, `sys_countries`, `sys_email_templates`, `sys_menu_member`, `sys_friend_list`, `sys_options`, `sys_options_cats`, `sys_fave_list`, `sys_ip_list`, `sys_ip_members_visits`, `sys_localization_categories`, `sys_localization_keys`, `sys_localization_languages`, `sys_localization_string_params`, `sys_localization_strings`, `sys_acl_actions`, `sys_acl_actions_track`, `sys_acl_matrix`, `sys_acl_level_prices`, `sys_acl_levels`, `sys_messages`, `sys_page_compose`, `sys_page_compose_pages`, `sys_page_compose_privacy`, `sys_sessions`, `sys_stat_member`, `sys_pre_values`, `sys_profile_fields`, `sys_acl_levels_members`, `Profiles`, `sys_profile_views_track`, `sys_profiles_match`, `sys_profile_rating`, `sys_profile_voting_track`, `RayBoardCurrentUsers`, `RayBoardBoards`, `RayBoardUsers`, `RayChatCurrentUsers`, `RayChatMessages`, `RayChatHistory`, `RayChatProfiles`, `RayChatRooms`, `RayChatRoomsUsers`, `RayChatMembershipsSettings`, `RayChatMemberships`, `RayImContacts`, `RayImMessages`, `RayImPendings`, `RayImProfiles`, `RayMp3Files`, `RayMp3Tokens`, `RayShoutboxMessages`, `RayVideoFiles`, `RayVideoTokens`, `RayVideo_commentsFiles`, `RayVideo_commentsTokens`, `sys_objects_search`, `sys_shared_sites`, `sys_stat_site`, `sys_alerts`, `sys_alerts_handlers`, `sys_injections`, `sys_injections_admin`, `sys_modules`, `sys_modules_file_tracks`, `sys_permalinks`, `sys_privacy_actions`, `sys_privacy_defaults`, `sys_privacy_groups`, `sys_privacy_members`, `sys_tags`, `sys_objects_tag`, `sys_menu_top`, `sys_objects_actions`, `sys_objects_auths`, `sys_greetings`, `sys_objects_vote`, `sys_objects_views`, `sys_box_download`, `sys_cron_jobs`, `sys_sbs_users`, `sys_sbs_entries`, `sys_sbs_types`, `sys_sbs_queue`, `sys_sbs_messages`, `sys_profiles_match_mails`, `sys_dnsbl_rules`, `sys_dnsbl_block_log`, `sys_dnsbluri_zones`, `sys_antispam_block_log`, `sys_menu_mobile`, `sys_menu_mobile_pages`, `sys_objects_social_sharing`, `sys_objects_site_maps`, `sys_objects_charts`, `sys_objects_captcha`, `sys_objects_editor`, `sys_objects_exports`;
+DROP TABLE IF EXISTS `sys_account_custom_stat_elements`, `sys_admin_ban_list`, `sys_menu_admin`, `sys_menu_admin_top`, `sys_menu_bottom`, `sys_menu_service`, `sys_albums`, `sys_albums_objects`,`sys_banners`, `sys_banners_clicks`, `sys_banners_shows`, `sys_block_list`, `sys_categories`, `sys_objects_categories`, `sys_objects_cmts`, `sys_cmts_profile`, `sys_cmts_track`, `sys_color_base`, `sys_email_templates`, `sys_menu_member`, `sys_friend_list`, `sys_options`, `sys_options_cats`, `sys_fave_list`, `sys_ip_list`, `sys_ip_members_visits`, `sys_localization_categories`, `sys_localization_keys`, `sys_localization_languages`, `sys_localization_string_params`, `sys_localization_strings`, `sys_acl_actions`, `sys_acl_actions_track`, `sys_acl_matrix`, `sys_acl_level_prices`, `sys_acl_levels`, `sys_messages`, `sys_page_compose`, `sys_page_compose_pages`, `sys_page_compose_privacy`, `sys_sessions`, `sys_stat_member`, `sys_pre_values`, `sys_profile_fields`, `sys_acl_levels_members`, `Profiles`, `sys_profile_views_track`, `sys_profiles_match`, `sys_profile_rating`, `sys_profile_voting_track`, `RayBoardCurrentUsers`, `RayBoardBoards`, `RayBoardUsers`, `RayChatCurrentUsers`, `RayChatMessages`, `RayChatHistory`, `RayChatProfiles`, `RayChatRooms`, `RayChatRoomsUsers`, `RayChatMembershipsSettings`, `RayChatMemberships`, `RayImContacts`, `RayImMessages`, `RayImPendings`, `RayImProfiles`, `RayMp3Files`, `RayMp3Tokens`, `RayShoutboxMessages`, `RayVideoFiles`, `RayVideoTokens`, `RayVideo_commentsFiles`, `RayVideo_commentsTokens`, `sys_objects_search`, `sys_shared_sites`, `sys_stat_site`, `sys_alerts`, `sys_alerts_handlers`, `sys_injections`, `sys_injections_admin`, `sys_modules`, `sys_modules_file_tracks`, `sys_permalinks`, `sys_privacy_actions`, `sys_privacy_defaults`, `sys_privacy_groups`, `sys_privacy_members`, `sys_tags`, `sys_objects_tag`, `sys_menu_top`, `sys_objects_actions`, `sys_objects_auths`, `sys_greetings`, `sys_objects_vote`, `sys_objects_views`, `sys_box_download`, `sys_cron_jobs`, `sys_sbs_users`, `sys_sbs_entries`, `sys_sbs_types`, `sys_sbs_queue`, `sys_sbs_messages`, `sys_profiles_match_mails`, `sys_dnsbl_rules`, `sys_dnsbl_block_log`, `sys_dnsbluri_zones`, `sys_antispam_block_log`, `sys_menu_mobile`, `sys_menu_mobile_pages`, `sys_objects_social_sharing`, `sys_objects_site_maps`, `sys_objects_charts`, `sys_objects_captcha`, `sys_objects_editor`, `sys_objects_exports`;
 ALTER DATABASE DEFAULT CHARACTER SET 'utf8' COLLATE 'utf8_unicode_ci';
 
 -- --------------------------------------------------------
@@ -652,273 +652,6 @@ INSERT INTO `sys_color_base` VALUES('YellowGreen', '#9ACD32');
 
 -- --------------------------------------------------------
 
---
--- Table structure for table `sys_countries`
---
-
-CREATE TABLE `sys_countries` (
-  `ISO2` varchar(2) NOT NULL default '',
-  `ISO3` varchar(3) NOT NULL default '',
-  `ISONo` smallint(3) NOT NULL default '0',
-  `Country` varchar(100) NOT NULL default '',
-  `Region` varchar(100) default NULL,
-  `Currency` varchar(100) default NULL,
-  `CurrencyCode` varchar(3) default NULL,
-  PRIMARY KEY  (`ISO2`),
-  KEY `CurrencyCode` (`CurrencyCode`)
-) ENGINE=MyISAM DEFAULT CHARSET=utf8;
-
---
--- Dumping data for table `sys_countries`
---
-
-INSERT INTO `sys_countries` VALUES('AD', 'AND', 20, 'Andorra', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('AE', 'ARE', 784, 'United Arab Emirates', 'Middle East', 'UAE Dirham', 'AED');
-INSERT INTO `sys_countries` VALUES('AF', 'AFG', 4, 'Afghanistan', 'Asia', 'Afghani', 'AFA');
-INSERT INTO `sys_countries` VALUES('AG', 'ATG', 28, 'Antigua and Barbuda', 'Central America and the Caribbean', 'East Caribbean Dollar', 'XCD');
-INSERT INTO `sys_countries` VALUES('AI', 'AIA', 660, 'Anguilla', 'Central America and the Caribbean', 'East Caribbean Dollar', 'XCD');
-INSERT INTO `sys_countries` VALUES('AL', 'ALB', 8, 'Albania', 'Europe', 'Lek', 'ALL');
-INSERT INTO `sys_countries` VALUES('AM', 'ARM', 51, 'Armenia', 'Commonwealth of Independent States', 'Armenian Dram', 'AMD');
-INSERT INTO `sys_countries` VALUES('AN', 'ANT', 530, 'Netherlands Antilles', 'Central America and the Caribbean', 'Netherlands Antillean guilder', 'ANG');
-INSERT INTO `sys_countries` VALUES('AO', 'AGO', 24, 'Angola', 'Africa', 'Kwanza', 'AOA');
-INSERT INTO `sys_countries` VALUES('AQ', 'ATA', 10, 'Antarctica', 'Antarctic Region', NULL, NULL);
-INSERT INTO `sys_countries` VALUES('AR', 'ARG', 32, 'Argentina', 'South America', 'Argentine Peso', 'ARS');
-INSERT INTO `sys_countries` VALUES('AS', 'ASM', 16, 'American Samoa', 'Oceania', 'US Dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('AT', 'AUT', 40, 'Austria', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('AU', 'AUS', 36, 'Australia', 'Oceania', 'Australian dollar', 'AUD');
-INSERT INTO `sys_countries` VALUES('AW', 'ABW', 533, 'Aruba', 'Central America and the Caribbean', 'Aruban Guilder', 'AWG');
-INSERT INTO `sys_countries` VALUES('AX', 'ALA', 248, 'Aland Islands', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('AZ', 'AZE', 31, 'Azerbaijan', 'Commonwealth of Independent States', 'Azerbaijani Manat', 'AZM');
-INSERT INTO `sys_countries` VALUES('BA', 'BIH', 70, 'Bosnia and Herzegovina', 'Bosnia and Herzegovina, Europe', 'Convertible Marka', 'BAM');
-INSERT INTO `sys_countries` VALUES('BB', 'BRB', 52, 'Barbados', 'Central America and the Caribbean', 'Barbados Dollar', 'BBD');
-INSERT INTO `sys_countries` VALUES('BD', 'BGD', 50, 'Bangladesh', 'Asia', 'Taka', 'BDT');
-INSERT INTO `sys_countries` VALUES('BE', 'BEL', 56, 'Belgium', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('BF', 'BFA', 854, 'Burkina Faso', 'Africa', 'CFA Franc BCEAO', 'XOF');
-INSERT INTO `sys_countries` VALUES('BG', 'BGR', 100, 'Bulgaria', 'Europe', 'Lev', 'BGL');
-INSERT INTO `sys_countries` VALUES('BH', 'BHR', 48, 'Bahrain', 'Middle East', 'Bahraini Dinar', 'BHD');
-INSERT INTO `sys_countries` VALUES('BI', 'BDI', 108, 'Burundi', 'Africa', 'Burundi Franc', 'BIF');
-INSERT INTO `sys_countries` VALUES('BJ', 'BEN', 204, 'Benin', 'Africa', 'CFA Franc BCEAO', 'XOF');
-INSERT INTO `sys_countries` VALUES('BL', 'BLM', 652, 'Saint Barthelemy', 'Central America and the Caribbean', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('BM', 'BMU', 60, 'Bermuda', 'North America', 'Bermudian Dollar', 'BMD');
-INSERT INTO `sys_countries` VALUES('BN', 'BRN', 96, 'Brunei Darussalam', 'Southeast Asia', 'Brunei Dollar', 'BND');
-INSERT INTO `sys_countries` VALUES('BO', 'BOL', 68, 'Bolivia', 'South America', 'Boliviano', 'BOB');
-INSERT INTO `sys_countries` VALUES('BR', 'BRA', 76, 'Brazil', 'South America', 'Brazilian Real', 'BRL');
-INSERT INTO `sys_countries` VALUES('BS', 'BHS', 44, 'The Bahamas', 'Central America and the Caribbean', 'Bahamian Dollar', 'BSD');
-INSERT INTO `sys_countries` VALUES('BT', 'BTN', 64, 'Bhutan', 'Asia', 'Ngultrum', 'BTN');
-INSERT INTO `sys_countries` VALUES('BV', 'BVT', 74, 'Bouvet Island', 'Antarctic Region', 'Norwegian Krone', 'NOK');
-INSERT INTO `sys_countries` VALUES('BW', 'BWA', 72, 'Botswana', 'Africa', 'Pula', 'BWP');
-INSERT INTO `sys_countries` VALUES('BY', 'BLR', 112, 'Belarus', 'Commonwealth of Independent States', 'Belarussian Ruble', 'BYR');
-INSERT INTO `sys_countries` VALUES('BZ', 'BLZ', 84, 'Belize', 'Central America and the Caribbean', 'Belize Dollar', 'BZD');
-INSERT INTO `sys_countries` VALUES('CA', 'CAN', 124, 'Canada', 'North America', 'Canadian Dollar', 'CAD');
-INSERT INTO `sys_countries` VALUES('CC', 'CCK', 166, 'Cocos (Keeling) Islands', 'Southeast Asia', 'Australian Dollar', 'AUD');
-INSERT INTO `sys_countries` VALUES('CD', 'COD', 180, 'Congo, Democratic Republic of the', 'Africa', 'Franc Congolais', 'CDF');
-INSERT INTO `sys_countries` VALUES('CF', 'CAF', 140, 'Central African Republic', 'Africa', 'CFA Franc BEAC', 'XAF');
-INSERT INTO `sys_countries` VALUES('CG', 'COG', 178, 'Congo, Republic of the', 'Africa', 'CFA Franc BEAC', 'XAF');
-INSERT INTO `sys_countries` VALUES('CH', 'CHE', 756, 'Switzerland', 'Europe', 'Swiss Franc', 'CHF');
-INSERT INTO `sys_countries` VALUES('CI', 'CIV', 384, 'Cote d''Ivoire', 'Africa', 'CFA Franc BCEAO', 'XOF');
-INSERT INTO `sys_countries` VALUES('CK', 'COK', 184, 'Cook Islands', 'Oceania', 'New Zealand Dollar', 'NZD');
-INSERT INTO `sys_countries` VALUES('CL', 'CHL', 152, 'Chile', 'South America', 'Chilean Peso', 'CLP');
-INSERT INTO `sys_countries` VALUES('CM', 'CMR', 120, 'Cameroon', 'Africa', 'CFA Franc BEAC', 'XAF');
-INSERT INTO `sys_countries` VALUES('CN', 'CHN', 156, 'China', 'Asia', 'Yuan Renminbi', 'CNY');
-INSERT INTO `sys_countries` VALUES('CO', 'COL', 170, 'Colombia', 'South America, Central America and the Caribbean', 'Colombian Peso', 'COP');
-INSERT INTO `sys_countries` VALUES('CR', 'CRI', 188, 'Costa Rica', 'Central America and the Caribbean', 'Costa Rican Colon', 'CRC');
-INSERT INTO `sys_countries` VALUES('CU', 'CUB', 192, 'Cuba', 'Central America and the Caribbean', 'Cuban Peso', 'CUP');
-INSERT INTO `sys_countries` VALUES('CV', 'CPV', 132, 'Cape Verde', 'World', 'Cape Verdean Escudo', 'CVE');
-INSERT INTO `sys_countries` VALUES('CX', 'CXR', 162, 'Christmas Island', 'Southeast Asia', 'Australian Dollar', 'AUD');
-INSERT INTO `sys_countries` VALUES('CY', 'CYP', 196, 'Cyprus', 'Middle East', 'Cyprus Pound', 'CYP');
-INSERT INTO `sys_countries` VALUES('CZ', 'CZE', 203, 'Czech Republic', 'Europe', 'Czech Koruna', 'CZK');
-INSERT INTO `sys_countries` VALUES('DE', 'DEU', 276, 'Germany', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('DJ', 'DJI', 262, 'Djibouti', 'Africa', 'Djibouti Franc', 'DJF');
-INSERT INTO `sys_countries` VALUES('DK', 'DNK', 208, 'Denmark', 'Europe', 'Danish Krone', 'DKK');
-INSERT INTO `sys_countries` VALUES('DM', 'DMA', 212, 'Dominica', 'Central America and the Caribbean', 'East Caribbean Dollar', 'XCD');
-INSERT INTO `sys_countries` VALUES('DO', 'DOM', 214, 'Dominican Republic', 'Central America and the Caribbean', 'Dominican Peso', 'DOP');
-INSERT INTO `sys_countries` VALUES('DZ', 'DZA', 12, 'Algeria', 'Africa', 'Algerian Dinar', 'DZD');
-INSERT INTO `sys_countries` VALUES('EC', 'ECU', 218, 'Ecuador', 'South America', 'US dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('EE', 'EST', 233, 'Estonia', 'Europe', 'Kroon', 'EEK');
-INSERT INTO `sys_countries` VALUES('EG', 'EGY', 818, 'Egypt', 'Africa', 'Egyptian Pound', 'EGP');
-INSERT INTO `sys_countries` VALUES('EH', 'ESH', 732, 'Western Sahara', 'Africa', 'Moroccan Dirham', 'MAD');
-INSERT INTO `sys_countries` VALUES('ER', 'ERI', 232, 'Eritrea', 'Africa', 'Nakfa', 'ERN');
-INSERT INTO `sys_countries` VALUES('ES', 'ESP', 724, 'Spain', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('ET', 'ETH', 231, 'Ethiopia', 'Africa', 'Ethiopian Birr', 'ETB');
-INSERT INTO `sys_countries` VALUES('FI', 'FIN', 246, 'Finland', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('FJ', 'FJI', 242, 'Fiji', 'Oceania', 'Fijian Dollar', 'FJD');
-INSERT INTO `sys_countries` VALUES('FK', 'FLK', 238, 'Falkland Islands (Islas Malvinas)', 'South America', 'Falkland Islands Pound', 'FKP');
-INSERT INTO `sys_countries` VALUES('FM', 'FSM', 583, 'Micronesia, Federated States of', 'Oceania', 'US dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('FO', 'FRO', 234, 'Faroe Islands', 'Europe', 'Danish Krone', 'DKK');
-INSERT INTO `sys_countries` VALUES('FR', 'FRA', 250, 'France', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('GA', 'GAB', 266, 'Gabon', 'Africa', 'CFA Franc BEAC', 'XAF');
-INSERT INTO `sys_countries` VALUES('GB', 'GBR', 826, 'United Kingdom', 'Europe', 'Pound Sterling', 'GBP');
-INSERT INTO `sys_countries` VALUES('GD', 'GRD', 308, 'Grenada', 'Central America and the Caribbean', 'East Caribbean Dollar', 'XCD');
-INSERT INTO `sys_countries` VALUES('GE', 'GEO', 268, 'Georgia', 'Commonwealth of Independent States', 'Lari', 'GEL');
-INSERT INTO `sys_countries` VALUES('GF', 'GUF', 254, 'French Guiana', 'South America', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('GG', 'GGY', 831, 'Guernsey', 'Europe', 'Pound sterling', 'GBP');
-INSERT INTO `sys_countries` VALUES('GH', 'GHA', 288, 'Ghana', 'Africa', 'Cedi', 'GHC');
-INSERT INTO `sys_countries` VALUES('GI', 'GIB', 292, 'Gibraltar', 'Europe', 'Gibraltar Pound', 'GIP');
-INSERT INTO `sys_countries` VALUES('GL', 'GRL', 304, 'Greenland', 'Arctic Region', 'Danish Krone', 'DKK');
-INSERT INTO `sys_countries` VALUES('GM', 'GMB', 270, 'The Gambia', 'Africa', 'Dalasi', 'GMD');
-INSERT INTO `sys_countries` VALUES('GN', 'GIN', 324, 'Guinea', 'Africa', 'Guinean Franc', 'GNF');
-INSERT INTO `sys_countries` VALUES('GP', 'GLP', 312, 'Guadeloupe', 'Central America and the Caribbean', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('GQ', 'GNQ', 226, 'Equatorial Guinea', 'Africa', 'CFA Franc BEAC', 'XAF');
-INSERT INTO `sys_countries` VALUES('GR', 'GRC', 300, 'Greece', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('GS', 'SGS', 239, 'South Georgia and the South Sandwich Islands', 'Antarctic Region', 'Pound Sterling', 'GBP');
-INSERT INTO `sys_countries` VALUES('GT', 'GTM', 320, 'Guatemala', 'Central America and the Caribbean', 'Quetzal', 'GTQ');
-INSERT INTO `sys_countries` VALUES('GU', 'GUM', 316, 'Guam', 'Oceania', 'US Dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('GW', 'GNB', 624, 'Guinea-Bissau', 'Africa', 'CFA Franc BCEAO', 'XOF');
-INSERT INTO `sys_countries` VALUES('GY', 'GUY', 328, 'Guyana', 'South America', 'Guyana Dollar', 'GYD');
-INSERT INTO `sys_countries` VALUES('HK', 'HKG', 344, 'Hong Kong (SAR)', 'Southeast Asia', 'Hong Kong Dollar', 'HKD');
-INSERT INTO `sys_countries` VALUES('HM', 'HMD', 334, 'Heard Island and McDonald Islands', 'Antarctic Region', 'Australian Dollar', 'AUD');
-INSERT INTO `sys_countries` VALUES('HN', 'HND', 340, 'Honduras', 'Central America and the Caribbean', 'Lempira', 'HNL');
-INSERT INTO `sys_countries` VALUES('HR', 'HRV', 191, 'Croatia', 'Europe', 'Kuna', 'HRK');
-INSERT INTO `sys_countries` VALUES('HT', 'HTI', 332, 'Haiti', 'Central America and the Caribbean', 'Gourde', 'HTG');
-INSERT INTO `sys_countries` VALUES('HU', 'HUN', 348, 'Hungary', 'Europe', 'Forint', 'HUF');
-INSERT INTO `sys_countries` VALUES('ID', 'IDN', 360, 'Indonesia', 'Southeast Asia', 'Rupiah', 'IDR');
-INSERT INTO `sys_countries` VALUES('IE', 'IRL', 372, 'Ireland', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('IL', 'ISR', 376, 'Israel', 'Middle East', 'New Israeli Sheqel', 'ILS');
-INSERT INTO `sys_countries` VALUES('IM', 'IMN', 833, 'Isle of Man', 'Europe', 'Pound sterling', 'GBP');
-INSERT INTO `sys_countries` VALUES('IN', 'IND', 356, 'India', 'Asia', 'Indian Rupee', 'INR');
-INSERT INTO `sys_countries` VALUES('IO', 'IOT', 86, 'British Indian Ocean Territory', 'World', 'US Dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('IQ', 'IRQ', 368, 'Iraq', 'Middle East', 'Iraqi Dinar', 'IQD');
-INSERT INTO `sys_countries` VALUES('IR', 'IRN', 364, 'Iran', 'Middle East', 'Iranian Rial', 'IRR');
-INSERT INTO `sys_countries` VALUES('IS', 'ISL', 352, 'Iceland', 'Arctic Region', 'Iceland Krona', 'ISK');
-INSERT INTO `sys_countries` VALUES('IT', 'ITA', 380, 'Italy', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('JE', 'JEY', 832, 'Jersey', 'Europe', 'Pound sterling', 'GBP');
-INSERT INTO `sys_countries` VALUES('JM', 'JAM', 388, 'Jamaica', 'Central America and the Caribbean', 'Jamaican dollar', 'JMD');
-INSERT INTO `sys_countries` VALUES('JO', 'JOR', 400, 'Jordan', 'Middle East', 'Jordanian Dinar', 'JOD');
-INSERT INTO `sys_countries` VALUES('JP', 'JPN', 392, 'Japan', 'Asia', 'Yen', 'JPY');
-INSERT INTO `sys_countries` VALUES('KE', 'KEN', 404, 'Kenya', 'Africa', 'Kenyan shilling', 'KES');
-INSERT INTO `sys_countries` VALUES('KG', 'KGZ', 417, 'Kyrgyzstan', 'Commonwealth of Independent States', 'Som', 'KGS');
-INSERT INTO `sys_countries` VALUES('KH', 'KHM', 116, 'Cambodia', 'Southeast Asia', 'Riel', 'KHR');
-INSERT INTO `sys_countries` VALUES('KI', 'KIR', 296, 'Kiribati', 'Oceania', 'Australian dollar', 'AUD');
-INSERT INTO `sys_countries` VALUES('KM', 'COM', 174, 'Comoros', 'Africa', 'Comoro Franc', 'KMF');
-INSERT INTO `sys_countries` VALUES('KN', 'KNA', 659, 'Saint Kitts and Nevis', 'Central America and the Caribbean', 'East Caribbean Dollar', 'XCD');
-INSERT INTO `sys_countries` VALUES('KP', 'PRK', 408, 'Korea, North', 'Asia', 'North Korean Won', 'KPW');
-INSERT INTO `sys_countries` VALUES('KR', 'KOR', 410, 'Korea, South', 'Asia', 'Won', 'KRW');
-INSERT INTO `sys_countries` VALUES('KW', 'KWT', 414, 'Kuwait', 'Middle East', 'Kuwaiti Dinar', 'KWD');
-INSERT INTO `sys_countries` VALUES('KY', 'CYM', 136, 'Cayman Islands', 'Central America and the Caribbean', 'Cayman Islands Dollar', 'KYD');
-INSERT INTO `sys_countries` VALUES('KZ', 'KAZ', 398, 'Kazakhstan', 'Commonwealth of Independent States', 'Tenge', 'KZT');
-INSERT INTO `sys_countries` VALUES('LA', 'LAO', 418, 'Laos', 'Southeast Asia', 'Kip', 'LAK');
-INSERT INTO `sys_countries` VALUES('LB', 'LBN', 422, 'Lebanon', 'Middle East', 'Lebanese Pound', 'LBP');
-INSERT INTO `sys_countries` VALUES('LC', 'LCA', 662, 'Saint Lucia', 'Central America and the Caribbean', 'East Caribbean Dollar', 'XCD');
-INSERT INTO `sys_countries` VALUES('LI', 'LIE', 438, 'Liechtenstein', 'Europe', 'Swiss Franc', 'CHF');
-INSERT INTO `sys_countries` VALUES('LK', 'LKA', 144, 'Sri Lanka', 'Asia', 'Sri Lanka Rupee', 'LKR');
-INSERT INTO `sys_countries` VALUES('LR', 'LBR', 430, 'Liberia', 'Africa', 'Liberian Dollar', 'LRD');
-INSERT INTO `sys_countries` VALUES('LS', 'LSO', 426, 'Lesotho', 'Africa', 'Loti', 'LSL');
-INSERT INTO `sys_countries` VALUES('LT', 'LTU', 440, 'Lithuania', 'Europe', 'Lithuanian Litas', 'LTL');
-INSERT INTO `sys_countries` VALUES('LU', 'LUX', 442, 'Luxembourg', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('LV', 'LVA', 428, 'Latvia', 'Europe', 'Latvian Lats', 'LVL');
-INSERT INTO `sys_countries` VALUES('LY', 'LBY', 434, 'Libya', 'Africa', 'Libyan Dinar', 'LYD');
-INSERT INTO `sys_countries` VALUES('MA', 'MAR', 504, 'Morocco', 'Africa', 'Moroccan Dirham', 'MAD');
-INSERT INTO `sys_countries` VALUES('MC', 'MCO', 492, 'Monaco', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('MD', 'MDA', 498, 'Moldova', 'Commonwealth of Independent States', 'Moldovan Leu', 'MDL');
-INSERT INTO `sys_countries` VALUES('ME', 'MNE', 499, 'Montenegro', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('MF', 'MAF', 663, 'Saint Martin (French part)', 'Central America and the Caribbean', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('MG', 'MDG', 450, 'Madagascar', 'Africa', 'Malagasy Franc', 'MGF');
-INSERT INTO `sys_countries` VALUES('MH', 'MHL', 584, 'Marshall Islands', 'Oceania', 'US dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('MK', 'MKD', 807, 'Macedonia, The Former Yugoslav Republic of', 'Europe', 'Denar', 'MKD');
-INSERT INTO `sys_countries` VALUES('ML', 'MLI', 466, 'Mali', 'Africa', 'CFA Franc BCEAO', 'XOF');
-INSERT INTO `sys_countries` VALUES('MM', 'MMR', 104, 'Myanmar', 'Southeast Asia', 'kyat', 'MMK');
-INSERT INTO `sys_countries` VALUES('MN', 'MNG', 496, 'Mongolia', 'Asia', 'Tugrik', 'MNT');
-INSERT INTO `sys_countries` VALUES('MO', 'MAC', 446, 'Macao', 'Southeast Asia', 'Pataca', 'MOP');
-INSERT INTO `sys_countries` VALUES('MP', 'MNP', 580, 'Northern Mariana Islands', 'Oceania', 'US Dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('MQ', 'MTQ', 474, 'Martinique', 'Central America and the Caribbean', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('MR', 'MRT', 478, 'Mauritania', 'Africa', 'Ouguiya', 'MRO');
-INSERT INTO `sys_countries` VALUES('MS', 'MSR', 500, 'Montserrat', 'Central America and the Caribbean', 'East Caribbean Dollar', 'XCD');
-INSERT INTO `sys_countries` VALUES('MT', 'MLT', 470, 'Malta', 'Europe', 'Maltese Lira', 'MTL');
-INSERT INTO `sys_countries` VALUES('MU', 'MUS', 480, 'Mauritius', 'World', 'Mauritius Rupee', 'MUR');
-INSERT INTO `sys_countries` VALUES('MV', 'MDV', 462, 'Maldives', 'Asia', 'Rufiyaa', 'MVR');
-INSERT INTO `sys_countries` VALUES('MW', 'MWI', 454, 'Malawi', 'Africa', 'Kwacha', 'MWK');
-INSERT INTO `sys_countries` VALUES('MX', 'MEX', 484, 'Mexico', 'North America', 'Mexican Peso', 'MXN');
-INSERT INTO `sys_countries` VALUES('MY', 'MYS', 458, 'Malaysia', 'Southeast Asia', 'Malaysian Ringgit', 'MYR');
-INSERT INTO `sys_countries` VALUES('MZ', 'MOZ', 508, 'Mozambique', 'Africa', 'Metical', 'MZM');
-INSERT INTO `sys_countries` VALUES('NA', 'NAM', 516, 'Namibia', 'Africa', 'Namibian Dollar', 'NAD');
-INSERT INTO `sys_countries` VALUES('NC', 'NCL', 540, 'New Caledonia', 'Oceania', 'CFP Franc', 'XPF');
-INSERT INTO `sys_countries` VALUES('NE', 'NER', 562, 'Niger', 'Africa', 'CFA Franc BCEAO', 'XOF');
-INSERT INTO `sys_countries` VALUES('NF', 'NFK', 574, 'Norfolk Island', 'Oceania', 'Australian Dollar', 'AUD');
-INSERT INTO `sys_countries` VALUES('NG', 'NGA', 566, 'Nigeria', 'Africa', 'Naira', 'NGN');
-INSERT INTO `sys_countries` VALUES('NI', 'NIC', 558, 'Nicaragua', 'Central America and the Caribbean', 'Cordoba Oro', 'NIO');
-INSERT INTO `sys_countries` VALUES('NL', 'NLD', 528, 'Netherlands', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('NO', 'NOR', 578, 'Norway', 'Europe', 'Norwegian Krone', 'NOK');
-INSERT INTO `sys_countries` VALUES('NP', 'NPL', 524, 'Nepal', 'Asia', 'Nepalese Rupee', 'NPR');
-INSERT INTO `sys_countries` VALUES('NR', 'NRU', 520, 'Nauru', 'Oceania', 'Australian Dollar', 'AUD');
-INSERT INTO `sys_countries` VALUES('NU', 'NIU', 570, 'Niue', 'Oceania', 'New Zealand Dollar', 'NZD');
-INSERT INTO `sys_countries` VALUES('NZ', 'NZL', 554, 'New Zealand', 'Oceania', 'New Zealand Dollar', 'NZD');
-INSERT INTO `sys_countries` VALUES('OM', 'OMN', 512, 'Oman', 'Middle East', 'Rial Omani', 'OMR');
-INSERT INTO `sys_countries` VALUES('PA', 'PAN', 591, 'Panama', 'Central America and the Caribbean', 'balboa', 'PAB');
-INSERT INTO `sys_countries` VALUES('PE', 'PER', 604, 'Peru', 'South America', 'Nuevo Sol', 'PEN');
-INSERT INTO `sys_countries` VALUES('PF', 'PYF', 258, 'French Polynesia', 'Oceania', 'CFP Franc', 'XPF');
-INSERT INTO `sys_countries` VALUES('PG', 'PNG', 598, 'Papua New Guinea', 'Oceania', 'Kina', 'PGK');
-INSERT INTO `sys_countries` VALUES('PH', 'PHL', 608, 'Philippines', 'Southeast Asia', 'Philippine Peso', 'PHP');
-INSERT INTO `sys_countries` VALUES('PK', 'PAK', 586, 'Pakistan', 'Asia', 'Pakistan Rupee', 'PKR');
-INSERT INTO `sys_countries` VALUES('PL', 'POL', 616, 'Poland', 'Europe', 'Zloty', 'PLN');
-INSERT INTO `sys_countries` VALUES('PM', 'SPM', 666, 'Saint Pierre and Miquelon', 'North America', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('PN', 'PCN', 612, 'Pitcairn Islands', 'Oceania', 'New Zealand Dollar', 'NZD');
-INSERT INTO `sys_countries` VALUES('PR', 'PRI', 630, 'Puerto Rico', 'Central America and the Caribbean', 'US dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('PS', 'PSE', 275, 'Palestinian Territory, Occupied', NULL, NULL, NULL);
-INSERT INTO `sys_countries` VALUES('PT', 'PRT', 620, 'Portugal', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('PW', 'PLW', 585, 'Palau', 'Oceania', 'US dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('PY', 'PRY', 600, 'Paraguay', 'South America', 'Guarani', 'PYG');
-INSERT INTO `sys_countries` VALUES('QA', 'QAT', 634, 'Qatar', 'Middle East', 'Qatari Rial', 'QAR');
-INSERT INTO `sys_countries` VALUES('RE', 'REU', 638, 'Reunion', 'World', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('RO', 'ROU', 642, 'Romania', 'Europe', 'Leu', 'ROL');
-INSERT INTO `sys_countries` VALUES('RS', 'SRB', 688, 'Serbia', 'Europe', 'Serbian Dinar', 'RSD');
-INSERT INTO `sys_countries` VALUES('RU', 'RUS', 643, 'Russia', 'Asia', 'Russian Ruble', 'RUB');
-INSERT INTO `sys_countries` VALUES('RW', 'RWA', 646, 'Rwanda', 'Africa', 'Rwanda Franc', 'RWF');
-INSERT INTO `sys_countries` VALUES('SA', 'SAU', 682, 'Saudi Arabia', 'Middle East', 'Saudi Riyal', 'SAR');
-INSERT INTO `sys_countries` VALUES('SB', 'SLB', 90, 'Solomon Islands', 'Oceania', 'Solomon Islands Dollar', 'SBD');
-INSERT INTO `sys_countries` VALUES('SC', 'SYC', 690, 'Seychelles', 'Africa', 'Seychelles Rupee', 'SCR');
-INSERT INTO `sys_countries` VALUES('SD', 'SDN', 736, 'Sudan', 'Africa', 'Sudanese Dinar', 'SDD');
-INSERT INTO `sys_countries` VALUES('SE', 'SWE', 752, 'Sweden', 'Europe', 'Swedish Krona', 'SEK');
-INSERT INTO `sys_countries` VALUES('SG', 'SGP', 702, 'Singapore', 'Southeast Asia', 'Singapore Dollar', 'SGD');
-INSERT INTO `sys_countries` VALUES('SH', 'SHN', 654, 'Saint Helena', 'Africa', 'Saint Helenian Pound', 'SHP');
-INSERT INTO `sys_countries` VALUES('SI', 'SVN', 705, 'Slovenia', 'Europe', 'Tolar', 'SIT');
-INSERT INTO `sys_countries` VALUES('SJ', 'SJM', 744, 'Svalbard', 'Arctic Region', 'Norwegian Krone', 'NOK');
-INSERT INTO `sys_countries` VALUES('SK', 'SVK', 703, 'Slovakia', 'Europe', 'Slovak Koruna', 'SKK');
-INSERT INTO `sys_countries` VALUES('SL', 'SLE', 694, 'Sierra Leone', 'Africa', 'Leone', 'SLL');
-INSERT INTO `sys_countries` VALUES('SM', 'SMR', 674, 'San Marino', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('SN', 'SEN', 686, 'Senegal', 'Africa', 'CFA Franc BCEAO', 'XOF');
-INSERT INTO `sys_countries` VALUES('SO', 'SOM', 706, 'Somalia', 'Africa', 'Somali Shilling', 'SOS');
-INSERT INTO `sys_countries` VALUES('SR', 'SUR', 740, 'Suriname', 'South America', 'Suriname Guilder', 'SRG');
-INSERT INTO `sys_countries` VALUES('ST', 'STP', 678, 'Sao Tome and Principe', 'Africa', 'Dobra', 'STD');
-INSERT INTO `sys_countries` VALUES('SV', 'SLV', 222, 'El Salvador', 'Central America and the Caribbean', 'El Salvador Colon', 'SVC');
-INSERT INTO `sys_countries` VALUES('SY', 'SYR', 760, 'Syria', 'Middle East', 'Syrian Pound', 'SYP');
-INSERT INTO `sys_countries` VALUES('SZ', 'SWZ', 748, 'Swaziland', 'Africa', 'Lilangeni', 'SZL');
-INSERT INTO `sys_countries` VALUES('TC', 'TCA', 796, 'Turks and Caicos Islands', 'Central America and the Caribbean', 'US Dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('TD', 'TCD', 148, 'Chad', 'Africa', 'CFA Franc BEAC', 'XAF');
-INSERT INTO `sys_countries` VALUES('TF', 'ATF', 260, 'French Southern and Antarctic Lands', 'Antarctic Region', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('TG', 'TGO', 768, 'Togo', 'Africa', 'CFA Franc BCEAO', 'XOF');
-INSERT INTO `sys_countries` VALUES('TH', 'THA', 764, 'Thailand', 'Southeast Asia', 'Baht', 'THB');
-INSERT INTO `sys_countries` VALUES('TJ', 'TJK', 762, 'Tajikistan', 'Commonwealth of Independent States', 'Somoni', 'TJS');
-INSERT INTO `sys_countries` VALUES('TK', 'TKL', 772, 'Tokelau', 'Oceania', 'New Zealand Dollar', 'NZD');
-INSERT INTO `sys_countries` VALUES('TL', 'TLS', 626, 'East Timor', NULL, 'Timor Escudo', 'TPE');
-INSERT INTO `sys_countries` VALUES('TM', 'TKM', 795, 'Turkmenistan', 'Commonwealth of Independent States', 'Manat', 'TMM');
-INSERT INTO `sys_countries` VALUES('TN', 'TUN', 788, 'Tunisia', 'Africa', 'Tunisian Dinar', 'TND');
-INSERT INTO `sys_countries` VALUES('TO', 'TON', 776, 'Tonga', 'Oceania', 'Pa''anga', 'TOP');
-INSERT INTO `sys_countries` VALUES('TR', 'TUR', 792, 'Turkey', 'Middle East', 'Turkish Lira', 'TRL');
-INSERT INTO `sys_countries` VALUES('TT', 'TTO', 780, 'Trinidad and Tobago', 'Central America and the Caribbean', 'Trinidad and Tobago Dollar', 'TTD');
-INSERT INTO `sys_countries` VALUES('TV', 'TUV', 798, 'Tuvalu', 'Oceania', 'Australian Dollar', 'AUD');
-INSERT INTO `sys_countries` VALUES('TW', 'TWN', 158, 'Taiwan', 'Southeast Asia', 'New Taiwan Dollar', 'TWD');
-INSERT INTO `sys_countries` VALUES('TZ', 'TZA', 834, 'Tanzania', 'Africa', 'Tanzanian Shilling', 'TZS');
-INSERT INTO `sys_countries` VALUES('UA', 'UKR', 804, 'Ukraine', 'Commonwealth of Independent States', 'Hryvnia', 'UAH');
-INSERT INTO `sys_countries` VALUES('UG', 'UGA', 800, 'Uganda', 'Africa', 'Uganda Shilling', 'UGX');
-INSERT INTO `sys_countries` VALUES('UM', 'UMI', 581, 'United States Minor Outlying Islands', NULL, 'US Dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('US', 'USA', 840, 'United States', 'North America', 'US Dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('UY', 'URY', 858, 'Uruguay', 'South America', 'Peso Uruguayo', 'UYU');
-INSERT INTO `sys_countries` VALUES('UZ', 'UZB', 860, 'Uzbekistan', 'Commonwealth of Independent States', 'Uzbekistan Sum', 'UZS');
-INSERT INTO `sys_countries` VALUES('VA', 'VAT', 336, 'Holy See (Vatican City)', 'Europe', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('VC', 'VCT', 670, 'Saint Vincent and the Grenadines', 'Central America and the Caribbean', 'East Caribbean Dollar', 'XCD');
-INSERT INTO `sys_countries` VALUES('VE', 'VEN', 862, 'Venezuela', 'South America, Central America and the Caribbean', 'Bolivar', 'VEB');
-INSERT INTO `sys_countries` VALUES('VG', 'VGB', 92, 'British Virgin Islands', 'Central America and the Caribbean', 'US dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('VI', 'VIR', 850, 'Virgin Islands', 'Central America and the Caribbean', 'US Dollar', 'USD');
-INSERT INTO `sys_countries` VALUES('VN', 'VNM', 704, 'Vietnam', 'Southeast Asia', 'Dong', 'VND');
-INSERT INTO `sys_countries` VALUES('VU', 'VUT', 548, 'Vanuatu', 'Oceania', 'Vatu', 'VUV');
-INSERT INTO `sys_countries` VALUES('WF', 'WLF', 876, 'Wallis and Futuna', 'Oceania', 'CFP Franc', 'XPF');
-INSERT INTO `sys_countries` VALUES('WS', 'WSM', 882, 'Samoa', 'Oceania', 'Tala', 'WST');
-INSERT INTO `sys_countries` VALUES('YE', 'YEM', 887, 'Yemen', 'Middle East', 'Yemeni Rial', 'YER');
-INSERT INTO `sys_countries` VALUES('YT', 'MYT', 175, 'Mayotte', 'Africa', 'Euro', 'EUR');
-INSERT INTO `sys_countries` VALUES('ZA', 'ZAF', 710, 'South Africa', 'Africa', 'Rand', 'ZAR');
-INSERT INTO `sys_countries` VALUES('ZM', 'ZWB', 894, 'Zambia', 'Africa', 'Kwacha', 'ZMK');
-INSERT INTO `sys_countries` VALUES('ZW', 'ZWE', 716, 'Zimbabwe', 'Africa', 'Zimbabwe Dollar', 'ZWD');
-
 
 -- --------------------------------------------------------
 
@@ -1085,7 +818,7 @@ INSERT INTO `sys_options` VALUES
 
 ('enable_contact_form', 'on', @iCatGeneral, 'Enable contact form', 'checkbox', '', '', 110, ''),
 
-('default_country', 'US', @iCatGeneral, 'Default country', 'digit', '', '', 120, ''),
+('default_state', '', @iCatGeneral, 'Default state', 'text', '', '', 120, ''),
 
 ('boonexAffID', '', @iCatGeneral, 'BoonEx affiliate ID', 'digit', '', '', 140, ''),
 ('enable_gd', 'on', @iCatGeneral, 'Enable GD library for image processing', 'checkbox', '', '', 150, ''),
@@ -1310,7 +1043,7 @@ INSERT INTO `sys_options` VALUES
 ('sys_main_logo', '', @iCatHidden, 'Main logo file name', 'text', '', '', 60, ''),
 ('sys_main_logo_w', '', @iCatHidden, 'Main logo width', 'digit', '', '', 61, ''),
 ('sys_main_logo_h', '', @iCatHidden, 'Main logo height', 'digit', '', '', 62, ''),
-('main_div_width', '1140px', @iCatHidden, 'Width of the main container of the site', 'digit', '', '', 65, ''),
+('main_div_width', '1200px', @iCatHidden, 'Width of the main container of the site', 'digit', '', '', 65, ''),
 
 ('sys_template_cache_image_enable', '', @iCatHidden, 'Enable cache for images (do not work for IE7)', 'checkbox', '', '', 70, ''),
 ('sys_template_cache_image_max_size', '5', @iCatHidden, 'Max image size to be cached(in kb)', 'digit', '', '', 71, ''),
@@ -1461,7 +1194,7 @@ CREATE TABLE `sys_localization_languages` (
   `Flag` varchar(2) NOT NULL default '',
   `Title` varchar(255) NOT NULL default '',
   `Direction` enum('LTR','RTL') NOT NULL DEFAULT 'LTR',
-  `LanguageCountry` varchar(8) NOT NULL,
+  `LanguageLocale` varchar(8) NOT NULL,
   PRIMARY KEY  (`ID`),
   UNIQUE KEY `Name` (`Name`)
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
@@ -1720,7 +1453,7 @@ CREATE TABLE `sys_page_compose_privacy` (
 CREATE TABLE `sys_page_compose` (
   `ID` int(11) unsigned NOT NULL auto_increment,
   `Page` varchar(255) NOT NULL default '',
-  `PageWidth` varchar(10) NOT NULL default '1140px',
+  `PageWidth` varchar(10) NOT NULL default '1200px',
   `Desc` text NOT NULL,
   `Caption` varchar(255) NOT NULL default '',
   `Column` tinyint(3) unsigned NOT NULL default '0',
@@ -1737,91 +1470,91 @@ CREATE TABLE `sys_page_compose` (
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
 
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`, `Cache`) VALUES
-('', '1140px', 'RSS Feed', '_RSS Feed', 0, 0, 'Sample', 'RSS', 1, 0, 'non,memb', 0, 0),
-('', '1140px', 'Simple HTML Block', '_HTML Block', 0, 0, 'Sample', 'Echo', 11, 0, 'non,memb', 0, 0),
-('', '1140px', 'Simple Text Block', '_Text Block', 0, 0, 'Sample', 'Text', 11, 0, 'non,memb', 0, 0),
-('', '1140px', 'AddToSite share buttons', '_Share', 0, 0, 'Sample', 'Share', 11, 0, 'non,memb', 0, 0),
+('', '1200px', 'RSS Feed', '_RSS Feed', 0, 0, 'Sample', 'RSS', 1, 0, 'non,memb', 0, 0),
+('', '1200px', 'Simple HTML Block', '_HTML Block', 0, 0, 'Sample', 'Echo', 11, 0, 'non,memb', 0, 0),
+('', '1200px', 'Simple Text Block', '_Text Block', 0, 0, 'Sample', 'Text', 11, 0, 'non,memb', 0, 0),
+('', '1200px', 'AddToSite share buttons', '_Share', 0, 0, 'Sample', 'Share', 11, 0, 'non,memb', 0, 0),
 
-('index', '1140px', 'Shows statistic information about your site content', '_Site Stats', 2, 2, 'SiteStats', '', 1, 28.1, 'non,memb', 0, 3600),
-('index', '1140px', 'Display form to subscribe to newsletters', '_Subscribe_block_caption', 2, 1, 'Subscribe', '', 1, 28.1, 'non,memb', 0, 0),
-('index', '1140px', 'Quick search form', '_Quick Search', 0, 0, 'QuickSearch', '', 1, 28.1, 'non,memb', 0, 0),
-('index', '1140px', 'List of featured profiles', '_featured members', 0, 0, 'Featured', '', 1, 71.9, 'non,memb', 0, 0),
-('index', '1140px', 'Site Tags', '_Tags', 0, 0, 'Tags', '', 1, 71.9, 'non,memb', 0, 0),
-('index', '1140px', 'Site Categories', '_Categories', 0, 0, 'Categories', '', 1, 71.9, 'non,memb', 0, 0),
-('index', '1140px', 'List of profiles', '_Members', 2, 0, 'Members', '', 1, 28.1, 'non,memb', 0, 0),
-('index', '1140px', 'Shows Login Form', '_Member_Login', 0, 0, 'LoginSection', '', 11, 28.1, 'non', 0, 86400),
-('index', '1140px', '', '_BoonEx News', 1, 0, 'RSS', 'https://www.boonex.com/notes/featured_posts/?rss=1#4', 1, 71.9, 'non,memb', 0, 86400),
-('index', '1140px', 'Download', '_sys_box_title_download', 0, 0, 'Download', '', 1, 28.1, 'non,memb', 0, 86400),
+('index', '1200px', 'Shows statistic information about your site content', '_Site Stats', 3, 2, 'SiteStats', '', 1, 25, 'non,memb', 0, 3600),
+('index', '1200px', 'Display form to subscribe to newsletters', '_Subscribe_block_caption', 3, 1, 'Subscribe', '', 1, 25, 'non,memb', 0, 0),
+('index', '1200px', 'Quick search form', '_Quick Search', 0, 0, 'QuickSearch', '', 1, 28.1, 'non,memb', 0, 0),
+('index', '1200px', 'List of featured profiles', '_featured members', 0, 0, 'Featured', '', 1, 71.9, 'non,memb', 0, 0),
+('index', '1200px', 'Site Tags', '_Tags', 0, 0, 'Tags', '', 1, 71.9, 'non,memb', 0, 0),
+('index', '1200px', 'Site Categories', '_Categories', 0, 0, 'Categories', '', 1, 71.9, 'non,memb', 0, 0),
+('index', '1200px', 'List of profiles', '_Members', 3, 0, 'Members', '', 1, 25, 'non,memb', 0, 0),
+('index', '1200px', 'Shows Login Form', '_Member_Login', 0, 0, 'LoginSection', '', 11, 28.1, 'non', 0, 86400),
+('index', '1200px', '', '_BoonEx News', 2, 0, 'RSS', 'https://www.boonex.com/notes/featured_posts/?rss=1#4', 1, 75, 'non,memb', 0, 86400),
+('index', '1200px', 'Download', '_sys_box_title_download', 0, 0, 'Download', '', 1, 28.1, 'non,memb', 0, 86400),
 
-('member', '1140px', 'Quick Links', '_Quick Links', 1, 0, 'QuickLinks', '', 1, 71.9, 'memb', 0, 0),
-('member', '1140px', 'Friend Requests', '_sys_bcpt_member_friend_requests', 2, 1, 'FriendRequests', '', 1, 28.1, 'memb', 0, 0),
-('member', '1140px', 'New Messages', '_sys_bcpt_member_new_messages', 2, 2, 'NewMessages', '', 1, 28.1, 'memb', 0, 0),
-('member', '1140px', 'Account Control', '_sys_bcpt_member_account_control', 2, 3, 'AccountControl', '', 1, 28.1, 'memb', 0, 0),
-('member', '1140px', 'Member Friends', '_My Friends', 0, 0, 'Friends', '', 1, 28.1, 'memb', 0, 0),
+('member', '1200px', 'Quick Links', '_Quick Links', 1, 0, 'QuickLinks', '', 1, 71.9, 'memb', 0, 0),
+('member', '1200px', 'Friend Requests', '_sys_bcpt_member_friend_requests', 2, 1, 'FriendRequests', '', 1, 28.1, 'memb', 0, 0),
+('member', '1200px', 'New Messages', '_sys_bcpt_member_new_messages', 2, 2, 'NewMessages', '', 1, 28.1, 'memb', 0, 0),
+('member', '1200px', 'Account Control', '_sys_bcpt_member_account_control', 2, 3, 'AccountControl', '', 1, 28.1, 'memb', 0, 0),
+('member', '1200px', 'Member Friends', '_My Friends', 0, 0, 'Friends', '', 1, 28.1, 'memb', 0, 0),
 
-('profile', '1140px', 'Profile cover', '_sys_bcpt_profile_cover', 1, 1, 'Cover', '', 0, 100, 'non,memb', 0, 0),
-('profile', '1140px', 'Profile actions', '_Actions', 2, 2, 'ActionsMenu', '', 1, 28.1, 'non,memb', 0, 0),
-('profile', '1140px', 'Friend request notification', '_FriendRequest', 2, 3, 'FriendRequest', '', 1, 28.1, 'memb', 0, 0),
-('profile', '1140px', 'Profile description block', '_Description', 3, 2, 'Description', '', 1, 71.9, 'non,memb', 0, 0),
-('profile', '1140px', 'Profile Fields Block', '_FieldCaption_Admin Controls_View', 2, 4, 'PFBlock', '21', 1, 28.1, 'non,memb', 0, 0),
-('profile', '1140px', 'Profile Fields Block', '_FieldCaption_General Info_View', 2, 5, 'PFBlock', '17', 1, 28.1, 'non,memb', 0, 0),
-('profile', '1140px', 'Profile rating form', '_rate profile', 2, 6, 'RateProfile', '', 1, 28.1, 'non,memb', 0, 0),
-('profile', '1140px', 'Member friends list', '_Friends', 0, 0, 'Friends', '', 1, 71.9, 'non,memb', 0, 0),
-('profile', '1140px', 'Mutual friends of viewing and viewed members', '_Mutual Friends', 0, 0, 'MutualFriends', '', 1, 71.9, 'non,memb', 0, 0),
-('profile', '1140px', 'Comments on member profile', '_profile_comments', 0, 0, 'Cmts', '', 1, 71.9, 'non,memb', 0, 0),
-('profile', '1140px', 'Profile Fields Block', '_FieldCaption_Misc_View', 0, 0, 'PFBlock', '20', 1, 71.9, 'non,memb', 0, 0),
+('profile', '1200px', 'Profile cover', '_sys_bcpt_profile_cover', 1, 1, 'Cover', '', 0, 100, 'non,memb', 0, 0),
+('profile', '1200px', 'Profile actions', '_Actions', 2, 2, 'ActionsMenu', '', 1, 28.1, 'non,memb', 0, 0),
+('profile', '1200px', 'Friend request notification', '_FriendRequest', 2, 3, 'FriendRequest', '', 1, 28.1, 'memb', 0, 0),
+('profile', '1200px', 'Profile description block', '_Description', 3, 2, 'Description', '', 1, 71.9, 'non,memb', 0, 0),
+('profile', '1200px', 'Profile Fields Block', '_FieldCaption_Admin Controls_View', 2, 4, 'PFBlock', '21', 1, 28.1, 'non,memb', 0, 0),
+('profile', '1200px', 'Profile Fields Block', '_FieldCaption_General Info_View', 2, 5, 'PFBlock', '17', 1, 28.1, 'non,memb', 0, 0),
+('profile', '1200px', 'Profile rating form', '_rate profile', 2, 6, 'RateProfile', '', 1, 28.1, 'non,memb', 0, 0),
+('profile', '1200px', 'Member friends list', '_Friends', 0, 0, 'Friends', '', 1, 71.9, 'non,memb', 0, 0),
+('profile', '1200px', 'Mutual friends of viewing and viewed members', '_Mutual Friends', 0, 0, 'MutualFriends', '', 1, 71.9, 'non,memb', 0, 0),
+('profile', '1200px', 'Comments on member profile', '_profile_comments', 0, 0, 'Cmts', '', 1, 71.9, 'non,memb', 0, 0),
+('profile', '1200px', 'Profile Fields Block', '_FieldCaption_Misc_View', 0, 0, 'PFBlock', '20', 1, 71.9, 'non,memb', 0, 0),
 
-('profile_info', '1140px', '', '_FieldCaption_General Info_View', 1, 0, 'GeneralInfo', '', 1, 100, 'non,memb', 0, 0),
-('profile_info', '1140px', '', '_Additional information', 1, 2, 'AdditionalInfo', '', 1, 100, 'non,memb', 0, 0),
-('profile_info', '1140px', 'Profile''s description', '_Description', 1, 1, 'Description', '', 1, 100, 'non,memb', 0, 0),
+('profile_info', '1200px', '', '_FieldCaption_General Info_View', 1, 0, 'GeneralInfo', '', 1, 100, 'non,memb', 0, 0),
+('profile_info', '1200px', '', '_Additional information', 1, 2, 'AdditionalInfo', '', 1, 100, 'non,memb', 0, 0),
+('profile_info', '1200px', 'Profile''s description', '_Description', 1, 1, 'Description', '', 1, 100, 'non,memb', 0, 0),
 
-('friends', '1140px', '', '_Member Friends', 1, 1, 'Friends', '', 1, 71.9, 'non,memb', 0, 0),
-('friends', '1140px', '', '_Member Friends Requests', 2, 1, 'FriendsRequests', '', 1, 28.1, 'memb', 0, 0),
-('friends', '1140px', '', '_Member Friends Mutual', 2, 2, 'FriendsMutual', '', 1, 28.1, 'memb', 0, 0),
+('friends', '1200px', '', '_Member Friends', 1, 1, 'Friends', '', 1, 71.9, 'non,memb', 0, 0),
+('friends', '1200px', '', '_Member Friends Requests', 2, 1, 'FriendsRequests', '', 1, 28.1, 'memb', 0, 0),
+('friends', '1200px', '', '_Member Friends Mutual', 2, 2, 'FriendsMutual', '', 1, 28.1, 'memb', 0, 0),
 
-('browse_page', '1140px', '', '_Browse', 2, 0, 'SettingsBlock', '', 0, 28.1, 'non,memb', 0, 0),
-('browse_page', '1140px', '', '_People', 1, 0, 'SearchedMembersBlock', '', 1, 71.9, 'non,memb', 0, 0),
+('browse_page', '1200px', '', '_Browse', 2, 0, 'SettingsBlock', '', 0, 28.1, 'non,memb', 0, 0),
+('browse_page', '1200px', '', '_People', 1, 0, 'SearchedMembersBlock', '', 1, 71.9, 'non,memb', 0, 0),
 
-('mail_page', '1140px', '', '_Mail box', 1, 0, 'MailBox', '', 1, 71.9, 'non,memb', 0, 0),
-('mail_page', '1140px', '', '_My contacts', 2, 0, 'Contacts', '', 1, 28.1, 'non,memb', 0, 0),
-('mail_page_view', '1140px', '', '_Mail box', 1, 0, 'ViewMessage', '', 1, 71.9, 'non,memb', 0, 0),
-('mail_page_view', '1140px', '', '_Archive', 2, 0, 'Archives', '', 1, 28.1, 'non,memb', 0, 0),
-('mail_page_compose', '1140px', '', '_COMPOSE_H', 1, 0, 'ComposeMessage', '', 1, 71.9, 'non,memb', 0, 0),
-('mail_page_compose', '1140px', '', '_My contacts', 2, 0, 'Contacts', '', 1, 28.1, 'non,memb', 0, 0),
+('mail_page', '1200px', '', '_Mail box', 1, 0, 'MailBox', '', 1, 71.9, 'non,memb', 0, 0),
+('mail_page', '1200px', '', '_My contacts', 2, 0, 'Contacts', '', 1, 28.1, 'non,memb', 0, 0),
+('mail_page_view', '1200px', '', '_Mail box', 1, 0, 'ViewMessage', '', 1, 71.9, 'non,memb', 0, 0),
+('mail_page_view', '1200px', '', '_Archive', 2, 0, 'Archives', '', 1, 28.1, 'non,memb', 0, 0),
+('mail_page_compose', '1200px', '', '_COMPOSE_H', 1, 0, 'ComposeMessage', '', 1, 71.9, 'non,memb', 0, 0),
+('mail_page_compose', '1200px', '', '_My contacts', 2, 0, 'Contacts', '', 1, 28.1, 'non,memb', 0, 0),
 
-('search', '1140px', 'Search Results', '_Search result', 1, 0, 'Results', '', 1, 71.9, 'non,memb', 0, 0),
-('search', '1140px', 'Search Form', '_Search profiles', 2, 0, 'SearchForm', '', 1, 28.1, 'non,memb', 0, 0),
-('search_home', '1140px', 'Keyword Search', '_sys_box_title_search_keyword', 1, 0, 'Keyword', '', 1, 71.9, 'non,memb', 0, 86400),
-('search_home', '1140px', 'People Search', '_sys_box_title_search_people', 2, 0, 'People', '', 1, 28.1, 'non,memb', 0, 0),
+('search', '1200px', 'Search Results', '_Search result', 1, 0, 'Results', '', 1, 71.9, 'non,memb', 0, 0),
+('search', '1200px', 'Search Form', '_Search profiles', 2, 0, 'SearchForm', '', 1, 28.1, 'non,memb', 0, 0),
+('search_home', '1200px', 'Keyword Search', '_sys_box_title_search_keyword', 1, 0, 'Keyword', '', 1, 71.9, 'non,memb', 0, 86400),
+('search_home', '1200px', 'People Search', '_sys_box_title_search_people', 2, 0, 'People', '', 1, 28.1, 'non,memb', 0, 0),
 
-('join', '1140px', 'Join Form Block', '_Join_now', 1, 0, 'JoinForm', '', 1, 100, 'non', 413, 0),
-('join', '1140px', 'Login Form Block', '_Login', 0, 0, 'LoginSection', 'no_join_text', 11, 100, 'non', 250, 86400),
+('join', '1200px', 'Join Form Block', '_Join_now', 1, 0, 'JoinForm', '', 1, 100, 'non', 413, 0),
+('join', '1200px', 'Login Form Block', '_Login', 0, 0, 'LoginSection', 'no_join_text', 11, 100, 'non', 250, 86400),
 
-('communicator_page', '1140px', '', '_sys_cnts_bcpt_connections', 1, 1, 'Connections', '', 1, 71.9, 'memb', 0, 0),
-('communicator_page', '1140px', '', '_sys_cnts_bcpt_friend_requests', 2, 1, 'FriendRequests', '', 1, 28.1, 'memb', 0, 0),
+('communicator_page', '1200px', '', '_sys_cnts_bcpt_connections', 1, 1, 'Connections', '', 1, 71.9, 'memb', 0, 0),
+('communicator_page', '1200px', '', '_sys_cnts_bcpt_friend_requests', 2, 1, 'FriendRequests', '', 1, 28.1, 'memb', 0, 0),
 
-('tags_home', '1140px', 'Recent Tags', '_tags_recent', 1, 0, 'Recent', '', 1, 28.1, 'non,memb', 0, 0),
-('tags_home', '1140px', 'Popular Tags', '_popular_tags', 2, 0, 'Popular', '', 1, 71.9, 'non,memb', 0, 0),
-('tags_calendar', '1140px', 'Calendar', '_tags_calendar', 1, 0, 'Calendar', '', 1, 100, 'non,memb', 0, 0),
-('tags_calendar', '1140px', 'Date Tags', '_Tags', 1, 1, 'TagsDate', '', 1, 100, 'non,memb', 0, 0),
-('tags_search', '1140px', 'Search Form', '_tags_search_form', 1, 0, 'Form', '', 1, 100, 'non,memb', 0, 86400),
-('tags_search', '1140px', 'Founded Tags', '_tags_founded_tags', 1, 1, 'Founded', '', 1, 100, 'non,memb', 0, 0),
-('tags_module', '1140px', 'Recent Tags', '_tags_recent', 1, 0, 'Recent', '', 1, 28.1, 'non,memb', 0, 0),
-('tags_module', '1140px', 'All Tags', '_all_tags', 2, 0, 'All', '', 1, 71.9, 'non,memb', 0, 0),
+('tags_home', '1200px', 'Recent Tags', '_tags_recent', 1, 0, 'Recent', '', 1, 28.1, 'non,memb', 0, 0),
+('tags_home', '1200px', 'Popular Tags', '_popular_tags', 2, 0, 'Popular', '', 1, 71.9, 'non,memb', 0, 0),
+('tags_calendar', '1200px', 'Calendar', '_tags_calendar', 1, 0, 'Calendar', '', 1, 100, 'non,memb', 0, 0),
+('tags_calendar', '1200px', 'Date Tags', '_Tags', 1, 1, 'TagsDate', '', 1, 100, 'non,memb', 0, 0),
+('tags_search', '1200px', 'Search Form', '_tags_search_form', 1, 0, 'Form', '', 1, 100, 'non,memb', 0, 86400),
+('tags_search', '1200px', 'Founded Tags', '_tags_founded_tags', 1, 1, 'Founded', '', 1, 100, 'non,memb', 0, 0),
+('tags_module', '1200px', 'Recent Tags', '_tags_recent', 1, 0, 'Recent', '', 1, 28.1, 'non,memb', 0, 0),
+('tags_module', '1200px', 'All Tags', '_all_tags', 2, 0, 'All', '', 1, 71.9, 'non,memb', 0, 0),
 
-('categ_calendar', '1140px', 'Calendar', '_categ_caption_calendar', 1, 0, 'Calendar', '', 1, 100, 'non,memb', 0, 0),
-('categ_calendar', '1140px', 'Categories By Day', '_categ_caption_day', 1, 1, 'CategoriesDate', '', 1, 100, 'non,memb', 0, 0),
-('categ_search', '1140px', 'Search Form', '_categ_caption_search_form', 1, 0, 'Form', '', 1, 100, 'non,memb', 0, 86400),
-('categ_search', '1140px', 'Founded Categories', '_categ_caption_founded', 1, 1, 'Founded', '', 1, 100, 'non,memb', 0, 0),
-('categ_module', '1140px', 'Common Categories', '_categ_caption_common', 1, 0, 'Common', '', 1, 28.1, 'non,memb', 0, 0),
-('categ_module', '1140px', 'All Categories', '_categ_caption_all', 2, 0, 'All', '', 1, 71.9, 'non,memb', 0, 0),
+('categ_calendar', '1200px', 'Calendar', '_categ_caption_calendar', 1, 0, 'Calendar', '', 1, 100, 'non,memb', 0, 0),
+('categ_calendar', '1200px', 'Categories By Day', '_categ_caption_day', 1, 1, 'CategoriesDate', '', 1, 100, 'non,memb', 0, 0),
+('categ_search', '1200px', 'Search Form', '_categ_caption_search_form', 1, 0, 'Form', '', 1, 100, 'non,memb', 0, 86400),
+('categ_search', '1200px', 'Founded Categories', '_categ_caption_founded', 1, 1, 'Founded', '', 1, 100, 'non,memb', 0, 0),
+('categ_module', '1200px', 'Common Categories', '_categ_caption_common', 1, 0, 'Common', '', 1, 28.1, 'non,memb', 0, 0),
+('categ_module', '1200px', 'All Categories', '_categ_caption_all', 2, 0, 'All', '', 1, 71.9, 'non,memb', 0, 0),
 
-('pedit', '1140px', 'Profile fields', '_edit_profile_info', 1, 1, 'Info', '', 1, 71.9, 'memb', 0, 0),
-('pedit', '1140px', 'Profile privacy', '_edit_profile_privacy', 2, 1, 'Privacy', '', 1, 28.1, 'memb', 0, 0),
-('pedit', '1140px', 'Profile membership', '_edit_profile_membership', 2, 2, 'Membership', '', 1, 28.1, 'memb', 0, 0),
+('pedit', '1200px', 'Profile fields', '_edit_profile_info', 1, 1, 'Info', '', 1, 71.9, 'memb', 0, 0),
+('pedit', '1200px', 'Profile privacy', '_edit_profile_privacy', 2, 1, 'Privacy', '', 1, 28.1, 'memb', 0, 0),
+('pedit', '1200px', 'Profile membership', '_edit_profile_membership', 2, 2, 'Membership', '', 1, 28.1, 'memb', 0, 0),
 
-('profile_private', '1140px', 'Actions that other members can do', '_Actions', 1, 0, 'ActionsMenu', '', 1, 28.1, 'non,memb', 0, 0),
-('profile_private', '1140px', 'Some text to explain why this profile can not be viewed. Translation for this block is stored in ''_sys_profile_private_text'' language key.', '_sys_profile_private_text_title', 2, 0, 'PrivacyExplain', '', 1, 71.9, 'non,memb', 0, 0);
+('profile_private', '1200px', 'Actions that other members can do', '_Actions', 1, 0, 'ActionsMenu', '', 1, 28.1, 'non,memb', 0, 0),
+('profile_private', '1200px', 'Some text to explain why this profile can not be viewed. Translation for this block is stored in ''_sys_profile_private_text'' language key.', '_sys_profile_private_text_title', 2, 0, 'PrivacyExplain', '', 1, 71.9, 'non,memb', 0, 0);
 
 
 -- --------------------------------------------------------
@@ -1886,252 +1619,56 @@ CREATE TABLE `sys_pre_values` (
 -- Dumping data for table `sys_pre_values`
 --
 INSERT INTO `sys_pre_values` VALUES 
-('Country', 'AF', 1, '__Afghanistan', '', '', '', '', ''),
-('Country', 'AX', 2, '__Aland_Islands', '', '', '', '', ''),
-('Country', 'AL', 3, '__Albania', '', '', '', '', ''),
-('Country', 'DZ', 4, '__Algeria', '', '', '', '', ''),
-('Country', 'AS', 5, '__American Samoa', '', '', '', '', ''),
-('Country', 'AD', 6, '__Andorra', '', '', '', '', ''),
-('Country', 'AO', 7, '__Angola', '', '', '', '', ''),
-('Country', 'AI', 8, '__Anguilla', '', '', '', '', ''),
-('Country', 'AQ', 9, '__Antarctica', '', '', '', '', ''),
-('Country', 'AG', 10, '__Antigua and Barbuda', '', '', '', '', ''),
-('Country', 'AR', 11, '__Argentina', '', '', '', '', ''),
-('Country', 'AM', 12, '__Armenia', '', '', '', '', ''),
-('Country', 'AW', 13, '__Aruba', '', '', '', '', ''),
-('Country', 'AU', 14, '__Australia', '', '', '', '', ''),
-('Country', 'AT', 15, '__Austria', '', '', '', '', ''),
-('Country', 'AZ', 16, '__Azerbaijan', '', '', '', '', ''),
-('Country', 'BH', 17, '__Bahrain', '', '', '', '', ''),
-('Country', 'BD', 18, '__Bangladesh', '', '', '', '', ''),
-('Country', 'BB', 19, '__Barbados', '', '', '', '', ''),
-('Country', 'BY', 20, '__Belarus', '', '', '', '', ''),
-('Country', 'BE', 21, '__Belgium', '', '', '', '', ''),
-('Country', 'BZ', 22, '__Belize', '', '', '', '', ''),
-('Country', 'BJ', 23, '__Benin', '', '', '', '', ''),
-('Country', 'BM', 24, '__Bermuda', '', '', '', '', ''),
-('Country', 'BT', 25, '__Bhutan', '', '', '', '', ''),
-('Country', 'BO', 26, '__Bolivia', '', '', '', '', ''),
-('Country', 'BA', 27, '__Bosnia and Herzegovina', '', '', '', '', ''),
-('Country', 'BW', 28, '__Botswana', '', '', '', '', ''),
-('Country', 'BV', 29, '__Bouvet Island', '', '', '', '', ''),
-('Country', 'BR', 30, '__Brazil', '', '', '', '', ''),
-('Country', 'IO', 31, '__British Indian Ocean Territory', '', '', '', '', ''),
-('Country', 'VG', 32, '__British Virgin Islands', '', '', '', '', ''),
-('Country', 'BN', 33, '__Brunei Darussalam', '', '', '', '', ''),
-('Country', 'BG', 34, '__Bulgaria', '', '', '', '', ''),
-('Country', 'BF', 35, '__Burkina Faso', '', '', '', '', ''),
-('Country', 'MM', 36, '__Burma', '', '', '', '', ''),
-('Country', 'BI', 37, '__Burundi', '', '', '', '', ''),
-('Country', 'KH', 38, '__Cambodia', '', '', '', '', ''),
-('Country', 'CM', 39, '__Cameroon', '', '', '', '', ''),
-('Country', 'CA', 40, '__Canada', '', '', '', '', ''),
-('Country', 'CV', 41, '__Cape Verde', '', '', '', '', ''),
-('Country', 'KY', 42, '__Cayman Islands', '', '', '', '', ''),
-('Country', 'CF', 43, '__Central African Republic', '', '', '', '', ''),
-('Country', 'TD', 44, '__Chad', '', '', '', '', ''),
-('Country', 'CL', 45, '__Chile', '', '', '', '', ''),
-('Country', 'CN', 46, '__China', '', '', '', '', ''),
-('Country', 'CX', 47, '__Christmas Island', '', '', '', '', ''),
-('Country', 'CC', 48, '__Cocos (Keeling) Islands', '', '', '', '', ''),
-('Country', 'CO', 49, '__Colombia', '', '', '', '', ''),
-('Country', 'KM', 50, '__Comoros', '', '', '', '', ''),
-('Country', 'CD', 51, '__Congo, Democratic Republic of the', '', '', '', '', ''),
-('Country', 'CG', 52, '__Congo, Republic of the', '', '', '', '', ''),
-('Country', 'CK', 53, '__Cook Islands', '', '', '', '', ''),
-('Country', 'CR', 54, '__Costa Rica', '', '', '', '', ''),
-('Country', 'CI', 55, '__Cote d''Ivoire', '', '', '', '', ''),
-('Country', 'HR', 56, '__Croatia', '', '', '', '', ''),
-('Country', 'CU', 57, '__Cuba', '', '', '', '', ''),
-('Country', 'CY', 58, '__Cyprus', '', '', '', '', ''),
-('Country', 'CZ', 59, '__Czech Republic', '', '', '', '', ''),
-('Country', 'DK', 60, '__Denmark', '', '', '', '', ''),
-('Country', 'DJ', 61, '__Djibouti', '', '', '', '', ''),
-('Country', 'DM', 62, '__Dominica', '', '', '', '', ''),
-('Country', 'DO', 63, '__Dominican Republic', '', '', '', '', ''),
-('Country', 'TL', 64, '__East Timor', '', '', '', '', ''),
-('Country', 'EC', 65, '__Ecuador', '', '', '', '', ''),
-('Country', 'EG', 66, '__Egypt', '', '', '', '', ''),
-('Country', 'SV', 67, '__El Salvador', '', '', '', '', ''),
-('Country', 'GQ', 68, '__Equatorial Guinea', '', '', '', '', ''),
-('Country', 'ER', 69, '__Eritrea', '', '', '', '', ''),
-('Country', 'EE', 70, '__Estonia', '', '', '', '', ''),
-('Country', 'ET', 71, '__Ethiopia', '', '', '', '', ''),
-('Country', 'FK', 72, '__Falkland Islands (Islas Malvinas)', '', '', '', '', ''),
-('Country', 'FO', 73, '__Faroe Islands', '', '', '', '', ''),
-('Country', 'FJ', 74, '__Fiji', '', '', '', '', ''),
-('Country', 'FI', 75, '__Finland', '', '', '', '', ''),
-('Country', 'FR', 76, '__France', '', '', '', '', ''),
-('Country', 'GF', 77, '__French Guiana', '', '', '', '', ''),
-('Country', 'PF', 78, '__French Polynesia', '', '', '', '', ''),
-('Country', 'TF', 79, '__French Southern and Antarctic Lands', '', '', '', '', ''),
-('Country', 'GA', 80, '__Gabon', '', '', '', '', ''),
-('Country', 'GE', 81, '__Georgia', '', '', '', '', ''),
-('Country', 'DE', 82, '__Germany', '', '', '', '', ''),
-('Country', 'GH', 83, '__Ghana', '', '', '', '', ''),
-('Country', 'GI', 84, '__Gibraltar', '', '', '', '', ''),
-('Country', 'GR', 85, '__Greece', '', '', '', '', ''),
-('Country', 'GL', 86, '__Greenland', '', '', '', '', ''),
-('Country', 'GD', 87, '__Grenada', '', '', '', '', ''),
-('Country', 'GP', 88, '__Guadeloupe', '', '', '', '', ''),
-('Country', 'GU', 89, '__Guam', '', '', '', '', ''),
-('Country', 'GT', 90, '__Guatemala', '', '', '', '', ''),
-('Country', 'GG', 91, '__Guernsey', '', '', '', '', ''),
-('Country', 'GN', 92, '__Guinea', '', '', '', '', ''),
-('Country', 'GW', 93, '__Guinea-Bissau', '', '', '', '', ''),
-('Country', 'GY', 94, '__Guyana', '', '', '', '', ''),
-('Country', 'HT', 95, '__Haiti', '', '', '', '', ''),
-('Country', 'HM', 96, '__Heard Island and McDonald Islands', '', '', '', '', ''),
-('Country', 'VA', 97, '__Holy See (Vatican City)', '', '', '', '', ''),
-('Country', 'HN', 98, '__Honduras', '', '', '', '', ''),
-('Country', 'HK', 99, '__Hong Kong (SAR)', '', '', '', '', ''),
-('Country', 'HU', 100, '__Hungary', '', '', '', '', ''),
-('Country', 'IS', 101, '__Iceland', '', '', '', '', ''),
-('Country', 'IN', 102, '__India', '', '', '', '', ''),
-('Country', 'ID', 103, '__Indonesia', '', '', '', '', ''),
-('Country', 'IR', 104, '__Iran', '', '', '', '', ''),
-('Country', 'IQ', 105, '__Iraq', '', '', '', '', ''),
-('Country', 'IE', 106, '__Ireland', '', '', '', '', ''),
-('Country', 'IM', 107, '__Isle_of_Man', '', '', '', '', ''),
-('Country', 'IL', 108, '__Israel', '', '', '', '', ''),
-('Country', 'IT', 109, '__Italy', '', '', '', '', ''),
-('Country', 'JM', 110, '__Jamaica', '', '', '', '', ''),
-('Country', 'JP', 111, '__Japan', '', '', '', '', ''),
-('Country', 'JE', 112, '__Jersey', '', '', '', '', ''),
-('Country', 'JO', 113, '__Jordan', '', '', '', '', ''),
-('Country', 'KZ', 114, '__Kazakhstan', '', '', '', '', ''),
-('Country', 'KE', 115, '__Kenya', '', '', '', '', ''),
-('Country', 'KI', 116, '__Kiribati', '', '', '', '', ''),
-('Country', 'KP', 117, '__Korea, North', '', '', '', '', ''),
-('Country', 'KR', 118, '__Korea, South', '', '', '', '', ''),
-('Country', 'KW', 119, '__Kuwait', '', '', '', '', ''),
-('Country', 'KG', 120, '__Kyrgyzstan', '', '', '', '', ''),
-('Country', 'LA', 121, '__Laos', '', '', '', '', ''),
-('Country', 'LV', 122, '__Latvia', '', '', '', '', ''),
-('Country', 'LB', 123, '__Lebanon', '', '', '', '', ''),
-('Country', 'LS', 124, '__Lesotho', '', '', '', '', ''),
-('Country', 'LR', 125, '__Liberia', '', '', '', '', ''),
-('Country', 'LY', 126, '__Libya', '', '', '', '', ''),
-('Country', 'LI', 127, '__Liechtenstein', '', '', '', '', ''),
-('Country', 'LT', 128, '__Lithuania', '', '', '', '', ''),
-('Country', 'LU', 129, '__Luxembourg', '', '', '', '', ''),
-('Country', 'MO', 130, '__Macao', '', '', '', '', ''),
-('Country', 'MK', 131, '__Macedonia, The Former Yugoslav Republic of', '', '', '', '', ''),
-('Country', 'MG', 132, '__Madagascar', '', '', '', '', ''),
-('Country', 'MW', 133, '__Malawi', '', '', '', '', ''),
-('Country', 'MY', 134, '__Malaysia', '', '', '', '', ''),
-('Country', 'MV', 135, '__Maldives', '', '', '', '', ''),
-('Country', 'ML', 136, '__Mali', '', '', '', '', ''),
-('Country', 'MT', 137, '__Malta', '', '', '', '', ''),
-('Country', 'MH', 138, '__Marshall Islands', '', '', '', '', ''),
-('Country', 'MQ', 139, '__Martinique', '', '', '', '', ''),
-('Country', 'MR', 140, '__Mauritania', '', '', '', '', ''),
-('Country', 'MU', 141, '__Mauritius', '', '', '', '', ''),
-('Country', 'YT', 142, '__Mayotte', '', '', '', '', ''),
-('Country', 'MX', 143, '__Mexico', '', '', '', '', ''),
-('Country', 'FM', 144, '__Micronesia, Federated States of', '', '', '', '', ''),
-('Country', 'MD', 145, '__Moldova', '', '', '', '', ''),
-('Country', 'MC', 146, '__Monaco', '', '', '', '', ''),
-('Country', 'MN', 147, '__Mongolia', '', '', '', '', ''),
-('Country', 'ME', 148, '__Montenegro', '', '', '', '', ''),
-('Country', 'MS', 149, '__Montserrat', '', '', '', '', ''),
-('Country', 'MA', 150, '__Morocco', '', '', '', '', ''),
-('Country', 'MZ', 151, '__Mozambique', '', '', '', '', ''),
-('Country', 'NA', 152, '__Namibia', '', '', '', '', ''),
-('Country', 'NR', 153, '__Nauru', '', '', '', '', ''),
-('Country', 'NP', 154, '__Nepal', '', '', '', '', ''),
-('Country', 'NL', 155, '__Netherlands', '', '', '', '', ''),
-('Country', 'AN', 156, '__Netherlands Antilles', '', '', '', '', ''),
-('Country', 'NC', 157, '__New Caledonia', '', '', '', '', ''),
-('Country', 'NZ', 158, '__New Zealand', '', '', '', '', ''),
-('Country', 'NI', 159, '__Nicaragua', '', '', '', '', ''),
-('Country', 'NE', 160, '__Niger', '', '', '', '', ''),
-('Country', 'NG', 161, '__Nigeria', '', '', '', '', ''),
-('Country', 'NU', 162, '__Niue', '', '', '', '', ''),
-('Country', 'NF', 163, '__Norfolk Island', '', '', '', '', ''),
-('Country', 'MP', 164, '__Northern Mariana Islands', '', '', '', '', ''),
-('Country', 'NO', 165, '__Norway', '', '', '', '', ''),
-('Country', 'OM', 166, '__Oman', '', '', '', '', ''),
-('Country', 'PK', 167, '__Pakistan', '', '', '', '', ''),
-('Country', 'PW', 168, '__Palau', '', '', '', '', ''),
-('Country', 'PS', 169, '__Palestinian Territory, Occupied', '', '', '', '', ''),
-('Country', 'PA', 170, '__Panama', '', '', '', '', ''),
-('Country', 'PG', 171, '__Papua New Guinea', '', '', '', '', ''),
-('Country', 'PY', 172, '__Paraguay', '', '', '', '', ''),
-('Country', 'PE', 173, '__Peru', '', '', '', '', ''),
-('Country', 'PH', 174, '__Philippines', '', '', '', '', ''),
-('Country', 'PN', 175, '__Pitcairn Islands', '', '', '', '', ''),
-('Country', 'PL', 176, '__Poland', '', '', '', '', ''),
-('Country', 'PT', 177, '__Portugal', '', '', '', '', ''),
-('Country', 'PR', 178, '__Puerto Rico', '', '', '', '', ''),
-('Country', 'QA', 179, '__Qatar', '', '', '', '', ''),
-('Country', 'RE', 180, '__Reunion', '', '', '', '', ''),
-('Country', 'RO', 181, '__Romania', '', '', '', '', ''),
-('Country', 'RU', 182, '__Russia', '', '', '', '', ''),
-('Country', 'RW', 183, '__Rwanda', '', '', '', '', ''),
-('Country', 'SH', 184, '__Saint Helena', '', '', '', '', ''),
-('Country', 'KN', 185, '__Saint Kitts and Nevis', '', '', '', '', ''),
-('Country', 'LC', 186, '__Saint Lucia', '', '', '', '', ''),
-('Country', 'PM', 187, '__Saint Pierre and Miquelon', '', '', '', '', ''),
-('Country', 'VC', 188, '__Saint Vincent and the Grenadines', '', '', '', '', ''),
-('Country', 'BL', 189, '__Saint_Barthelemy', '', '', '', '', ''),
-('Country', 'MF', 190, '__Saint_Martin_French_part', '', '', '', '', ''),
-('Country', 'WS', 191, '__Samoa', '', '', '', '', ''),
-('Country', 'SM', 192, '__San Marino', '', '', '', '', ''),
-('Country', 'ST', 193, '__Sao Tome and Principe', '', '', '', '', ''),
-('Country', 'SA', 194, '__Saudi Arabia', '', '', '', '', ''),
-('Country', 'SN', 195, '__Senegal', '', '', '', '', ''),
-('Country', 'RS', 196, '__Serbia', '', '', '', '', ''),
-('Country', 'SC', 197, '__Seychelles', '', '', '', '', ''),
-('Country', 'SL', 198, '__Sierra Leone', '', '', '', '', ''),
-('Country', 'SG', 199, '__Singapore', '', '', '', '', ''),
-('Country', 'SK', 200, '__Slovakia', '', '', '', '', ''),
-('Country', 'SI', 201, '__Slovenia', '', '', '', '', ''),
-('Country', 'SB', 202, '__Solomon Islands', '', '', '', '', ''),
-('Country', 'SO', 203, '__Somalia', '', '', '', '', ''),
-('Country', 'ZA', 204, '__South Africa', '', '', '', '', ''),
-('Country', 'GS', 205, '__South Georgia and the South Sandwich Islands', '', '', '', '', ''),
-('Country', 'ES', 206, '__Spain', '', '', '', '', ''),
-('Country', 'LK', 207, '__Sri Lanka', '', '', '', '', ''),
-('Country', 'SD', 208, '__Sudan', '', '', '', '', ''),
-('Country', 'SR', 209, '__Suriname', '', '', '', '', ''),
-('Country', 'SJ', 210, '__Svalbard', '', '', '', '', ''),
-('Country', 'SZ', 211, '__Swaziland', '', '', '', '', ''),
-('Country', 'SE', 212, '__Sweden', '', '', '', '', ''),
-('Country', 'CH', 213, '__Switzerland', '', '', '', '', ''),
-('Country', 'SY', 214, '__Syria', '', '', '', '', ''),
-('Country', 'TW', 215, '__Taiwan', '', '', '', '', ''),
-('Country', 'TJ', 216, '__Tajikistan', '', '', '', '', ''),
-('Country', 'TZ', 217, '__Tanzania', '', '', '', '', ''),
-('Country', 'TH', 218, '__Thailand', '', '', '', '', ''),
-('Country', 'BS', 219, '__The Bahamas', '', '', '', '', ''),
-('Country', 'GM', 220, '__The Gambia', '', '', '', '', ''),
-('Country', 'TG', 221, '__Togo', '', '', '', '', ''),
-('Country', 'TK', 222, '__Tokelau', '', '', '', '', ''),
-('Country', 'TO', 223, '__Tonga', '', '', '', '', ''),
-('Country', 'TT', 224, '__Trinidad and Tobago', '', '', '', '', ''),
-('Country', 'TN', 225, '__Tunisia', '', '', '', '', ''),
-('Country', 'TR', 226, '__Turkey', '', '', '', '', ''),
-('Country', 'TM', 227, '__Turkmenistan', '', '', '', '', ''),
-('Country', 'TC', 228, '__Turks and Caicos Islands', '', '', '', '', ''),
-('Country', 'TV', 229, '__Tuvalu', '', '', '', '', ''),
-('Country', 'UG', 230, '__Uganda', '', '', '', '', ''),
-('Country', 'UA', 231, '__Ukraine', '', '', '', '', ''),
-('Country', 'AE', 232, '__United Arab Emirates', '', '', '', '', ''),
-('Country', 'GB', 233, '__United Kingdom', '', '', '', '', ''),
-('Country', 'US', 234, '__United States', '', '', '', '', ''),
-('Country', 'UM', 235, '__United States Minor Outlying Islands', '', '', '', '', ''),
-('Country', 'UY', 236, '__Uruguay', '', '', '', '', ''),
-('Country', 'UZ', 237, '__Uzbekistan', '', '', '', '', ''),
-('Country', 'VU', 238, '__Vanuatu', '', '', '', '', ''),
-('Country', 'VE', 239, '__Venezuela', '', '', '', '', ''),
-('Country', 'VN', 240, '__Vietnam', '', '', '', '', ''),
-('Country', 'VI', 241, '__Virgin Islands', '', '', '', '', ''),
-('Country', 'WF', 242, '__Wallis and Futuna', '', '', '', '', ''),
-('Country', 'EH', 243, '__Western Sahara', '', '', '', '', ''),
-('Country', 'YE', 244, '__Yemen', '', '', '', '', ''),
-('Country', 'ZM', 245, '__Zambia', '', '', '', '', ''),
-('Country', 'ZW', 246, '__Zimbabwe', '', '', '', '', '');
+('State', 'AL', 1, '__Alabama', '', '', '', '', ''),
+('State', 'AK', 2, '__Alaska', '', '', '', '', ''),
+('State', 'AZ', 3, '__Arizona', '', '', '', '', ''),
+('State', 'AR', 4, '__Arkansas', '', '', '', '', ''),
+('State', 'CA', 5, '__California', '', '', '', '', ''),
+('State', 'CO', 6, '__Colorado', '', '', '', '', ''),
+('State', 'CT', 7, '__Connecticut', '', '', '', '', ''),
+('State', 'DE', 8, '__Delaware', '', '', '', '', ''),
+('State', 'FL', 9, '__Florida', '', '', '', '', ''),
+('State', 'GA', 10, '__Georgia', '', '', '', '', ''),
+('State', 'HI', 11, '__Hawaii', '', '', '', '', ''),
+('State', 'ID', 12, '__Idaho', '', '', '', '', ''),
+('State', 'IL', 13, '__Illinois', '', '', '', '', ''),
+('State', 'IN', 14, '__Indiana', '', '', '', '', ''),
+('State', 'IA', 15, '__Iowa', '', '', '', '', ''),
+('State', 'KS', 16, '__Kansas', '', '', '', '', ''),
+('State', 'KY', 17, '__Kentucky', '', '', '', '', ''),
+('State', 'LA', 18, '__Louisiana', '', '', '', '', ''),
+('State', 'ME', 19, '__Maine', '', '', '', '', ''),
+('State', 'MD', 20, '__Maryland', '', '', '', '', ''),
+('State', 'MA', 21, '__Massachusetts', '', '', '', '', ''),
+('State', 'MI', 22, '__Michigan', '', '', '', '', ''),
+('State', 'MN', 23, '__Minnesota', '', '', '', '', ''),
+('State', 'MS', 24, '__Mississippi', '', '', '', '', ''),
+('State', 'MO', 25, '__Missouri', '', '', '', '', ''),
+('State', 'MT', 26, '__Montana', '', '', '', '', ''),
+('State', 'NE', 27, '__Nebraska', '', '', '', '', ''),
+('State', 'NV', 28, '__Nevada', '', '', '', '', ''),
+('State', 'NH', 29, '__New_Hampshire', '', '', '', '', ''),
+('State', 'NJ', 30, '__New_Jersey', '', '', '', '', ''),
+('State', 'NM', 31, '__New_Mexico', '', '', '', '', ''),
+('State', 'NY', 32, '__New_York', '', '', '', '', ''),
+('State', 'NC', 33, '__North_Carolina', '', '', '', '', ''),
+('State', 'ND', 34, '__North_Dakota', '', '', '', '', ''),
+('State', 'OH', 35, '__Ohio', '', '', '', '', ''),
+('State', 'OK', 36, '__Oklahoma', '', '', '', '', ''),
+('State', 'OR', 37, '__Oregon', '', '', '', '', ''),
+('State', 'PA', 38, '__Pennsylvania', '', '', '', '', ''),
+('State', 'RI', 39, '__Rhode_Island', '', '', '', '', ''),
+('State', 'SC', 40, '__South_Carolina', '', '', '', '', ''),
+('State', 'SD', 41, '__South_Dakota', '', '', '', '', ''),
+('State', 'TN', 42, '__Tennessee', '', '', '', '', ''),
+('State', 'TX', 43, '__Texas', '', '', '', '', ''),
+('State', 'UT', 44, '__Utah', '', '', '', '', ''),
+('State', 'VT', 45, '__Vermont', '', '', '', '', ''),
+('State', 'VA', 46, '__Virginia', '', '', '', '', ''),
+('State', 'WA', 47, '__Washington', '', '', '', '', ''),
+('State', 'WV', 48, '__West_Virginia', '', '', '', '', ''),
+('State', 'WI', 49, '__Wisconsin', '', '', '', '', ''),
+('State', 'WY', 50, '__Wyoming', '', '', '', '', '');
 
 INSERT INTO `sys_pre_values` VALUES('Height', '1', 1, '__4''7" (140cm) or below', '', '', '', '', '');
 INSERT INTO `sys_pre_values` VALUES('Height', '2', 2, '__4''8" - 4''11" (141-150cm)', '', '', '', '', '');
@@ -2331,7 +1868,7 @@ INSERT INTO `sys_profile_fields` VALUES(8, 'DateLastLogin', 'system', NULL, '', 
 INSERT INTO `sys_profile_fields` VALUES(9, 'Featured', 'system', NULL, '', NULL, NULL, '', 'LKey', '', 0, '', 0, 0, 0, 0, NULL, 0, NULL, 21, 2, 21, 2, 0, NULL, 0, NULL, 0, NULL, 0, NULL, '', 0, NULL, 0, NULL, 0, NULL, 0, 0);
 INSERT INTO `sys_profile_fields` VALUES(12, 'DescriptionMe', 'html_area', NULL, '', 20, NULL, '', 'LKey', '', 0, '', 1, 0, 0, 20, 4, 20, 4, 20, 4, 20, 2, 0, NULL, 0, NULL, 22, 2, 0, NULL, '', 0, NULL, 0, NULL, 0, NULL, 0, 0);
 INSERT INTO `sys_profile_fields` VALUES(13, 'DateOfBirth', 'date', NULL, '', 18, 75, '', 'LKey', '', 0, '', 1, 0, 0, 20, 3, 20, 2, 20, 2, 17, 4, 0, NULL, 0, NULL, 0, NULL, 0, NULL, '', 20, 3, 20, 3, 17, 3, 13, 0);
-INSERT INTO `sys_profile_fields` VALUES(15, 'Country', 'select_one', 'select', '', NULL, NULL, '#!Country', 'LKey', '', 0, '', 1, 0, 0, 0, NULL, 20, 5, 20, 5, 17, 5, 17, 6, 17, 9, 20, 2, 17, 4, '', 20, 4, 20, 4, 20, 1, 15, 25);
+INSERT INTO `sys_profile_fields` VALUES(15, 'State', 'select_one', 'select', '', NULL, NULL, '#!State', 'LKey', '', 0, '', 1, 0, 0, 0, NULL, 20, 5, 20, 5, 17, 5, 17, 6, 17, 9, 20, 2, 17, 4, '', 20, 4, 20, 4, 20, 1, 15, 25);
 INSERT INTO `sys_profile_fields` VALUES(16, 'City', 'text', NULL, '', 2, 64, '', 'LKey', '', 0, '', 1, 0, 0, 0, NULL, 20, 6, 20, 6, 17, 6, 17, 7, 17, 10, 20, 3, 17, 6, '', 0, NULL, 0, NULL, 20, 2, 0, 0);
 INSERT INTO `sys_profile_fields` VALUES(17, 'General Info', 'block', NULL, '', NULL, NULL, '', 'LKey', '', 0, '', 0, 1, 0, 0, 1, 0, 1, 0, 2, 0, 2, 0, 1, 0, 1, 0, 1, 0, 1, '', 0, 1, 0, 1, 0, 1, 0, 0);
 INSERT INTO `sys_profile_fields` VALUES(18, 'Location', 'system', NULL, '', NULL, NULL, '', 'LKey', '', 0, '', 0, 0, 0, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, 0, NULL, '', 0, NULL, 0, NULL, 20, 5, 0, 0);
@@ -2412,7 +1949,7 @@ CREATE TABLE `Profiles` (
   `Sex` varchar(255) NOT NULL default '',
   `LookingFor` set('male','female') NOT NULL default '',
   `DescriptionMe` text NOT NULL,
-  `Country` varchar(255) NOT NULL default '',
+  `State` varchar(255) NOT NULL default '',
   `City` varchar(255) NOT NULL,
   `DateOfBirth` date NOT NULL,
   `Featured` tinyint(1) NOT NULL default '0',
@@ -2455,7 +1992,7 @@ CREATE TABLE `Profiles` (
   `LastName` varchar(255) NOT NULL,
   PRIMARY KEY  (`ID`),
   UNIQUE KEY `NickName` (`NickName`),
-  KEY `Country` (`Country`),
+  KEY `State` (`State`),
   KEY `DateOfBirth` (`DateOfBirth`),
   KEY `DateReg` (`DateReg`),
   KEY `DateLastNav` (`DateLastNav`),
@@ -3687,9 +3224,7 @@ CREATE TABLE IF NOT EXISTS `sys_dnsbl_rules` (
 ) ENGINE=MyISAM  DEFAULT CHARSET=utf8;
 
 INSERT INTO `sys_dnsbl_rules` (`id`, `chain`, `zonedomain`, `postvresp`, `url`, `recheck`, `comment`, `added`, `active`) VALUES
-(1, 'whitelist', 'au.countries.nerd.dk.', '127.0.0.2', 'http://countries.nerd.dk/', '', 'Country based zone, any ip from Australia is whitelisted', 1287642420, 0),
 (2, 'spammers', 'sbl.spamhaus.org.', 'any', 'http://www.spamhaus.org/sbl/', 'http://www.spamhaus.org/query/bl?ip=%s', 'Any non-failure result from sbl.spamhaus.org is a positive match', 1287642420, 1),
-(4, 'spammers', 'cn.countries.nerd.dk.', '127.0.0.2', 'http://countries.nerd.dk/', '', 'Country based zone, any ip from China is blocked', 1287642420, 0),
 (5, 'uridns', 'multi.surbl.org.', 'any', 'http://www.surbl.org/', 'http://george.surbl.org/lookup.html', 'SURBLs are lists of web sites that have appeared in unsolicited messages. Unlike most lists, SURBLs are not lists of message senders.', 1287642420, 1),
 (6, 'spammers', 'dnsbl.dronebl.org.', '127.0.0.5', 'http://www.dronebl.org/', 'http://www.dronebl.org/lookup?ip=%s', 'Bottler', 1368854835, 1),
 (7, 'spammers', 'dnsbl.dronebl.org.', '127.0.0.6', 'http://www.dronebl.org/', 'http://www.dronebl.org/lookup?ip=%s', 'Unknown spambot or drone', 1368854835, 1),

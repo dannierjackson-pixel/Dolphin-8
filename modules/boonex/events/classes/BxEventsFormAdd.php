@@ -77,7 +77,7 @@ class BxEventsFormAdd extends BxDolFormMedia
         $oCategories->getTagObjectConfig ();
 
         $oProfileFields = new BxDolProfileFields(0);
-        $aCountries = $oProfileFields->convertValues4Input('#!Country');
+        $aStates = $oProfileFields->convertValues4Input('#!State');
 
         // generate templates for form custom elements
         $aCustomMediaTemplates = $this->generateCustomMediaTemplates ($this->_oMain->_iProfileId, $iEntryId, $iThumb);
@@ -191,16 +191,16 @@ class BxEventsFormAdd extends BxDolFormMedia
                         'pass' => 'XssHtml',
                     ),
                 ),
-                'Country' => array(
+                'State' => array(
                     'type' => 'select',
-                    'name' => 'Country',
-                    'caption' => _t('_bx_events_caption_country'),
-                    'values' => $aCountries,
+                    'name' => 'State',
+                    'caption' => _t('_bx_events_caption_state'),
+                    'values' => $aStates,
                     'required' => true,
                     'checker' => array (
                         'func' => 'preg',
                         'params' => array('/^[a-zA-Z]{2}$/'),
-                        'error' => _t ('_bx_events_err_country'),
+                        'error' => _t ('_bx_events_err_state'),
                     ),
                     'db' => array (
                         'pass' => 'Preg',

@@ -93,7 +93,9 @@ class BxDolMemberInfo
 	            return $s;
 
 	        case 'sys_location':
-	            return (empty($aData['City']) ? '' : htmlspecialchars_adv($aData['City']) . ', ') . _t($GLOBALS['aPreValues']['Country'][$aData['Country']]['LKey']);
+	            $sCity = empty($aData['City']) ? '' : htmlspecialchars_adv($aData['City']);
+	            $sState = (!empty($aData['State']) && isset($GLOBALS['aPreValues']['State'][$aData['State']])) ? _t($GLOBALS['aPreValues']['State'][$aData['State']]['LKey']) : '';
+	            return $sCity . ($sCity && $sState ? ', ' : '') . $sState;
 
 			case 'sys_avatar_2x':
 	            if (!$aData || !@include_once (BX_DIRECTORY_PATH_MODULES . 'boonex/avatar/include.php'))

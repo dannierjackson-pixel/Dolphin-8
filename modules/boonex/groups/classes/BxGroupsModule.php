@@ -241,7 +241,7 @@ class BxGroupsModule extends BxDolTwigModule
     {
         return array (
                 'GroupName' => $aDataEntry['title'],
-                'GroupLocation' => _t($GLOBALS['aPreValues']['Country'][$aDataEntry['country']]['LKey']) . (trim($aDataEntry['city']) ? ', '.$aDataEntry['city'] : '') . ', ' . $aDataEntry['zip'],
+                'GroupLocation' => (!empty($aDataEntry['state']) && isset($GLOBALS['aPreValues']['State'][$aDataEntry['state']]['LKey']) ? _t($GLOBALS['aPreValues']['State'][$aDataEntry['state']]['LKey']) : '') . (trim($aDataEntry['city']) ? ', '.$aDataEntry['city'] : '') . ', ' . $aDataEntry['zip'],
                 'GroupUrl' => BX_DOL_URL_ROOT . $this->_oConfig->getBaseUri() . 'view/' . $aDataEntry['uri'],
                 'InviterUrl' => $aInviter ? getProfileLink($aInviter['ID']) : 'javascript:void(0);',
                 'InviterNickName' => $aInviter ? getNickName($aInviter['ID']) : _t('_bx_groups_user_unknown'),
@@ -509,9 +509,8 @@ class BxGroupsModule extends BxDolTwigModule
             'join_table' => 'bx_groups_main',
             'join_where' => "AND `p`.`status` = 'approved'",
             'join_field_id' => 'id',
-            'join_field_country' => 'country',
             'join_field_city' => 'city',
-            'join_field_state' => '',
+            'join_field_state' => 'state',
             'join_field_zip' => 'zip',
             'join_field_address' => '',
             'join_field_title' => 'title',
@@ -862,13 +861,12 @@ class BxGroupsModule extends BxDolTwigModule
         parent::_browseMy ($aProfile, _t('_bx_groups_page_title_my_groups'));
     }
 
-    function _formatLocation (&$aDataEntry, $isCountryLink = false, $isFlag = false)
+    function _formatLocation (&$aDataEntry, $isStateLink = false, $isFlag = false)
     {
-        $sFlag = $isFlag ? ' ' . genFlag($aDataEntry['country']) : '';
-        $sCountry = _t($GLOBALS['aPreValues']['Country'][$aDataEntry['country']]['LKey']);
-        if ($isCountryLink)
-            $sCountry = '<a href="' . $this->_oConfig->getBaseUri() . 'browse/country/' . strtolower($country['Country']) . '">' . $sCountry . '</a>';
-        return (trim($aDataEntry['city']) ? $aDataEntry['city'] . ', ' : '') . $sCountry . $sFlag;
+        $sState = (!empty($aDataEntry['state']) && isset($GLOBALS['aPreValues']['State'][$aDataEntry['state']]['LKey'])) ? _t($GLOBALS['aPreValues']['State'][$aDataEntry['state']]['LKey']) : '';
+        if ($isStateLink && $sState)
+            $sState = '<a href="' . BX_DOL_URL_ROOT . 'browse.php?sex=all&age=all&state=' . rawurlencode($aDataEntry['state']) . '">' . $sState . '</a>';
+        return (trim($aDataEntry['city']) ? $aDataEntry['city'] . ', ' : '') . $sState;
     }
 
     function _formatSnippetTextForOutline($aEntryData)

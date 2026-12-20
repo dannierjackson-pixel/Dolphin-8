@@ -49,7 +49,7 @@ class BxGroupsPageMain extends BxDolTwigPageMain
             'author_url' => getProfileLink($aAuthor['ID']),
             'rating' => $oRating->isEnabled() ? $oRating->getJustVotingElement (true, $aDataEntry['id']) : '',
             'fans_count' => $aDataEntry['fans_count'],
-            'country_city' => $this->oMain->_formatLocation($aDataEntry, false, true),
+            'state_city' => $this->oMain->_formatLocation($aDataEntry, false, false),
         );
         return $this->oTemplate->parseHtmlByName('latest_featured_group', $aVars);
     }

@@ -147,17 +147,4 @@ class BxDolConnectDb extends BxDolModuleDb
         $sQuery = "SELECT `ID` FROM `Profiles` WHERE `Email` = '{$sEmail}'";
         return $this -> getOne($sQuery);
     }
-
-    /**
-     * Get country's ISO code;
-     *
-     * @param : $sCountry (string) - country name;
-     * @return: (string); - country ISO code;
-     */
-    function getCountryCode($sCountry)
-    {
-        $sCountry = process_db_input($sCountry);
-        $sQuery = "SELECT `ISO2` FROM `sys_countries` WHERE `Country` = '{$sCountry}' LIMIT 1";
-        return $this -> getOne($sQuery);
-    }
 }

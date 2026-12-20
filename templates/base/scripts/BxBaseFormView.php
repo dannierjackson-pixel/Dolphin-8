@@ -1063,15 +1063,15 @@ class BxBaseFormView extends BxDolForm
         );
 
         $aLang = bx_lang_info();
-        $sLanguageCountry = str_replace('_', '-', $aLang['LanguageCountry']);
+        $sLanguageLocale = str_replace('_', '-', $aLang['LanguageLocale']);
 
         if ($isDateControl || $isDateTimeControl) {
 
             $aUiLangs = array ('af' => 1, 'ar-DZ' => 1, 'ar' => 1, 'az' => 1, 'be' => 1, 'bg' => 1, 'bs' => 1, 'ca' => 1, 'cs' => 1, 'cy-GB' => 1, 'da' => 1, 'de' => 1, 'el' => 1, 'en-AU' => 1, 'en-GB' => 1, 'en-NZ' => 1, 'en' => 1, 'eo' => 1, 'es' => 1, 'et' => 1, 'eu' => 1, 'fa' => 1, 'fi' => 1, 'fo' => 1, 'fr-CA' => 1, 'fr-CH' => 1, 'fr' => 1, 'gl' => 1, 'he' => 1, 'hi' => 1, 'hr' => 1, 'hu' => 1, 'hy' => 1, 'id' => 1, 'is' => 1, 'it' => 1, 'ja' => 1, 'ka' => 1, 'kk' => 1, 'km' => 1, 'ko' => 1, 'ky' => 1, 'lb' => 1, 'lt' => 1, 'lv' => 1, 'mk' => 1, 'ml' => 1, 'ms' => 1, 'nb' => 1, 'nl-BE' => 1, 'nl' => 1, 'nn' => 1, 'no' => 1, 'pl' => 1, 'pt-BR' => 1, 'pt' => 1, 'rm' => 1, 'ro' => 1, 'ru' => 1, 'sk' => 1, 'sl' => 1, 'sq' => 1, 'sr-SR' => 1, 'sr' => 1, 'sv' => 1, 'ta' => 1, 'th' => 1, 'tj' => 1, 'tr' => 1, 'uk' => 1, 'vi' => 1, 'zh-CN' => 1, 'zh-HK' => 1, 'zh-TW' => 1);
 
             // detect language
-            if (isset($aUiLangs[$sLanguageCountry]))
-                $sLang = $sLanguageCountry;
+            if (isset($aUiLangs[$sLanguageLocale]))
+                $sLang = $sLanguageLocale;
             elseif (isset($aUiLangs[$aLang['Name']]))
                 $sLang = $aLang['Name'];
             else 
@@ -1089,8 +1089,8 @@ class BxBaseFormView extends BxDolForm
             $aJs[] = 'jquery-ui-sliderAccess.js';
 
             // detect language
-            if (isset($aCalendarLangs[$sLanguageCountry]))
-                $aJs[] = 'plugins/jquery/i18n/|jquery-ui-timepicker-' . $sLanguageCountry . '.js';
+            if (isset($aCalendarLangs[$sLanguageLocale]))
+                $aJs[] = 'plugins/jquery/i18n/|jquery-ui-timepicker-' . $sLanguageLocale . '.js';
             elseif (isset($aCalendarLangs[$aLang['Name']]))
                 $aJs[] = 'plugins/jquery/i18n/|jquery-ui-timepicker-' . $aLang['Name'] . '.js';
 

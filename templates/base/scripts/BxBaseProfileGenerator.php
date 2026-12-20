@@ -746,7 +746,7 @@ class BxBaseProfileGenerator extends BxDolProfile
         // --- cut 2
 
         if (getParam("bx_zip_enabled") == "on" && $aRequestParams['distance'] > 0) {
-            BxDolService::call('zipcodesearch', 'get_sql_parts', array ($_REQUEST['Country'], $_REQUEST['zip'], $_REQUEST['metric'], $_REQUEST['distance'], &$sJoin, &$aWhere));
+            BxDolService::call('zipcodesearch', 'get_sql_parts', array (isset($_REQUEST['State']) ? $_REQUEST['State'] : '', $_REQUEST['zip'], $_REQUEST['metric'], $_REQUEST['distance'], &$sJoin, &$aWhere));
         }
 
         // --- cut 3

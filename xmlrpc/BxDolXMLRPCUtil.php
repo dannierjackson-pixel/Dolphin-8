@@ -67,7 +67,7 @@ class BxDolXMLRPCUtil
         return new xmlrpcval ($aContacts, "array");
     }
 
-    static function getCountries($sUser, $sPwd, $sLang)
+    static function getStates($sUser, $sPwd, $sLang)
     {
         $aRet = array ();
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
@@ -76,17 +76,17 @@ class BxDolXMLRPCUtil
         BxDolXMLRPCUtil::setLanguage ($sLang);
 
         $oProfileFields = new BxDolProfileFields(0);
-        $aCountriesList = $oProfileFields->convertValues4Input('#!Country');
+        $aStatesList = $oProfileFields->convertValues4Input('#!State');
 
-        $aCountries = array ();
-        foreach ($aCountriesList as $sCode => &$sName) {
+        $aStates = array ();
+        foreach ($aStatesList as $sCode => &$sName) {
             $a = array (
                 'Name' => new xmlrpcval($sName),
                 'Code' => new xmlrpcval($sCode),
             );
-            $aCountries[] = new xmlrpcval($a, 'struct');
+            $aStates[] = new xmlrpcval($a, 'struct');
         }
-        return new xmlrpcval ($aCountries, "array");
+        return new xmlrpcval ($aStates, "array");
     }
 
     public static function getThumbLink ($iId, $sType = 'thumb')
@@ -97,10 +97,10 @@ class BxDolXMLRPCUtil
 
     static function getUserLocation($aProfileInfo)
     {
-        if (!empty($aProfileInfo['Country']) && !empty($aProfileInfo['City']))
-            return _t('_sys_city_country_format', $aProfileInfo['City'], _t($GLOBALS['aPreValues']['Country'][$aProfileInfo['Country']]['LKey']));
-        elseif (!empty($aProfileInfo['Country']))
-            return _t($GLOBALS['aPreValues']['Country'][$aProfileInfo['Country']]['LKey']);
+        if (!empty($aProfileInfo['State']) && !empty($aProfileInfo['City']))
+            return _t('_sys_city_state_format', $aProfileInfo['City'], _t($GLOBALS['aPreValues']['State'][$aProfileInfo['State']]['LKey']));
+        elseif (!empty($aProfileInfo['State']))
+            return _t($GLOBALS['aPreValues']['State'][$aProfileInfo['State']]['LKey']);
         else
             return '';
     }
@@ -120,7 +120,7 @@ class BxDolXMLRPCUtil
         $aRet['thumb'] = new xmlrpcval(BxDolXMLRPCUtil::getThumbLink($iId));
         $aRet['sex'] = new xmlrpcval($aSexSql['Sex']);
         $aRet['age'] = new xmlrpcval(age($aSexSql['DateOfBirth']));
-        $aRet['country'] = new xmlrpcval(_t($GLOBALS['aPreValues']['Country'][$aSexSql['Country']]['LKey']));
+        $aRet['state'] = new xmlrpcval(_t($GLOBALS['aPreValues']['State'][$aSexSql['State']]['LKey']));
         $aRet['city'] = new xmlrpcval($aSexSql['City']);
         $aRet['status'] = new xmlrpcval($aSexSql['UserStatusMessage']);
 
@@ -161,7 +161,7 @@ class BxDolXMLRPCUtil
                'Nick' => new xmlrpcval($a['NickName']),
                'Sex' => new xmlrpcval($a['Sex']),
                'Age' => new xmlrpcval(age($a['DateOfBirth'])),
-               'Country' => new xmlrpcval(_t($GLOBALS['aPreValues']['Country'][$a['Country']]['LKey'])),
+               'State' => new xmlrpcval(_t($GLOBALS['aPreValues']['State'][$a['State']]['LKey'])),
                'City' => new xmlrpcval($a['City']),
                'CountPhotos' => new xmlrpcval($oBxDolXMLRPCMedia->_getMediaCount('photo', $iId, $iIdViewer)),
                'CountVideos' => new xmlrpcval($oBxDolXMLRPCMedia->_getMediaCount('video', $iId, $iIdViewer)),

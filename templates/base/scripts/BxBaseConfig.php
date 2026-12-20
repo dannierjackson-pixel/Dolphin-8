@@ -43,8 +43,6 @@ class BxBaseConfig
     var $sPaginateLinkInactiveTmpl = '<div class="paginate_page active bx-def-border bx-def-round-corners"><span>__lnk_content__</span></div>';
     var $sPaginateSortingTmpl = '<div class="ordered_block_select paginate_sorting"><span>__title__</span>&nbsp;<div class="input_wrapper input_wrapper_select bx-def-margin-sec-left clearfix"><select class="form_input_select bx-def-font-inputs" __on_click__>__content__</select></div></div>';
 
-    var $bForceSortCountries = true;
-
     function __construct($site)
     {
         $this -> bAnonymousMode = getParam('anon_mode');

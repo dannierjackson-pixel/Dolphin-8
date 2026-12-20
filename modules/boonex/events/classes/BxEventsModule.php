@@ -224,7 +224,7 @@ class BxEventsModule extends BxDolTwigModule
     {
         return array(
             'EventName'       => $aDataEntry['Title'],
-            'EventLocation'   => _t($GLOBALS['aPreValues']['Country'][$aDataEntry['Country']]['LKey']) . (trim($aDataEntry['City']) ? ', ' . $aDataEntry['City'] : '') . ', ' . $aDataEntry['Place'],
+            'EventLocation'   => (!empty($aDataEntry['State']) && isset($GLOBALS['aPreValues']['State'][$aDataEntry['State']]['LKey']) ? _t($GLOBALS['aPreValues']['State'][$aDataEntry['State']]['LKey']) : '') . (trim($aDataEntry['City']) ? ', ' . $aDataEntry['City'] : '') . ', ' . $aDataEntry['Place'],
             'EventStart'      => getLocaleDate($aDataEntry['EventStart'], BX_DOL_LOCALE_DATE),
             'EventUrl'        => BX_DOL_URL_ROOT . $this->_oConfig->getBaseUri() . 'view/' . $aDataEntry['EntryUri'],
             'InviterUrl'      => $aInviter ? getProfileLink($aInviter['ID']) : 'javascript:void(0);',
@@ -238,7 +238,7 @@ class BxEventsModule extends BxDolTwigModule
         parent::_actionCalendar($iYear, $iMonth, _t('_bx_events_calendar'));
     }
 
-    function actionSearch($sKeyword = '', $sCountry = '')
+    function actionSearch($sKeyword = '', $sState = '')
     {
         if (!$this->isAllowedSearch()) {
             $this->_oTemplate->displayAccessDenied();
@@ -251,16 +251,16 @@ class BxEventsModule extends BxDolTwigModule
         if ($sKeyword) {
             $_GET['Keyword'] = $sKeyword;
         }
-        if ($sCountry) {
-            $_GET['Country'] = explode(',', $sCountry);
+        if ($sState) {
+            $_GET['State'] = explode(',', $sState);
         }
 
-        if (is_array($_GET['Country']) && 1 == count($_GET['Country']) && !$_GET['Country'][0]) {
-            unset($_GET['Country']);
-            unset($sCountry);
+        if (is_array($_GET['State']) && 1 == count($_GET['State']) && !$_GET['State'][0]) {
+            unset($_GET['State']);
+            unset($sState);
         }
 
-        if ($sCountry || $sKeyword) {
+        if ($sState || $sKeyword) {
             $_GET['submit_form'] = 1;
         }
 
@@ -271,7 +271,7 @@ class BxEventsModule extends BxDolTwigModule
         if ($oForm->isSubmittedAndValid()) {
 
             bx_events_import('SearchResult');
-            $o = new BxEventsSearchResult('search', $oForm->getCleanValue('Keyword'), $oForm->getCleanValue('Country'));
+            $o = new BxEventsSearchResult('search', $oForm->getCleanValue('Keyword'), $oForm->getCleanValue('State'));
 
             if ($o->isError) {
                 $this->_oTemplate->displayPageNotFound();
@@ -634,9 +634,8 @@ class BxEventsModule extends BxDolTwigModule
                 'join_table'         => 'bx_events_main',
                 'join_where'         => $this->_getJoinWhereForWMap(),
                 'join_field_id'      => 'ID',
-                'join_field_country' => 'Country',
                 'join_field_city'    => 'City',
-                'join_field_state'   => '',
+                'join_field_state'   => 'State',
                 'join_field_zip'     => '',
                 'join_field_address' => 'Place',
                 'join_field_title'   => 'Title',
@@ -1155,15 +1154,14 @@ class BxEventsModule extends BxDolTwigModule
         return $this->_oTemplate->filterDateUTC($aEvent['EventStart']);
     }
 
-    function _formatLocation(&$aEvent, $isCountryLink = false, $isFlag = false)
+    function _formatLocation(&$aEvent, $isStateLink = false, $isFlag = false)
     {
-        $sFlag    = $isFlag ? ' ' . genFlag($aEvent['Country']) : '';
-        $sCountry = _t($GLOBALS['aPreValues']['Country'][$aEvent['Country']]['LKey']);
-        if ($isCountryLink) {
-            $sCountry = '<a href="' . $this->_oConfig->getBaseUri() . 'browse/country/' . strtolower($aEvent['Country']) . '">' . $sCountry . '</a>';
+        $sState = (!empty($aEvent['State']) && isset($GLOBALS['aPreValues']['State'][$aEvent['State']]['LKey'])) ? _t($GLOBALS['aPreValues']['State'][$aEvent['State']]['LKey']) : '';
+        if ($isStateLink && $sState) {
+            $sState = '<a href="' . $this->_oConfig->getBaseUri() . 'browse/state/' . strtolower($aEvent['State']) . '">' . $sState . '</a>';
         }
 
-        return (trim($aEvent['Place']) ? $aEvent['Place'] . ', ' : '') . (trim($aEvent['City']) ? $aEvent['City'] . ', ' : '') . $sCountry . $sFlag;
+        return (trim($aEvent['Place']) ? $aEvent['Place'] . ', ' : '') . (trim($aEvent['City']) ? $aEvent['City'] . ', ' : '') . $sState;
     }
 
     function _formatSnippetTextForOutline($aEntryData)

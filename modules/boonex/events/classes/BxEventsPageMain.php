@@ -51,7 +51,7 @@ class BxEventsPageMain extends BxDolTwigPageMain
 
             'rating' => $oRating->isEnabled() ? $oRating->getJustVotingElement (true, $aEvent['ID']) : '',
             'participants' => $aEvent['FansCount'],
-            'country_city' => $this->oMain->_formatLocation($aEvent, true, true),
+            'state_city' => $this->oMain->_formatLocation($aEvent, true, true),
             'place' => $aEvent['Place'],
         );
         return $this->oTemplate->parseHtmlByName('main_event', $aVars);

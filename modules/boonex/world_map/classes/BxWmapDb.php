@@ -46,7 +46,7 @@ class BxWmapDb extends BxDolModuleDb
         return $this->query ("UPDATE `" . $this->_sPrefix . "locations` SET `privacy` = '$mixedPrivacy' WHERE `id` = '$iId'");
     }
 
-    function insertLocation ($iId, $sPart, $sTitle, $sUri, $fLat, $fLng, $iMapZoom, $sMapType, $sAddress, $sCity, $sCountry, $mixedPrivacy = BX_WMAP_PRIVACY_DEFAULT, $isFailed = 0)
+    function insertLocation ($iId, $sPart, $sTitle, $sUri, $fLat, $fLng, $iMapZoom, $sMapType, $sAddress, $sCity, $sState, $mixedPrivacy = BX_WMAP_PRIVACY_DEFAULT, $isFailed = 0)
     {
         $sFields = '';
         if ($sAddress)
@@ -55,7 +55,7 @@ class BxWmapDb extends BxDolModuleDb
         if ($sCity)
             $sFields .= ", `city`= '$sCity' ";
 
-        return $this->query ("INSERT INTO `" . $this->_sPrefix . "locations` SET `id` = '$iId', `part` = '$sPart', `lat` = '$fLat', `lng` = '$fLng', `zoom` = '$iMapZoom', `type` = '$sMapType', `country`= '$sCountry', `title`= '$sTitle', `uri`= '$sUri', `ts` = UNIX_TIMESTAMP(), `privacy` = '$mixedPrivacy', `failed` = '$isFailed' $sFields ON DUPLICATE KEY UPDATE `lat` = '$fLat', `lng` = '$fLng', `zoom` = '$iMapZoom', `type` = '$sMapType', `country`= '$sCountry', `ts` = UNIX_TIMESTAMP(), `privacy` = '$mixedPrivacy', `failed` = '$isFailed' $sFields");
+        return $this->query ("INSERT INTO `" . $this->_sPrefix . "locations` SET `id` = '$iId', `part` = '$sPart', `lat` = '$fLat', `lng` = '$fLng', `zoom` = '$iMapZoom', `type` = '$sMapType', `state`= '$sState', `title`= '$sTitle', `uri`= '$sUri', `ts` = UNIX_TIMESTAMP(), `privacy` = '$mixedPrivacy', `failed` = '$isFailed' $sFields ON DUPLICATE KEY UPDATE `lat` = '$fLat', `lng` = '$fLng', `zoom` = '$iMapZoom', `type` = '$sMapType', `state`= '$sState', `ts` = UNIX_TIMESTAMP(), `privacy` = '$mixedPrivacy', `failed` = '$isFailed' $sFields");
     }
 
     function getUndefinedLocations ($iLimit)
@@ -63,8 +63,6 @@ class BxWmapDb extends BxDolModuleDb
         $aRet = array ();
         foreach ($this->_aParts as $sPart => $aPart) {
             $sFields = '';
-            if ($aPart['join_field_country'])
-                $sFields .= ", `p`.`{$aPart['join_field_country']}` AS `country` ";
             if ($aPart['join_field_city'])
                 $sFields .= ", `p`.`{$aPart['join_field_city']}` AS `city` ";
             if ($aPart['join_field_state'])
@@ -96,8 +94,6 @@ class BxWmapDb extends BxDolModuleDb
         $sPart = $aPart['part'];
 
         $sFields = '';
-        if ($aPart['join_field_country'])
-            $sFields .= ", `p`.`{$aPart['join_field_country']}` AS `country` ";
         if ($aPart['join_field_city'])
             $sFields .= ", `p`.`{$aPart['join_field_city']}` AS `city` ";
         if ($aPart['join_field_state'])
@@ -135,7 +131,7 @@ class BxWmapDb extends BxDolModuleDb
 
     function getLocationById($sPart, $iProfileId)
     {
-        return $this->getRow("SELECT `m`.`id`, `m`.`part`, `m`.`lat`, `m`.`lng`, `m`.`zoom`, `m`.`type`, `m`.`address`, `m`.`country`, `m`.`allow_view_location_to` 
+        return $this->getRow("SELECT `m`.`id`, `m`.`part`, `m`.`lat`, `m`.`lng`, `m`.`zoom`, `m`.`type`, `m`.`address`, `m`.`state`, `m`.`allow_view_location_to` 
                FROM `" . $this->_sPrefix . "locations` AS `m` WHERE `m`.`failed` = 0 AND `p`.`Status` = 'Active' 
                AND `m`.`id` = ? AND `m`.`part` = ? LIMIT 1", [$iProfileId, $sPart]); // INNER JOIN to profiles was removed here
     }

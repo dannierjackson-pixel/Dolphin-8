@@ -24,7 +24,7 @@ class BxZIPModule extends BxDolModule
      * which needs no key and no account. The distance search then uses the
      * locations that the World Map module keeps.
      */
-    function serviceGetSqlParts ($mixedCountry, $sZip, $sMetric, $iDistance, &$sJoin, &$aWhere)
+    function serviceGetSqlParts ($sStateCode, $sZip, $sMetric, $iDistance, &$sJoin, &$aWhere)
     {
         if (!getParam('bx_zip_enabled'))
             return false;
@@ -35,11 +35,6 @@ class BxZIPModule extends BxDolModule
         $sZip = process_db_input(strtoupper(trim($sZip)), BX_TAGS_STRIP);
         $sMetric = process_db_input($sMetric, BX_TAGS_STRIP);
         $iDistance = (int)$iDistance;
-        if (is_array($mixedCountry)) {
-            $sCountry = process_db_input($mixedCountry[0], BX_TAGS_STRIP);
-        } else {
-            $sCountry = process_db_input($mixedCountry, BX_TAGS_STRIP);
-        }
 
         do {
             if (!$this->_oDb->isModule('wmap')) {
@@ -47,7 +42,7 @@ class BxZIPModule extends BxDolModule
                 break;
             }
 
-            if (!$sZip || !$sCountry) {
+            if (!$sZip) {
                 $this->_setError(_t('_No zip codes found'));
                 break;
             }
@@ -57,8 +52,7 @@ class BxZIPModule extends BxDolModule
                 $iDistance *= 0.62;
             $iDistance = max(1, $iDistance);
 
-            $sAddress = $sZip . ' ' . $this->_getCountryName($sCountry);
-            if (!$this->_geocode($sAddress, $fLat, $fLng, $sCountry)) {
+            if (!$this->_geocode($sZip . ', USA', $fLat, $fLng)) {
                 $this->_setError(_t('_No zip codes found'));
                 break;
             }
@@ -68,8 +62,7 @@ class BxZIPModule extends BxDolModule
 
             $oRadius = new RadiusAssistant($fLat, $fLng, $iDistance);
 
-            $sWhere = " `Profiles`.`Country` = '$sCountry' AND `bx_wmap_locations`.`country` = '$sCountry'"
-                . " AND `bx_wmap_locations`.`failed` = 0"
+            $sWhere = " `bx_wmap_locations`.`failed` = 0"
                 . " AND `bx_wmap_locations`.`lat` >= " . $oRadius->MinLatitude()
                 . " AND `bx_wmap_locations`.`lat` <= " . $oRadius->MaxLatitude()
                 . " AND `bx_wmap_locations`.`lng` >= " . $oRadius->MinLongitude()
@@ -81,7 +74,7 @@ class BxZIPModule extends BxDolModule
             $aWhere[] = ' 0 ';
         } else {
             foreach ($aWhere as $k => $v)
-                if (preg_match('/`zip`/', $v) || preg_match('/`Country`/', $v))
+                if (preg_match('/`zip`/', $v))
                     unset($aWhere[$k]);
             $aWhere[] = $sWhere ? $sWhere : ' 0 ';
         }
@@ -139,29 +132,13 @@ class BxZIPModule extends BxDolModule
     }
 
     /**
-     * English name of a country code, for the geocoder.
-     */
-    function _getCountryName($sCountry)
-    {
-        if (!empty($GLOBALS['aPreValues']['Country'][$sCountry]['LKey'])) {
-            $sName = _t($GLOBALS['aPreValues']['Country'][$sCountry]['LKey']);
-            if ($sName && 0 !== strpos($sName, '_'))
-                return $sName;
-            return str_replace('_', ' ', $GLOBALS['aPreValues']['Country'][$sCountry]['LKey']);
-        }
-
-        return $sCountry;
-    }
-
-    /**
      * Find a point for an address. Uses the free OpenStreetMap geocoder.
      */
-    function _geocode($sAddress, &$fLat, &$fLng, $sCountryCode)
+    function _geocode($sAddress, &$fLat, &$fLng)
     {
         // Build the address here: the site helper does not encode spaces.
         $sUrl = 'https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1'
-            . '&q=' . rawurlencode($sAddress)
-            . '&countrycodes=' . rawurlencode(strtolower($sCountryCode));
+            . '&q=' . rawurlencode($sAddress);
 
         $s = bx_file_get_contents($sUrl, array(), 'get', array(
             'User-Agent: Dolphin-8 ZIP Code Search (' . BX_DOL_URL_ROOT . ')',

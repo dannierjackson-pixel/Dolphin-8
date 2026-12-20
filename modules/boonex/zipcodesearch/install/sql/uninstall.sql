@@ -1,8 +1,4 @@
 
--- drop table
-DROP TABLE IF EXISTS `bx_zip_countries_geonames`;
-DROP TABLE IF EXISTS `bx_zip_countries_google`;
-
 -- permalink
 DELETE FROM `sys_permalinks` WHERE `standard` = 'modules/?r=zipcodesearch/';
 

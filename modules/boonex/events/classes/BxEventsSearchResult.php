@@ -14,7 +14,7 @@ class BxEventsSearchResult extends BxDolTwigSearchResult
         'name' => 'bx_events',
         'title' => '_bx_events_caption_browse',
         'table' => 'bx_events_main',
-        'ownFields' => array('ID', 'Title', 'EntryUri', 'Country', 'City', 'Place', 'EventStart', 'EventEnd', 'ResponsibleID', 'PrimPhoto', 'FansCount', 'Rate', 'Description'),
+        'ownFields' => array('ID', 'Title', 'EntryUri', 'State', 'City', 'Place', 'EventStart', 'EventEnd', 'ResponsibleID', 'PrimPhoto', 'FansCount', 'Rate', 'Description'),
         'searchFields' => array('Title', 'Description', 'City', 'Place', 'Tags', 'Categories'),
         'join' => array(
             'profile' => array(
@@ -31,7 +31,7 @@ class BxEventsSearchResult extends BxDolTwigSearchResult
             'tag' => array('value' => '', 'field' => 'Tags', 'operator' => 'against'),
             'category' => array('value' => '', 'field' => 'Category', 'operator' => '=', 'table' => 'sys_categories'),
             'category_type' => array('value' => '', 'field' => 'Type', 'operator' => '=', 'table' => 'sys_categories'),
-            'country' => array('value' => '', 'field' => 'Country', 'operator' => '='),
+            'state' => array('value' => '', 'field' => 'State', 'operator' => '='),
             'public' => array('value' => '', 'field' => 'allow_view_event_to', 'operator' => '='),
         ),
         'paginate' => array('perPage' => 14, 'page' => 1, 'totalNum' => 0, 'totalPages' => 1),
@@ -81,9 +81,9 @@ class BxEventsSearchResult extends BxDolTwigSearchResult
 
                 if ($sValue2)
                     if (is_array($sValue2)) {
-                        $this->aCurrent['restriction']['country'] = array('value' => $sValue2, 'field' => 'Country', 'operator' => 'in');
+                        $this->aCurrent['restriction']['state'] = array('value' => $sValue2, 'field' => 'State', 'operator' => 'in');
                     } else {
-                        $this->aCurrent['restriction']['country']['value'] = $sValue2;
+                        $this->aCurrent['restriction']['state']['value'] = $sValue2;
                     }
 
                 $sValue = $GLOBALS['MySQL']->unescape($sValue);
@@ -195,7 +195,7 @@ class BxEventsSearchResult extends BxDolTwigSearchResult
                 $this->aCurrent['title'] = _t('_bx_events_caption_browse_by_'.$sMode, $sValue);
                 break;
 
-            case 'country':
+            case 'state':
                 $this->aCurrent['restriction'][$sMode]['value'] = $sValue;
                 $this->sBrowseUrl = "browse/$sMode/$sValue";
                 $this->aCurrent['title'] = _t('_bx_events_caption_browse_by_'.$sMode, $sValue);
@@ -337,7 +337,7 @@ class BxEventsSearchResult extends BxDolTwigSearchResult
             'EntryUri' => 'EntryUri',
             'EventStart' => 'EventStart',
             'Place' => 'Place',
-            'Country' => 'Country',
+            'State' => 'State',
             'City' => 'City',
             'ResponsibleID' => 'ResponsibleID',
             'NickName' => 'NickName',

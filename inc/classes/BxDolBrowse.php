@@ -20,8 +20,8 @@
         // consit all Sex ranges ;
         var $aSexRange;
 
-        // consit all Sex ranges ;
-        var $aCountryRange;
+        // consit all State ranges ;
+        var $aStateRange;
 
         // consist true value if isset permalink mode ;
         var $bPermalinkMode;
@@ -72,10 +72,10 @@
                 $this -> aSexRange[$sKey] = 0;
             }
 
-            // fill country array ;
-            ksort($aPreValues['Country'], SORT_STRING);
-            foreach( $aPreValues['Country'] AS $sKey => $aItems ) {
-                $this -> aCountryRange[$sKey] = 0;
+            // fill state array ;
+            $aStateValues = (isset($aPreValues['State']) && is_array($aPreValues['State'])) ? $aPreValues['State'] : array();
+            foreach( $aStateValues AS $sKey => $aItems ) {
+                $this -> aStateRange[$sKey] = 0;
             }
 
             if($sPageName) {
@@ -141,46 +141,46 @@
         }
 
         /**
-         * @description : function will return count of mens into counries;
+         * @description : function will return count of members in states;
          * @param 		: $PrimaryQuery (string) - additional sql query;
-         * @return 		: Array with `countries` list;
+         * @return 		: Array with `states` list;
         */
 
-        function getCountriesCount( $PrimaryQuery )
+        function getStatesCount( $PrimaryQuery )
         {
-            $aCountryArray = null;
+            $aStateArray = null;
 
-            foreach( $this -> aCountryRange AS $sKey => $sValue ) {
+            foreach( $this -> aStateRange AS $sKey => $sValue ) {
                 $sKey = process_db_input($sKey, BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION);
-                $sWhereParam = " AND `Country` = '{$sKey}' ";
+                $sWhereParam = " AND `State` = '{$sKey}' ";
                 $iCount = db_value( $PrimaryQuery . $sWhereParam );
 
                 if ( $iCount )
-                    $aCountryArray[$sKey] = $iCount;
+                    $aStateArray[$sKey] = $iCount;
             }
 
-            return $aCountryArray;
+            return $aStateArray;
         }
 
         /**
          * @description : function will generate array with all global statistics ;
          * @param 		: $sSex (string) human's sex ;
          * @param 		: $sAge (string) human's age range (possibility format - '15-60' ) ;
-         * @param 		: $sCountry (string) human's country ( use ISO2 format ) ;
+         * @param 		: $sState (string) human's state code ;
          * @param 		: $sPhoto (string) if isset user's primary photo;
          * @param 		: $sOnline (string) if user online ;
          * @param 		: $sType (string) set specific type of member information ;
          * @return 		: array ;
         */
 
-        function _getGlobalStatistics( $sSex = '', $sAge = '', $sCountry = ''
+        function _getGlobalStatistics( $sSex = '', $sAge = '', $sState = ''
             , $sPhoto = '', $sOnline = '', $sType = '' ) {
 
             $sCurrentKey = ( $this -> sKeyName )
                 ? $this -> sKeyName
                 : 'public';
 
-            $aSexArray = $aAgeArray = $aCountryArray = array();
+            $aSexArray = $aAgeArray = $aStateArray = array();
 
             // collect the SQL queries ;
 
@@ -189,8 +189,8 @@
                 ? " AND `Sex` = '{$sSex}' "
                 : null;
 
-            $sWhereParam .= ( $sCountry )
-                ? " AND `Country` = '{$sCountry}' "
+            $sWhereParam .= ( $sState )
+                ? " AND `State` = '{$sState}' "
                 : null;
 
             if ( $sAge ) {
@@ -240,8 +240,8 @@
                     $this -> aMembersInfo[$sCurrentKey]['sex']= $this -> getSexCount($sQuery);
                 }
 
-                if ( !$sCountry ) {
-                    $this -> aMembersInfo[$sCurrentKey]['country'] = $this -> getCountriesCount($sQuery);
+                if ( !$sState ) {
+                    $this -> aMembersInfo[$sCurrentKey]['state'] = $this -> getStatesCount($sQuery);
                 }
 
                 if ( !$sAge ) {
@@ -250,7 +250,7 @@
 
                 // online param must be non cacheble ( write into cache ) ;
 
-                if ( !$sAge or !$sCountry or !$sSex ) {
+                if ( !$sAge or !$sState or !$sSex ) {
                     // online param must be non cacheble ( write into cache ) ;
 
                     if ( !$sOnline ) {
@@ -295,17 +295,17 @@
                             return $this -> aMembersInfo[$sBackKey]['age'];
                         }
                     break;
-                    case 'country' :
-                        if ( !isset($this -> aMembersInfo[$sBackKey]['country']) ) {
-                            $aCountryArray[$sBackKey]['country'] = $this -> getCountriesCount($sQuery);
+                    case 'state' :
+                        if ( !isset($this -> aMembersInfo[$sBackKey]['state']) ) {
+                            $aStateArray[$sBackKey]['state'] = $this -> getStatesCount($sQuery);
 
                             if ( !$sOnline ) {
-                                $this -> writeCache($aCountryArray);
+                                $this -> writeCache($aStateArray);
                             }
 
-                            return $aCountryArray[$sBackKey]['country'];
+                            return $aStateArray[$sBackKey]['state'];
                         } else {
-                            return $this -> aMembersInfo[$sBackKey]['country'];
+                            return $this -> aMembersInfo[$sBackKey]['state'];
                         }
                     break;
                 }

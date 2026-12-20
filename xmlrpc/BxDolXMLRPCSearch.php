@@ -8,19 +8,19 @@
 
 class BxDolXMLRPCSearch
 {
-    static function getSearchResultsLocation($sUser, $sPwd, $sLang, $sCountryCode, $sCity, $isOnlineOnly, $isWithPhotosOnly, $iStart, $iPP)
+    static function getSearchResultsLocation($sUser, $sPwd, $sLang, $sStateCode, $sCity, $isOnlineOnly, $isWithPhotosOnly, $iStart, $iPP)
     {
         if (!($iId = BxDolXMLRPCUtil::checkLogin ($sUser, $sPwd)))
             return new xmlrpcresp(new xmlrpcval(array('error' => new xmlrpcval(1,"int")), "struct"));
 
         BxDolXMLRPCUtil::setLanguage ($sLang);
 
-        $sCountryCode = process_db_input ($sCountryCode, BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION);
+        $sStateCode = process_db_input ($sStateCode, BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION);
         $sCity = process_db_input ($sCity, BX_TAGS_NO_ACTION, BX_SLASHES_NO_ACTION);
 
         $sWhere = '';
-        if ($sCountryCode)
-            $sWhere .= " AND `Country`= '$sCountryCode' ";
+        if ($sStateCode)
+            $sWhere .= " AND `State`= '$sStateCode' ";
         if ($sCity)
             $sWhere .= " AND `City`LIKE '$sCity' ";
         if ($isWithPhotosOnly)

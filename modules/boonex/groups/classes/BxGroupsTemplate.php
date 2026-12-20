@@ -47,7 +47,7 @@ class BxGroupsTemplate extends BxDolTwigTemplate
             'group_title' => $aData['title'],
             'created' => defineTimeInterval($aData['created']),
             'fans_count' => $aData['fans_count'],
-            'country_city' => $this->_oMain->_formatLocation($aData),
+            'state_city' => $this->_oMain->_formatLocation($aData),
             'snippet_text' => $this->_oMain->_formatSnippetText($aData),
             'bx_if:full' => array (
                 'condition' => !$isShort,
@@ -83,8 +83,10 @@ class BxGroupsTemplate extends BxDolTwigTemplate
             $sRet .= '<tr><td class="bx_groups_field_name bx-def-font-grayed bx-def-padding-sec-right" valign="top">' . $a['caption'] . '</td><td class="bx_groups_field_value">';
             if (is_string($a['display']) && is_callable(array($this, $a['display'])))
                 $sRet .= call_user_func_array(array($this, $a['display']), array($aDataEntry[$k]));
-            else if (0 === strcasecmp($k, 'country'))
-                $sRet .= _t($GLOBALS['aPreValues']['Country'][$aDataEntry[$k]]['LKey']);
+            else if (0 === strcasecmp($k, 'state')) {
+                $sStateKey = $aDataEntry[$k];
+                $sRet .= (!empty($sStateKey) && isset($GLOBALS['aPreValues']['State'][$sStateKey]['LKey'])) ? _t($GLOBALS['aPreValues']['State'][$sStateKey]['LKey']) : '';
+            }
             else
                 $sRet .= $aDataEntry[$k];
             $sRet .= '</td></tr>';

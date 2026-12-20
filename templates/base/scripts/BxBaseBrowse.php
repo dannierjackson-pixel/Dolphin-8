@@ -36,7 +36,7 @@ class BxBaseBrowse extends BxDolBrowse
      * @param : $aFilteredSettings (array) ;
      *                     :     sex (string) - set filter by sex,
      *                     :     age (string) - set filter by age,
-     *                     :     country (string) - set filter by country,
+     *                     :     state (string) - set filter by state,
      *                     :     photos_only (string) - set filter 'with photo only',
      *                     :     online_only (string) - set filter 'online only',
      * @param : $aDisplaySettings (array) ;
@@ -57,14 +57,14 @@ class BxBaseBrowse extends BxDolBrowse
         if ( isset($aFilteredSettings['age']) and $aFilteredSettings['age'] == 'all' )
             $aFilteredSettings['age'] = null;
 
-        if ( isset($aFilteredSettings['country']) and $aFilteredSettings['country'] == 'all' )
-            $aFilteredSettings['country'] = null;
+        if ( isset($aFilteredSettings['state']) and $aFilteredSettings['state'] == 'all' )
+            $aFilteredSettings['state'] = null;
 
         $this -> aParameters = array
         (
             'sex'         => process_db_input($aFilteredSettings['sex'], BX_TAGS_STRIP),
             'age'         => process_db_input($aFilteredSettings['age'], BX_TAGS_STRIP),
-            'country'     => process_db_input($aFilteredSettings['country'], BX_TAGS_STRIP),
+            'state'     => process_db_input($aFilteredSettings['state'], BX_TAGS_STRIP),
         );
 
         $this -> aAdditionalParameters = array
@@ -79,7 +79,7 @@ class BxBaseBrowse extends BxDolBrowse
         $this -> sKeyName .= ($this -> aParameters['sex']) ? $this -> aParameters['sex'] . '|' : '';
         $this -> sKeyName .= ($this -> aParameters['age']) ? $this -> aParameters['age'] . '|' : '';
 
-        $this -> sKeyName .= ($this -> aParameters['country']) ? $this -> aParameters['country'] . '|' : '';
+        $this -> sKeyName .= ($this -> aParameters['state']) ? $this -> aParameters['state'] . '|' : '';
 
         $this -> sKeyName .= ($this -> aAdditionalParameters['photos_only']) ? 'photo|'    : '';
         $this -> sKeyName .= ($this -> aAdditionalParameters['online_only']) ? 'online|' : '';
@@ -94,7 +94,7 @@ class BxBaseBrowse extends BxDolBrowse
         (
             $this -> aParameters['sex'],
             $this -> aParameters['age'],
-            $this -> aParameters['country'],
+            $this -> aParameters['state'],
             $aFilteredSettings['photos_only'],
             $aFilteredSettings['online_only']
         );
@@ -147,12 +147,12 @@ class BxBaseBrowse extends BxDolBrowse
     {
         // lang keys ;
         $sAgeCaption      = _t( '_By Age' );
-        $sCountryCaption  = _t( '_By Country' );
+        $sStateCaption  = _t( '_By State' );
 
         // init some variables ;
 
         $sAgeSection      = '';
-        $sCountrySection  = '';
+        $sStateSection  = '';
 
         $sCurrentKey = ( $this -> sKeyName ) ? $this -> sKeyName : 'public';
 
@@ -191,7 +191,7 @@ class BxBaseBrowse extends BxDolBrowse
                 (
                     $oObject -> aParameters['sex'],
                     null,
-                    $oObject -> aParameters['country'],
+                    $oObject -> aParameters['state'],
                     $oObject -> aAdditionalParameters['photos_only'],
                     $oObject -> aAdditionalParameters['online_only'],
                     'age'
@@ -252,18 +252,17 @@ class BxBaseBrowse extends BxDolBrowse
         }
 
         /**
-         * Function will generate country block ;
+         * Function will generate state block ;
          *
          * @param        : $oObject (object) - link on created object;
          * @param        : $sCurrentKey (string) - key name, need for search into cacje file;
          * @return       : Html presentation data;
         */
-        function _genCountrySection( &$oObject, $sCurrentKey  )
+        function _genStateSection( &$oObject, $sCurrentKey  )
         {
-            global $site;
 
             // init some variables ;
-            $sCountrySection     = '';
+            $sStateSection     = '';
             $sExtendedCss        = '';
             $aCurrentArray       = array();
 
@@ -274,10 +273,10 @@ class BxBaseBrowse extends BxDolBrowse
 
             $iIndex  = 0; // ** need for dividers ;
 
-            if ( isset($oObject -> aMembersInfo[$sCurrentKey]['country']) ) {
-                $aCurrentArray    = &$oObject -> aMembersInfo[$sCurrentKey]['country'];
-            } elseif ( $oObject -> aParameters['country'] ) {
-                // ** if param `Country` was selected;
+            if ( isset($oObject -> aMembersInfo[$sCurrentKey]['state']) ) {
+                $aCurrentArray    = &$oObject -> aMembersInfo[$sCurrentKey]['state'];
+            } elseif ( $oObject -> aParameters['state'] ) {
+                // ** if param `State` was selected;
                 // ** load data again;
 
                 $aCurrentArray = $oObject -> _getGlobalStatistics
@@ -287,12 +286,12 @@ class BxBaseBrowse extends BxDolBrowse
                     null,
                     $oObject -> aAdditionalParameters['photos_only'],
                     $oObject -> aAdditionalParameters['online_only'],
-                    'country'
+                    'state'
                 );
             }
 
             // hide selected block ;
-            if ( $oObject -> aParameters['country'] ) {
+            if ( $oObject -> aParameters['state'] ) {
                 $aCurrentArray['all'] = _t( '_All' );
                 $sExtendedCss = 'hidden_block';
             }
@@ -307,15 +306,14 @@ class BxBaseBrowse extends BxDolBrowse
                         $sValue = ( $sExtendedCss ) ? 0 : $sValue;
 
                     if ( $sKey == 'all' )
-                        $sCountrySection .= $oObject -> genBrowseLink( $sValue, null, $oObject -> genLinkLocation( 'country', $sKey), 'post_featured.png');
+                        $sStateSection .= $oObject -> genBrowseLink( $sValue, null, $oObject -> genLinkLocation( 'state', $sKey), 'post_featured.png');
                     else {
-                        $sCountryName = strtolower($sKey);
-                        $sImagePath = $site['flags'] . $sCountryName . '.gif';
-                        $sCountrySection .= $oObject -> genBrowseLink( $sKey, $sValue, $oObject -> genLinkLocation( 'country', $sCountryName), $sImagePath, false );
+                        $sStateName = isset($GLOBALS['aPreValues']['State'][$sKey]['LKey']) ? _t($GLOBALS['aPreValues']['State'][$sKey]['LKey']) : $sKey;
+                        $sStateSection .= $oObject -> genBrowseLink( $sStateName, $sValue, $oObject -> genLinkLocation( 'state', $sKey), 'post_featured.png');
                     }
 
                     if ( $iDivider )
-                        $sCountrySection  .=
+                        $sStateSection  .=
                         '
                             <div class="clear_both"></div>
                         ';
@@ -323,28 +321,28 @@ class BxBaseBrowse extends BxDolBrowse
                     $iIndex++;
 
                     if ( $iDivider and $iIndex >= 2 and $iArrayCount > 2 and ($iIndex <= $iArrayCount - 1) )
-                        $sCountrySection  .=
+                        $sStateSection  .=
                         '
                             <div class="devider"></div>
                         ';
                 }
             }
 
-            if ( !$sCountrySection )
-                $sCountrySection = MsgBox(_t( '_Empty' ));
+            if ( !$sStateSection )
+                $sStateSection = MsgBox(_t( '_Empty' ));
 
             // fill array with template's keys ;
             $aTemplateKeys = array
             (
-                'section_id'     => 'country_section',
+                'section_id'     => 'state_section',
                 'extended_css'   => $sExtendedCss,
-                'section_data'   => $sCountrySection,
+                'section_data'   => $sStateSection,
             );
 
-            $sCountrySection = $GLOBALS['oSysTemplate'] -> parseHtmlByName( $aUsedTemplates[0], $aTemplateKeys );
+            $sStateSection = $GLOBALS['oSysTemplate'] -> parseHtmlByName( $aUsedTemplates[0], $aTemplateKeys );
 
             // return builded template ;
-            return $sCountrySection;
+            return $sStateSection;
         }
 
         /**
@@ -409,13 +407,13 @@ class BxBaseBrowse extends BxDolBrowse
         }
 
         // gen County section ;
-        $sCountrySection  = _genCountrySection( $this, $sCurrentKey );
-        if ( $sCountrySection ) {
-            $sVisibleParam = ( $this -> aParameters['country'] ) ? false : true;
+        $sStateSection  = _genStateSection( $this, $sCurrentKey );
+        if ( $sStateSection ) {
+            $sVisibleParam = ( $this -> aParameters['state'] ) ? false : true;
 
-            $sCountrySection  =  _genSubDesignBox(
-                _genJsControlBox($sCountryCaption, 'country_section', $sVisibleParam),
-                $sCountrySection
+            $sStateSection  =  _genSubDesignBox(
+                _genJsControlBox($sStateCaption, 'state_section', $sVisibleParam),
+                $sStateSection
              );
         }
 
@@ -431,7 +429,7 @@ class BxBaseBrowse extends BxDolBrowse
             <div class="main_settings bx-def-bc-margin">
                 <div class="devider"></div>
                 ' . $sAgeSection . '
-                ' . $sCountrySection . '
+                ' . $sStateSection . '
             </div>
                 ' . $sJsEventInit . '
         ';
@@ -534,8 +532,8 @@ class BxBaseBrowse extends BxDolBrowse
             }
         }
 
-        $aWhereParam[] = ( $this -> aParameters['country'] )
-            ? '`Profiles`.`Country` = "' . $this -> aParameters['country'] . '"'
+        $aWhereParam[] = ( $this -> aParameters['state'] )
+            ? '`Profiles`.`State` = "' . $this -> aParameters['state'] . '"'
             : null;
 
         if ( $this -> aAdditionalParameters['photos_only'] )
@@ -642,7 +640,7 @@ class BxBaseBrowse extends BxDolBrowse
             $sRequest = BX_DOL_URL_ROOT . 'browse.php?';
 
             // need for additional parameters ;
-            $aGetParams = array('sex', 'age', 'country','photos_only', 'online_only', 'sort', 'mode');
+            $aGetParams = array('sex', 'age', 'state','photos_only', 'online_only', 'sort', 'mode');
             foreach($aGetParams AS $sValue )
                 if ( isset($_GET[$sValue]) ) {
                     $sRequest .= '&' . $sValue . '=' . rawurlencode($_GET[$sValue]);

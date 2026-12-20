@@ -258,8 +258,8 @@ class BxAdsModule extends BxDolModule
 
         $sCategory    = (int)bx_get('FilterCat');
         $sSubCategory = (int)bx_get('FilterSubCat');
-        $sCountry     = process_db_input(bx_get('FilterCountry'), BX_TAGS_STRIP);
-        $sCountry     = (isset($aPreValues['Country'][$sCountry]) == true) ? $sCountry : '';
+        $sState       = process_db_input(bx_get('FilterState'), BX_TAGS_STRIP);
+        $sState       = (isset($aPreValues['State'][$sState]) == true) ? $sState : '';
         $sKeywords    = process_db_input(bx_get('FilterKeywords'), BX_TAGS_STRIP);
 
         $sSubCats = '';
@@ -300,8 +300,8 @@ class BxAdsModule extends BxDolModule
             }
         }
 
-        if ($sCountry != '') {
-            $oTmpAdsSearch->aCurrent['restriction']['country']['value'] = $sCountry;
+        if ($sState != '') {
+            $oTmpAdsSearch->aCurrent['restriction']['state']['value'] = $sState;
         }
 
         if ($sKeywords != '') {
@@ -878,7 +878,7 @@ EOF;
 EOF;
         }
 
-        $sCity         = $sCountry = '';
+        $sCity         = $sState = '';
         $aAllowView    = $this->oPrivacy->getGroupChooser($this->_iVisitorID, 'ads', 'view', array(),
             _t('_bx_ads_privacy_view'));
         $aAllowRate    = $this->oPrivacy->getGroupChooser($this->_iVisitorID, 'ads', 'rate', array(),
@@ -899,7 +899,7 @@ EOF;
             $iSubCategoryID = (int)$aAdUnitInfo['SubID'];
 
             $sCity    = $aAdUnitInfo['City'];
-            $sCountry = $aAdUnitInfo['Country'];
+            $sState = $aAdUnitInfo['State'];
 
             $sScriptHandle = <<<EOF
 <script type="text/javascript">
@@ -951,7 +951,7 @@ EOF;
         $sCustomCategories = $this->_oTemplate->parseHtmlByName('ads_add_categ_form.html', $aVars);
 
         $oProfileFields = new BxDolProfileFields(0);
-        $aCountries     = $oProfileFields->convertValues4Input('#!Country');
+        $aStates        = $oProfileFields->convertValues4Input('#!State');
 
         //adding form
         $aForm = array(
@@ -1031,17 +1031,17 @@ EOF;
                         'pass' => 'XssHtml',
                     ),
                 ),
-                'Country'          => array(
+                'State'            => array(
                     'type'     => 'select',
-                    'name'     => 'Country',
-                    'caption'  => _t('_bx_ads_caption_country'),
-                    'values'   => $aCountries,
-                    'value'    => $sCountry,
+                    'name'     => 'State',
+                    'caption'  => _t('_bx_ads_caption_state'),
+                    'values'   => $aStates,
+                    'value'    => $sState,
                     'required' => true,
                     'checker'  => array(
                         'func'   => 'preg',
                         'params' => array('/^[a-zA-Z]{2}$/'),
-                        'error'  => _t('_bx_ads_err_country'),
+                        'error'  => _t('_bx_ads_err_state'),
                     ),
                     'db'       => array(
                         'pass'   => 'Preg',
@@ -1688,9 +1688,7 @@ EOF;
             new BxDolViews('ads', $iAdvertisementID);
 
             $aNameRet     = getProfileInfo($aSqlResStr['IDProfile']);
-            $sCountryName = $aSqlResStr['Country'];
-            $sCountryPic  = ($sCountryName == '') ? '' : ' <img alt="' . $sCountryName . '" src="' . ($site['flags'] . strtolower($sCountryName)) . '.gif"/>';
-            $sCountryName = _t($aPreValues['Country'][$sCountryName]['LKey']);
+            $sStateName = (!empty($aSqlResStr['State']) && isset($aPreValues['State'][$aSqlResStr['State']]['LKey'])) ? _t($aPreValues['State'][$aSqlResStr['State']]['LKey']) : '';
 
             $sPostedByC      = _t('_bx_ads_Posted_by');
             $sPhoneC         = _t('_Phone');
@@ -1839,11 +1837,11 @@ EOF;
                     'action' => $oAds->sCurrBrowsedFile,
                 ),
                 'inputs'     => array(
-                    'Country' => array(
+                    'State'   => array(
                         'type'    => 'value',
-                        'name'    => 'Country',
-                        'caption' => _t('_Country'),
-                        'value'   => $sCountryName . $sCountryPic,
+                        'name'    => 'State',
+                        'caption' => _t('_State'),
+                        'value'   => $sStateName,
                     ),
                     'City'    => array(
                         'type'    => 'value',
@@ -2053,9 +2051,8 @@ EOF;
                 'join_table'         => 'bx_ads_main',
                 'join_where'         => "AND `p`.`Status` = 'active' AND UNIX_TIMESTAMP() - `p`.`LifeTime`*24*60*60 < `p`.`DateTime`",
                 'join_field_id'      => 'ID',
-                'join_field_country' => 'Country',
                 'join_field_city'    => 'City',
-                'join_field_state'   => '',
+                'join_field_state'   => 'State',
                 'join_field_zip'     => '',
                 'join_field_address' => '',
                 'join_field_title'   => 'Subject',
@@ -2413,7 +2410,7 @@ EOF;
     }
 
     /**
-     * Generate Filter form with ability of searching by Category, Country and keyword (in Subject and Message)
+     * Generate Filter form with ability of searching by Category, State and keyword (in Subject and Message)
      *
      * @return HTML presentation of form
      */
@@ -2430,8 +2427,8 @@ EOF;
 
         $iClassifiedID    = (false !== bx_get('FilterCat') && (int)bx_get('FilterCat') > 0) ? (int)bx_get('FilterCat') : (int)$iClassifiedID;
         $iSubClassifiedID = (false !== bx_get('FilterSubCat') && (int)bx_get('FilterSubCat') > 0) ? (int)bx_get('FilterSubCat') : (int)$iSubClassifiedID;
-        $sCountry         = process_db_input(bx_get('FilterCountry'), BX_TAGS_STRIP);
-        $sCountry         = (isset($aPreValues['Country'][$sCountry]) == true) ? $sCountry : -1;
+        $sState           = process_db_input(bx_get('FilterState'), BX_TAGS_STRIP);
+        $sState           = (isset($aPreValues['State'][$sState]) == true) ? $sState : -1;
 
         $sKeywords = process_db_input(bx_get('FilterKeywords'), BX_TAGS_STRIP);
 
@@ -2448,11 +2445,12 @@ EOF;
             $sClassifiedsOptions .= "<option value=\"{$aSqlResStr['ID']}\"" . (($aSqlResStr['ID'] == $iClassifiedID) ? " selected" : '') . ">{$aSqlResStr['Name']}</option>\n";
         }
 
-        $sCountryOptions = '';
-        $sSelCountry     = $sCountry;
-        foreach ($aPreValues['Country'] as $key => $value) {
-            $sCountrySelected = ($sSelCountry == $key) ? 'selected="selected"' : '';
-            $sCountryOptions .= "<option value=\"{$key}\" " . $sCountrySelected . " >" . _t($value['LKey']) . "</option>";
+        $sStateOptions = '';
+        $sSelState     = $sState;
+        $aStateValues  = (isset($aPreValues['State']) && is_array($aPreValues['State'])) ? $aPreValues['State'] : array();
+        foreach ($aStateValues as $key => $value) {
+            $sStateSelected = ($sSelState == $key) ? 'selected="selected"' : '';
+            $sStateOptions .= "<option value=\"{$key}\" " . $sStateSelected . " >" . _t($value['LKey']) . "</option>";
         }
 
         $sKeywordsStr = ($sKeywords != '') ? $sKeywords : '';
@@ -2499,7 +2497,7 @@ EOF;
 
         $aVariables = array(
             'sCurrBrowsedFile' => $this->sCurrBrowsedFile,
-            'sCountryOptions'  => $sCountryOptions,
+            'sStateOptions'    => $sStateOptions,
             'sCateg'           => $sCateg,
             'sSubCateg'        => $sSubCateg,
             'sKeywordsStr'     => bx_html_attribute($sKeywordsStr),

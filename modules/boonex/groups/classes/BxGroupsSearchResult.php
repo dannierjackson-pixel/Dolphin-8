@@ -14,7 +14,7 @@ class BxGroupsSearchResult extends BxDolTwigSearchResult
         'name' => 'bx_groups',
         'title' => '_bx_groups_page_title_browse',
         'table' => 'bx_groups_main',
-        'ownFields' => array('id', 'title', 'uri', 'created', 'author_id', 'thumb', 'rate', 'fans_count', 'country', 'city', 'desc'),
+        'ownFields' => array('id', 'title', 'uri', 'created', 'author_id', 'thumb', 'rate', 'fans_count', 'state', 'city', 'desc'),
         'searchFields' => array('title', 'desc', 'tags', 'categories'),
         'join' => array(
             'profile' => array(

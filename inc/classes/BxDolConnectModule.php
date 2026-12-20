@@ -254,7 +254,6 @@ class BxDolConnectModule extends BxDolModule
      */
     function _createProfileRaw($aProfileInfo, $sAlternativeName = '', $isAutoFriends = true, $isSetLoggedIn = true)
     {
-        $sCountry = '';
         $sCity = '';
 
         // join by invite only

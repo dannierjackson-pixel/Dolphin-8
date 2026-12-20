@@ -75,7 +75,7 @@ class BxGroupsFormAdd extends BxDolFormMedia
         $oCategories = new BxDolCategories();
 
         $oProfileFields = new BxDolProfileFields(0);
-        $aCountries = $oProfileFields->convertValues4Input('#!Country');
+        $aStates = $oProfileFields->convertValues4Input('#!State');
 
         // generate templates for custom form's elements
         $aCustomMediaTemplates = $this->generateCustomMediaTemplates ($oMain->_iProfileId, $iEntryId, $iThumb);
@@ -190,11 +190,11 @@ class BxGroupsFormAdd extends BxDolFormMedia
                         'pass' => 'XssHtml',
                     ),
                 ),
-                'country' => array(
+                'state' => array(
                     'type' => 'select',
-                    'name' => 'country',
-                    'caption' => _t('_bx_groups_form_caption_country'),
-                    'values' => $aCountries,
+                    'name' => 'state',
+                    'caption' => _t('_bx_groups_form_caption_state'),
+                    'values' => $aStates,
                     'required' => false,
                     'db' => array (
                         'pass' => 'Preg',
