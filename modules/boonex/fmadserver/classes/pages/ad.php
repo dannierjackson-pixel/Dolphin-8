@@ -59,6 +59,7 @@ if ($ad['status'] === 'pending') {
 $adType   = ($ad['ad_type'] ?? 'image') === 'video' ? 'video' : 'image';
 $imageUrl = $adType === 'image' ? fmads_image_url($ad['image_path']) : '';
 $videoUrl = $adType === 'video' ? fmads_upload_url_for($ad['video_path']) : '';
+$dailyStats = fmads_ad_daily_stats($pdo, (int)$ad['id'], 14);
 
 $pageTitle  = 'Ad: ' . (string)$ad['name'];
 $activePage = 'ads.php';
@@ -158,6 +159,13 @@ fmads_page_start();
             <dd><?= fmads_h($ad['updated_at']) ?></dd>
         </dl>
     </div>
+
+    <h2>Daily stats</h2>
+    <p class="note">Impressions and clicks for each of the last 14 days.
+        Hover a bar to see the day and the count.</p>
+    <?= fmads_daily_chart_html($dailyStats, 'impressions', 'Impressions per day', 'impressions') ?>
+    <?= fmads_daily_chart_html($dailyStats, 'clicks', 'Clicks per day', 'clicks') ?>
+    <p><a href="<?= fmads_h(fmads_url('exportAdStats', array('id' => (int)$ad['id']))) ?>">Download all daily stats as CSV</a></p>
 
     <h2>Actions</h2>
 

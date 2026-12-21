@@ -12,6 +12,9 @@ $user = fmads_require_login($pdo);
 
 $allowedZones = fmads_zones();
 $imageZones = array_values(array_filter($allowedZones, function ($z) { return $z !== 'video'; }));
+$pricing = fmads_pricing($pdo);
+$isBrandPro = fmads_is_brand_pro_user($pdo, $user);
+$brandProText = fmads_brand_pro_benefit_text($pricing, $isBrandPro);
 
 $error = '';
 $name = '';
@@ -117,7 +120,13 @@ $pageUser   = $user;
 fmads_page_start();
 ?>
     <h1>Create an ad</h1>
-    <p class="note"><?= fmads_h(fmads_pricing_summary(fmads_pricing($pdo))) ?></p>
+    <p class="note"><?= fmads_h(fmads_pricing_summary($pricing, $isBrandPro)) ?></p>
+    <?php if ($brandProText !== '' && !$isBrandPro): ?>
+        <p class="note"><?= fmads_h($brandProText) ?>
+            <a href="<?= fmads_h(fmads_brand_pro_link()) ?>">See Brand Pro membership</a>.</p>
+    <?php elseif ($brandProText !== ''): ?>
+        <p class="ok"><?= fmads_h($brandProText) ?></p>
+    <?php endif; ?>
 
     <?php if ($error !== ''): ?>
         <p class="err"><?= fmads_h($error) ?></p>

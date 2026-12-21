@@ -83,6 +83,49 @@ class BxPagesModule extends BxDolModule
     }
 
     /**
+     * Plain box with the Brand Pro ad benefit and a link to the ad server.
+     */
+    function _brandProAdBenefitHtml()
+    {
+        try {
+            $aRows = $this->_oDb->getAll(
+                "SELECT `setting_key`, `setting_value`
+                 FROM `bx_fmadserver_settings`
+                 WHERE `setting_key` IN ('brand_pro_discount_percent', 'brand_pro_monthly_credit_cents')"
+            );
+        } catch (Throwable $e) {
+            return '';
+        }
+
+        $iDiscount = 0;
+        $iCredit = 0;
+        foreach ($aRows as $aRow) {
+            $sKey = (string)$aRow['setting_key'];
+            if (!ctype_digit((string)$aRow['setting_value']))
+                continue;
+            if ($sKey === 'brand_pro_discount_percent')
+                $iDiscount = (int)$aRow['setting_value'];
+            elseif ($sKey === 'brand_pro_monthly_credit_cents')
+                $iCredit = (int)$aRow['setting_value'];
+        }
+
+        $aParts = array();
+        if ($iDiscount > 0 && $iDiscount <= 100)
+            $aParts[] = $iDiscount . '% off all ad prices';
+        if ($iCredit > 0)
+            $aParts[] = '$' . number_format($iCredit / 100, 2) . ' free ad credit each month';
+        if ($aParts === array())
+            return '';
+
+        return '<div class="bx-pages-brandpro-ads">'
+            . '<h3>' . _t('_bx_pages_brand_pro_ads_title') . '</h3>'
+            . '<p>' . htmlspecialchars_adv(_t('_bx_pages_brand_pro_ads_desc', implode(' and ', $aParts))) . '</p>'
+            . '<p><a class="bx-btn bx-btn-small" href="' . BX_DOL_URL_ROOT . 'modules/?r=fmadserver/dashboard">'
+            . _t('_bx_pages_brand_pro_ads_link') . '</a></p>'
+            . '</div>';
+    }
+
+    /**
      * Show Brand Pro analytics for the pages of the logged in member.
      */
     function actionAnalytics()
@@ -139,6 +182,10 @@ class BxPagesModule extends BxDolModule
                 . '<th>' . _t('_bx_pages_analytics_posts') . '</th>'
                 . '</tr></thead><tbody>' . $sRows . '</tbody></table>';
         }
+
+        $sAdBenefit = $this->_brandProAdBenefitHtml();
+        if ($sAdBenefit !== '')
+            $sContent = $sAdBenefit . $sContent;
 
         $this->_oTemplate->addCss('pages.css');
         $this->_oTemplate->defaultPage($sTitle, DesignBoxContent($sTitle, $sContent));

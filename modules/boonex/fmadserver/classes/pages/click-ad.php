@@ -19,7 +19,7 @@ if (!$adId || $adId < 1) {
 }
 
 $stmt = $pdo->prepare(
-    "SELECT a.destination_url, a.owner_user_id, a.ad_type
+    "SELECT a.destination_url, a.owner_user_id, a.ad_type, u.email AS owner_email
      FROM `bx_fmadserver_ads` AS a
      JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
      WHERE a.id = :id AND a.status = 'active' AND u.status = 'active'
@@ -41,17 +41,14 @@ if (!fmads_is_http_url($destination)) {
 }
 
 try {
-    $event = $pdo->prepare(
-        "INSERT INTO `bx_fmadserver_ad_events` (ad_id, event_type)
-         VALUES (:ad_id, 'click')"
-    );
-    $event->execute(array('ad_id' => $adId));
+    fmads_record_ad_event($pdo, (int)$adId, 'click');
 } catch (Throwable $e) {
     error_log('Ad click tracking failed: ' . $e->getMessage());
 }
 
 $pricing  = fmads_pricing($pdo);
-$rates    = fmads_ad_rates($pricing, (string)($ad['ad_type'] ?? 'image'));
+$isBrandPro = fmads_is_brand_pro_email($pdo, (string)($ad['owner_email'] ?? ''));
+$rates    = fmads_ad_rates($pricing, (string)($ad['ad_type'] ?? 'image'), $isBrandPro);
 $cpcCents = (int)$rates['cpc_cents'];
 
 if ($cpcCents > 0) {

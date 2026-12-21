@@ -41,6 +41,9 @@ foreach ($ads as $ad) {
 
 $isAdmin = ($user['role'] ?? '') === 'admin';
 $balance = fmads_wallet_balance($pdo, (int)$user['id']);
+$pricing = fmads_pricing($pdo);
+$isBrandPro = fmads_is_brand_pro_user($pdo, $user);
+$brandProText = fmads_brand_pro_benefit_text($pricing, $isBrandPro);
 
 $pageTitle  = 'Advertiser dashboard';
 $activePage = 'dashboard.php';
@@ -61,9 +64,21 @@ fmads_page_start();
         <p>Total clicks: <strong><?= $totalClicks ?></strong></p>
     </div>
 
+    <?php if ($brandProText !== '' && $isBrandPro): ?>
+        <div class="ok brand-pro-card">
+            <p><strong>Brand Pro member</strong> · <?= fmads_h($brandProText) ?></p>
+        </div>
+    <?php elseif ($brandProText !== ''): ?>
+        <div class="card brand-pro-card">
+            <p><strong>Brand Pro benefit</strong> · <?= fmads_h($brandProText) ?></p>
+            <p class="note"><a href="<?= fmads_h(fmads_brand_pro_link()) ?>">See Brand Pro membership</a>.
+                Use the same email on your ad server account and your Brand Pro account.</p>
+        </div>
+    <?php endif; ?>
+
     <h2>Your ads</h2>
     <p class="note"><a href="<?= fmads_h(fmads_url('ads')) ?>">Search your ads, open one full size, or change it</a></p>
-    <p class="note"><?= fmads_h(fmads_pricing_summary(fmads_pricing($pdo))) ?></p>
+    <p class="note"><?= fmads_h(fmads_pricing_summary($pricing, $isBrandPro)) ?></p>
 
     <?php if (!$ads): ?>
         <p>You haven’t created any ads yet. <a href="<?= fmads_h(fmads_url('createAd')) ?>">Create your first ad</a>.</p>

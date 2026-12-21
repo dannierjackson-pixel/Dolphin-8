@@ -23,6 +23,8 @@ $cpmText      = fmads_dollars($pricing['cpm_cents']);
 $videoCpcText = fmads_dollars($pricing['video_cpc_cents']);
 $videoCpmText = fmads_dollars($pricing['video_cpm_cents']);
 $freeText     = (string)(int)$pricing['free_impressions'];
+$brandDiscountText = (string)(int)$pricing['brand_pro_discount_percent'];
+$brandCreditText   = fmads_dollars($pricing['brand_pro_monthly_credit_cents']);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!fmads_verify_csrf($_POST['csrf'] ?? null)) {
@@ -33,6 +35,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $videoCpcText = trim((string)($_POST['video_cpc'] ?? ''));
         $videoCpmText = trim((string)($_POST['video_cpm'] ?? ''));
         $freeText     = trim((string)($_POST['free_impressions'] ?? ''));
+        $brandDiscountText = trim((string)($_POST['brand_pro_discount_percent'] ?? ''));
+        $brandCreditText   = trim((string)($_POST['brand_pro_monthly_credit'] ?? ''));
 
         $cpcCents      = fmads_dollars_to_cents($cpcText);
         $cpmCents      = fmads_dollars_to_cents($cpmText);
@@ -43,6 +47,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             FILTER_VALIDATE_INT,
             array('options' => array('min_range' => 0, 'max_range' => 1000000))
         );
+        $brandDiscount = filter_var(
+            $brandDiscountText,
+            FILTER_VALIDATE_INT,
+            array('options' => array('min_range' => 0, 'max_range' => 100))
+        );
+        $brandCreditCents = fmads_dollars_to_cents($brandCreditText);
 
         if ($cpcCents === null) {
             $error = 'Enter an image click price from 0.00 to 1000.00.';
@@ -54,6 +64,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Enter a video impressions price from 0.00 to 1000.00.';
         } elseif ($freeCount === false) {
             $error = 'Enter a free impression number from 0 to 1000000.';
+        } elseif ($brandDiscount === false) {
+            $error = 'Enter a Brand Pro discount from 0 to 100.';
+        } elseif ($brandCreditCents === null) {
+            $error = 'Enter a Brand Pro monthly credit from 0.00 to 1000.00.';
         } else {
             try {
                 fmads_save_pricing(
@@ -62,7 +76,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $cpmCents,
                     (int)$freeCount,
                     $videoCpcCents,
-                    $videoCpmCents
+                    $videoCpmCents,
+                    (int)$brandDiscount,
+                    $brandCreditCents
                 );
 
                 header('Location: ' . fmads_url('adminPricing', array('saved' => 1)));
@@ -95,6 +111,9 @@ fmads_page_start();
     <?php endif; ?>
 
     <p><strong>Advertisers see this:</strong> <?= fmads_h(fmads_pricing_summary(fmads_pricing($pdo))) ?></p>
+    <?php if (fmads_brand_pro_benefit_text(fmads_pricing($pdo)) !== ''): ?>
+        <p><strong>Brand Pro:</strong> <?= fmads_h(fmads_brand_pro_benefit_text(fmads_pricing($pdo))) ?></p>
+    <?php endif; ?>
 
     <form method="post">
         <input type="hidden" name="csrf" value="<?= fmads_h(fmads_csrf_token()) ?>">
@@ -131,6 +150,24 @@ fmads_page_start();
         <input id="video_cpc" type="text" name="video_cpc" inputmode="decimal" required
                value="<?= fmads_h($videoCpcText) ?>">
         <p class="note">0.00 means video clicks are free.</p>
+
+        <h2>Brand Pro benefit</h2>
+        <p class="note">Brand Pro members get this benefit on their ad server account.
+            The ad server finds the member by the email on the account.</p>
+
+        <label for="brand_pro_discount_percent">Brand Pro discount (%)</label>
+        <input id="brand_pro_discount_percent" type="number" name="brand_pro_discount_percent"
+               min="0" max="100" step="1" required
+               value="<?= fmads_h($brandDiscountText) ?>">
+        <p class="note">Brand Pro members pay this much less for impressions and clicks.
+            0 turns off the discount.</p>
+
+        <label for="brand_pro_monthly_credit">Brand Pro monthly free credit ($)</label>
+        <input id="brand_pro_monthly_credit" type="text" name="brand_pro_monthly_credit"
+               inputmode="decimal" required
+               value="<?= fmads_h($brandCreditText) ?>">
+        <p class="note">Added to the wallet once each month when the member uses the ad server.
+            0.00 turns off the credit.</p>
 
         <button type="submit">Save prices</button>
     </form>

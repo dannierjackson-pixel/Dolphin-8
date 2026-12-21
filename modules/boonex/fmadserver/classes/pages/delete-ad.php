@@ -51,6 +51,9 @@ try {
     $events = $pdo->prepare('DELETE FROM `bx_fmadserver_ad_events` WHERE ad_id = :id');
     $events->execute(array('id' => $adId));
 
+    $daily = $pdo->prepare('DELETE FROM `bx_fmadserver_ad_daily_stats` WHERE ad_id = :id');
+    $daily->execute(array('id' => $adId));
+
     $delete = $pdo->prepare('DELETE FROM `bx_fmadserver_ads` WHERE id = :id');
     $delete->execute(array('id' => $adId));
 

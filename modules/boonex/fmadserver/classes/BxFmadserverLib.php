@@ -1213,6 +1213,196 @@ function fmads_wallet_balance($pdo, $userId)
 }
 
 /**
+ * Add one impression or click to the event log and the daily totals.
+ */
+function fmads_record_ad_event($pdo, $adId, $eventType)
+{
+    $columns = array('impression' => 'impressions', 'click' => 'clicks');
+    if (!isset($columns[$eventType]))
+        return;
+
+    $event = $pdo->prepare(
+        "INSERT INTO `bx_fmadserver_ad_events` (ad_id, event_type)
+         VALUES (:ad_id, :type)"
+    );
+    $event->execute(array('ad_id' => (int)$adId, 'type' => $eventType));
+
+    $column = $columns[$eventType];
+    $daily = $pdo->prepare(
+        "INSERT INTO `bx_fmadserver_ad_daily_stats` (ad_id, stat_date, {$column})
+         VALUES (:ad_id, :stat_date, 1)
+         ON DUPLICATE KEY UPDATE {$column} = {$column} + 1"
+    );
+    $daily->execute(array(
+        'ad_id' => (int)$adId,
+        'stat_date' => date('Y-m-d'),
+    ));
+}
+
+/**
+ * Daily impression and click counts for one ad, oldest day first.
+ * Days with no rows are filled with zero.
+ */
+function fmads_ad_daily_stats($pdo, $adId, $days = 14)
+{
+    $days = max(1, min(90, (int)$days));
+    $start = new DateTimeImmutable('today -' . ($days - 1) . ' days');
+    $byDate = array();
+
+    try {
+        $stmt = $pdo->prepare(
+            'SELECT stat_date, impressions, clicks
+             FROM `bx_fmadserver_ad_daily_stats`
+             WHERE ad_id = :ad_id AND stat_date >= :start
+             ORDER BY stat_date ASC'
+        );
+        $stmt->execute(array(
+            'ad_id' => (int)$adId,
+            'start' => $start->format('Y-m-d'),
+        ));
+        foreach ($stmt->fetchAll() as $row)
+            $byDate[(string)$row['stat_date']] = $row;
+    } catch (Throwable $e) {
+        // Show zero counts when the statistics table is not ready.
+    }
+
+    $rows = array();
+    for ($i = 0; $i < $days; $i++) {
+        $date = $start->modify('+' . $i . ' days')->format('Y-m-d');
+        $rows[] = array(
+            'date' => $date,
+            'impressions' => isset($byDate[$date]) ? (int)$byDate[$date]['impressions'] : 0,
+            'clicks' => isset($byDate[$date]) ? (int)$byDate[$date]['clicks'] : 0,
+        );
+    }
+
+    return $rows;
+}
+
+/**
+ * Small bar chart for one daily count column. Works with CSS only.
+ */
+function fmads_daily_chart_html($rows, $key, $title, $unit)
+{
+    $max = 0;
+    $total = 0;
+    foreach ($rows as $row) {
+        $value = (int)$row[$key];
+        $max = max($max, $value);
+        $total += $value;
+    }
+
+    $html = '<div class="stat-chart-block">'
+        . '<h3>' . fmads_h($title) . ' <span class="note">(last ' . count($rows)
+        . ' days · total ' . number_format($total) . ')</span></h3>'
+        . '<div class="stat-chart-scroll"><div class="stat-chart" role="img" aria-label="'
+        . fmads_h($title) . '">';
+
+    foreach ($rows as $row) {
+        $value = (int)$row[$key];
+        $height = $max > 0 ? (int)round($value / $max * 100) : 0;
+        $date = new DateTimeImmutable($row['date']);
+        $tip = $date->format('M j, Y') . ': ' . number_format($value) . ' ' . $unit;
+        $html .= '<div class="stat-chart-col" title="' . fmads_h($tip) . '">'
+            . '<div class="stat-chart-bar" style="height:' . $height . '%"></div>'
+            . '<span class="stat-chart-label">' . fmads_h($date->format('M j')) . '</span>'
+            . '</div>';
+    }
+
+    $html .= '</div></div></div>';
+    return $html;
+}
+
+/**
+ * Profile ID of a Brand Pro member, found by email. Zero when not found.
+ */
+function fmads_brand_pro_profile($pdo, $email)
+{
+    static $cache = array();
+
+    $email = strtolower(trim((string)$email));
+    if ($email === '')
+        return 0;
+
+    if (array_key_exists($email, $cache))
+        return $cache[$email];
+
+    $cache[$email] = 0;
+    try {
+        $stmt = $pdo->prepare(
+            "SELECT p.ID
+             FROM `Profiles` AS p
+             JOIN `sys_acl_levels_members` AS m ON m.IDMember = p.ID
+             JOIN `sys_acl_levels` AS l ON l.ID = m.IDLevel
+             WHERE LOWER(p.Email) = :email
+               AND p.AccountType = 'brand'
+               AND l.Name = 'Brand Pro'
+               AND l.Active = 'yes'
+               AND m.DateStarts <= NOW()
+               AND (m.DateExpires IS NULL OR m.DateExpires > NOW())
+             LIMIT 1"
+        );
+        $stmt->execute(array('email' => $email));
+        $cache[$email] = (int)$stmt->fetchColumn();
+    } catch (Throwable $e) {
+        // No Dolphin profile tables: treat as not a Brand Pro member.
+    }
+
+    return $cache[$email];
+}
+
+function fmads_is_brand_pro_email($pdo, $email)
+{
+    return fmads_brand_pro_profile($pdo, $email) > 0;
+}
+
+/**
+ * True when the ad server account email belongs to a Brand Pro member.
+ */
+function fmads_is_brand_pro_user($pdo, $user)
+{
+    return is_array($user) && fmads_is_brand_pro_email($pdo, (string)($user['email'] ?? ''));
+}
+
+/**
+ * Add the monthly free ad credit once per month to a Brand Pro member wallet.
+ * Returns the amount added in cents (0 when nothing was added).
+ */
+function fmads_brand_pro_grant_monthly_credit($pdo, $user)
+{
+    if (!is_array($user) || empty($user['id']) || empty($user['email']))
+        return 0;
+
+    $pricing = fmads_pricing($pdo);
+    $cents = max(0, (int)($pricing['brand_pro_monthly_credit_cents'] ?? 0));
+    if ($cents <= 0 || !fmads_is_brand_pro_user($pdo, $user))
+        return 0;
+
+    $month = date('Y-m');
+    $reference = 'brandpro_credit_' . $month . '_' . (int)$user['id'];
+
+    try {
+        $stmt = $pdo->prepare(
+            "INSERT IGNORE INTO `bx_fmadserver_wallet_transactions`
+                (user_id, amount_cents, currency, transaction_type, provider_reference, description)
+             VALUES
+                (:user_id, :amount_cents, :currency, 'brand_credit', :reference, :description)"
+        );
+        $stmt->execute(array(
+            'user_id' => (int)$user['id'],
+            'amount_cents' => $cents,
+            'currency' => ADS_CURRENCY,
+            'reference' => $reference,
+            'description' => 'Brand Pro monthly ad credit (' . $month . ')',
+        ));
+        return $stmt->rowCount() > 0 ? $cents : 0;
+    } catch (Throwable $e) {
+        error_log('Brand Pro monthly credit failed: ' . $e->getMessage());
+        return 0;
+    }
+}
+
+/**
  * Ad prices and the free impression allowance.
  */
 function fmads_pricing($pdo)
@@ -1223,13 +1413,17 @@ function fmads_pricing($pdo)
         'video_cpc_cents'  => 0,
         'video_cpm_cents'  => 0,
         'free_impressions' => 1000,
+        'brand_pro_discount_percent' => 20,
+        'brand_pro_monthly_credit_cents' => 500,
     );
 
     try {
         $stmt = $pdo->query(
             "SELECT setting_key, setting_value
              FROM `bx_fmadserver_settings`
-             WHERE setting_key IN ('cpc_cents', 'cpm_cents', 'video_cpc_cents', 'video_cpm_cents', 'free_impressions')"
+             WHERE setting_key IN ('cpc_cents', 'cpm_cents', 'video_cpc_cents', 'video_cpm_cents',
+                                   'free_impressions', 'brand_pro_discount_percent',
+                                   'brand_pro_monthly_credit_cents')"
         );
         foreach ($stmt->fetchAll() as $row) {
             $key = (string)$row['setting_key'];
@@ -1246,31 +1440,74 @@ function fmads_pricing($pdo)
 /**
  * Save the ad prices.
  */
-function fmads_save_pricing($pdo, $cpcCents, $cpmCents, $freeImpressions, $videoCpcCents = 0, $videoCpmCents = 0)
+function fmads_save_pricing($pdo, $cpcCents, $cpmCents, $freeImpressions, $videoCpcCents = 0, $videoCpmCents = 0, $brandDiscountPercent = 0, $brandCreditCents = 0)
 {
     fmads_setting_set($pdo, 'cpc_cents', (int)$cpcCents);
     fmads_setting_set($pdo, 'cpm_cents', (int)$cpmCents);
     fmads_setting_set($pdo, 'video_cpc_cents', (int)$videoCpcCents);
     fmads_setting_set($pdo, 'video_cpm_cents', (int)$videoCpmCents);
     fmads_setting_set($pdo, 'free_impressions', (int)$freeImpressions);
+    fmads_setting_set($pdo, 'brand_pro_discount_percent', max(0, min(100, (int)$brandDiscountPercent)));
+    fmads_setting_set($pdo, 'brand_pro_monthly_credit_cents', max(0, (int)$brandCreditCents));
 }
 
 /**
  * Click and impression prices for one ad type.
+ * Brand Pro members get the configured discount.
  */
-function fmads_ad_rates($pricing, $adType)
+function fmads_ad_rates($pricing, $adType, $isBrandPro = false)
 {
     if ((string)$adType === 'video') {
-        return array(
-            'cpc_cents' => max(0, (int)($pricing['video_cpc_cents'] ?? 0)),
-            'cpm_cents' => max(0, (int)($pricing['video_cpm_cents'] ?? 0)),
-        );
+        $cpc = max(0, (int)($pricing['video_cpc_cents'] ?? 0));
+        $cpm = max(0, (int)($pricing['video_cpm_cents'] ?? 0));
+    } else {
+        $cpc = max(0, (int)($pricing['cpc_cents'] ?? 0));
+        $cpm = max(0, (int)($pricing['cpm_cents'] ?? 0));
+    }
+
+    if ($isBrandPro) {
+        $discount = max(0, min(100, (int)($pricing['brand_pro_discount_percent'] ?? 0)));
+        if ($discount > 0) {
+            $cpc = (int)round($cpc * (100 - $discount) / 100);
+            $cpm = (int)round($cpm * (100 - $discount) / 100);
+        }
     }
 
     return array(
-        'cpc_cents' => max(0, (int)($pricing['cpc_cents'] ?? 0)),
-        'cpm_cents' => max(0, (int)($pricing['cpm_cents'] ?? 0)),
+        'cpc_cents' => $cpc,
+        'cpm_cents' => $cpm,
     );
+}
+
+/**
+ * Plain text about the Brand Pro ad benefit, or an empty string when off.
+ */
+function fmads_brand_pro_benefit_text($pricing, $isBrandPro = false)
+{
+    $parts = array();
+    $discount = max(0, min(100, (int)($pricing['brand_pro_discount_percent'] ?? 0)));
+    $credit = max(0, (int)($pricing['brand_pro_monthly_credit_cents'] ?? 0));
+
+    if ($discount > 0)
+        $parts[] = $discount . '% off all ad prices';
+    if ($credit > 0)
+        $parts[] = '$' . fmads_dollars($credit) . ' free ad credit each month';
+
+    if ($parts === array())
+        return '';
+
+    $list = implode(' and ', $parts);
+    return $isBrandPro
+        ? 'Your Brand Pro benefit: ' . $list . '.'
+        : 'Brand Pro members get ' . $list . '.';
+}
+
+/**
+ * Link to the Dolphin membership page where Brand Pro is sold.
+ */
+function fmads_brand_pro_link()
+{
+    return BX_DOL_URL_ROOT . 'modules/?r=membership/join';
 }
 
 /**
@@ -1293,13 +1530,13 @@ function fmads_dollars_to_cents($text)
 /**
  * One plain sentence about the current prices, for advertisers.
  */
-function fmads_pricing_summary($pricing)
+function fmads_pricing_summary($pricing, $isBrandPro = false)
 {
     $free = max(0, (int)($pricing['free_impressions'] ?? 0));
     $parts = array();
 
     foreach (array('image' => 'Image ads', 'video' => 'Video ads') as $type => $label) {
-        $rates = fmads_ad_rates($pricing, $type);
+        $rates = fmads_ad_rates($pricing, $type, $isBrandPro);
         $costs = array();
         if ($rates['cpm_cents'] > 0)
             $costs[] = '$' . fmads_dollars($rates['cpm_cents']) . ' per 1,000 impressions';
@@ -1309,17 +1546,20 @@ function fmads_pricing_summary($pricing)
             $parts[] = $label . ': ' . implode(' and ', $costs);
     }
 
+    $discount = max(0, min(100, (int)($pricing['brand_pro_discount_percent'] ?? 0)));
+    $prefix = ($isBrandPro && $discount > 0) ? 'Your Brand Pro discount is applied. ' : '';
+
     if ($parts === array()) {
-        return $free > 0
+        return $prefix . ($free > 0
             ? 'Each ad gets ' . number_format($free) . ' free impressions. Ads run free after that.'
-            : 'Ads run free. There is no charge for impressions or clicks.';
+            : 'Ads run free. There is no charge for impressions or clicks.');
     }
 
     $freeText = $free > 0
         ? 'Each ad gets ' . number_format($free) . ' free impressions. After that, '
         : '';
 
-    return $freeText . implode('; ', $parts) . '. These charges are paid from your wallet.';
+    return $prefix . $freeText . implode('; ', $parts) . '. These charges are paid from your wallet.';
 }
 
 /**
@@ -1532,6 +1772,7 @@ function fmads_require_login($pdo)
         header('Location: ' . fmads_url('login'));
         exit;
     }
+    fmads_brand_pro_grant_monthly_credit($pdo, $user);
     return $user;
 }
 

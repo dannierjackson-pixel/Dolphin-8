@@ -1,5 +1,22 @@
 /* Pages module: lists and one page view */
 
+.bx-pages-brandpro-ads {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border: 1px solid #a0d0a8;
+    border-radius: 6px;
+    background: #f1f9f2;
+}
+
+.bx-pages-brandpro-ads h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+}
+
+.bx-pages-brandpro-ads p {
+    margin: 6px 0;
+}
+
 .bx-pages-unit {
     margin-bottom: 15px;
     padding-bottom: 15px;

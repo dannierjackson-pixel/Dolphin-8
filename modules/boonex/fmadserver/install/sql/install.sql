@@ -50,13 +50,24 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]ad_events` (
   CONSTRAINT `fk_fmadserver_events_ad` FOREIGN KEY (`ad_id`) REFERENCES `[db_prefix]ads` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- ad_daily_stats (one row per ad and day)
+CREATE TABLE IF NOT EXISTS `[db_prefix]ad_daily_stats` (
+  `ad_id` BIGINT UNSIGNED NOT NULL,
+  `stat_date` DATE NOT NULL,
+  `impressions` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `clicks` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  PRIMARY KEY (`ad_id`, `stat_date`),
+  KEY `idx_fmadserver_daily_date` (`stat_date`),
+  CONSTRAINT `fk_fmadserver_daily_ad` FOREIGN KEY (`ad_id`) REFERENCES `[db_prefix]ads` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- wallet_transactions
 CREATE TABLE IF NOT EXISTS `[db_prefix]wallet_transactions` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `user_id` BIGINT UNSIGNED NOT NULL,
   `amount_cents` BIGINT NOT NULL,
   `currency` CHAR(3) NOT NULL DEFAULT 'USD',
-  `transaction_type` ENUM('top_up', 'ad_charge', 'refund', 'adjustment') NOT NULL,
+  `transaction_type` ENUM('top_up', 'ad_charge', 'refund', 'adjustment', 'brand_credit') NOT NULL,
   `provider_reference` VARCHAR(191) NULL,
   `description` VARCHAR(255) NOT NULL DEFAULT '',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -101,7 +112,7 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]ad_stats` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- default pricing settings
-INSERT IGNORE INTO `[db_prefix]settings` (`setting_key`, `setting_value`) VALUES ('free_impressions', '1000'), ('cpm_cents', '0'), ('cpc_cents', '0'), ('video_cpm_cents', '0'), ('video_cpc_cents', '0'), ('articles_iframe_enabled', '0');
+INSERT IGNORE INTO `[db_prefix]settings` (`setting_key`, `setting_value`) VALUES ('free_impressions', '1000'), ('cpm_cents', '0'), ('cpc_cents', '0'), ('video_cpm_cents', '0'), ('video_cpc_cents', '0'), ('articles_iframe_enabled', '0'), ('brand_pro_discount_percent', '20'), ('brand_pro_monthly_credit_cents', '500');
 
 -- Quick Links item for member.php
 INSERT INTO `sys_menu_top` (`Parent`, `Name`, `Caption`, `Link`, `Order`, `Visible`, `Target`, `Onclick`, `Check`, `Movable`, `Clonable`, `Editable`, `Deletable`, `Active`, `Type`, `Picture`, `Icon`, `BQuickLink`, `Statistics`) VALUES (0, 'FMAdServer', '_bx_fmadserver_menu', 'modules/?r=fmadserver/', 99, 'memb', '', '', '', 0, 0, 1, 1, 1, 'custom', '', 'link', 1, '');

@@ -60,6 +60,9 @@ fmads_page_start();
 
     <h2>Ad prices</h2>
     <p><?= fmads_h(fmads_pricing_summary(fmads_pricing($pdo))) ?></p>
+    <?php if (fmads_brand_pro_benefit_text(fmads_pricing($pdo)) !== ''): ?>
+        <p><strong>Brand Pro:</strong> <?= fmads_h(fmads_brand_pro_benefit_text(fmads_pricing($pdo))) ?></p>
+    <?php endif; ?>
     <p><a href="<?= fmads_h(fmads_url('adminPricing')) ?>">Set the prices and the free impression limit</a></p>
 
     <h2>Accounts</h2>

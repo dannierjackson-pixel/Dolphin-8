@@ -132,6 +132,11 @@ class BxFmadserverModule extends BxDolModule
 
     //---------------------------------------------------------- raw endpoints
 
+    function actionExportAdStats()
+    {
+        $this->_includePage('export-ad-stats.php');
+    }
+
     function actionServeAd()
     {
         $this->_includePage('serve-ad.php');

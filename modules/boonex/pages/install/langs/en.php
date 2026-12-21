@@ -78,6 +78,9 @@ $aLangContent = array(
     //--- Brand Pro
     '_bx_pages_analytics' => 'Analytics',
     '_bx_pages_analytics_title' => 'Brand Analytics',
+    '_bx_pages_brand_pro_ads_title' => 'Brand Pro ad benefit',
+    '_bx_pages_brand_pro_ads_desc' => 'As a Brand Pro member you get {0} in the FM Ad Server.',
+    '_bx_pages_brand_pro_ads_link' => 'Open the FM Ad Server',
     '_bx_pages_analytics_denied' => 'Brand analytics is available for Brand Pro members only.',
     '_bx_pages_analytics_empty' => 'You have no pages yet.',
     '_bx_pages_analytics_pages' => 'Pages',

@@ -31,7 +31,7 @@ $freeLimit = max(0, (int)$pricing['free_impressions']);
 
 $stmt = $pdo->prepare(
     "SELECT a.id, a.owner_user_id, a.ad_type, a.image_path, a.video_path,
-            a.duration_seconds, a.alt_text,
+            a.duration_seconds, a.alt_text, u.email AS owner_email,
             (SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
               WHERE e.ad_id = a.id AND e.event_type = 'impression') AS impression_count,
             COALESCE((SELECT SUM(w.amount_cents) FROM `bx_fmadserver_wallet_transactions` AS w
@@ -56,7 +56,19 @@ foreach ($rows as $row) {
             continue;
     }
 
-    $rates = fmads_ad_rates($pricing, $adType);
+    $isBrandPro = fmads_is_brand_pro_email($pdo, (string)$row['owner_email']);
+    $rates = fmads_ad_rates($pricing, $adType, $isBrandPro);
+
+    // Give a Brand Pro member the monthly credit before checking the wallet,
+    // so the ad does not stop while the credit is still due.
+    if ($isBrandPro) {
+        $granted = fmads_brand_pro_grant_monthly_credit($pdo, array(
+            'id' => (int)$row['owner_user_id'],
+            'email' => (string)$row['owner_email'],
+        ));
+        $row['balance_cents'] = (int)$row['balance_cents'] + (int)$granted;
+    }
+
     $hasPrices = ($rates['cpm_cents'] > 0 || $rates['cpc_cents'] > 0);
 
     if ($hasPrices
@@ -101,11 +113,7 @@ $rates = $ad['rates'];
 $cpmCents = (int)$rates['cpm_cents'];
 
 try {
-    $event = $pdo->prepare(
-        "INSERT INTO `bx_fmadserver_ad_events` (ad_id, event_type)
-         VALUES (:ad_id, 'impression')"
-    );
-    $event->execute(array('ad_id' => $ad['id']));
+    fmads_record_ad_event($pdo, (int)$ad['id'], 'impression');
 } catch (Throwable $e) {
     error_log('Ad impression tracking failed: ' . $e->getMessage());
 }

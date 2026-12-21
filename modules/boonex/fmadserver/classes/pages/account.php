@@ -119,6 +119,8 @@ $lastTopupAt  = (string)($wallet['last_topup_at'] ?? '');
 $isActive     = $account['status'] === 'active';
 $website      = (string)($account['website_url'] ?? '');
 $signupIp     = (string)($account['registration_ip'] ?? '');
+$isBrandPro   = fmads_is_brand_pro_user($pdo, $account);
+$brandProText = fmads_brand_pro_benefit_text(fmads_pricing($pdo), $isBrandPro);
 
 $pageTitle  = 'My account';
 $activePage = 'account.php';
@@ -154,6 +156,18 @@ fmads_page_start();
 
             <dt>Account type</dt>
             <dd><?= $account['role'] === 'admin' ? 'Administrator' : 'Advertiser' ?></dd>
+
+            <dt>Brand Pro ad benefit</dt>
+            <dd>
+                <?php if ($brandProText === ''): ?>
+                    <span class="note">Turned off</span>
+                <?php elseif ($isBrandPro): ?>
+                    <span class="badge badge-active">Active</span>
+                    <?= fmads_h($brandProText) ?>
+                <?php else: ?>
+                    <span class="note">Not active. <?= fmads_h($brandProText) ?></span>
+                <?php endif; ?>
+            </dd>
 
             <dt>Status</dt>
             <dd>
