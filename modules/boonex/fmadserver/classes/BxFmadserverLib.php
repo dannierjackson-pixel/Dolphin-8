@@ -1340,17 +1340,19 @@ function fmads_brand_pro_profile($pdo, $email)
              WHERE LOWER(p.Email) = :email
                AND l.Name = 'Brand Pro'
                AND l.Active = 'yes'
-               AND m.DateStarts <= :now
-               AND (m.DateExpires IS NULL OR m.DateExpires > :now)
+               AND m.DateStarts <= :now_start
+               AND (m.DateExpires IS NULL OR m.DateExpires > :now_end)
              LIMIT 1"
         );
+        $now = date('Y-m-d H:i:s');
         $stmt->execute(array(
             'email' => $email,
-            'now' => date('Y-m-d H:i:s'),
+            'now_start' => $now,
+            'now_end' => $now,
         ));
         $cache[$email] = (int)$stmt->fetchColumn();
     } catch (Throwable $e) {
-        // No Dolphin profile tables: treat as not a Brand Pro member.
+        error_log('Brand Pro lookup failed: ' . $e->getMessage());
     }
 
     return $cache[$email];
