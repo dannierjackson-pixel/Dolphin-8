@@ -103,18 +103,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     } else {
         if ($videoSent) {
-            $duration = filter_var(
-                $_POST['video_duration'] ?? null,
-                FILTER_VALIDATE_INT,
-                array('options' => array('min_range' => 1, 'max_range' => ADS_MAX_VIDEO_DURATION))
-            );
+            $newVideo = fmads_store_video_upload($videoFile, $error);
 
-            if ($duration === false) {
-                $error = 'Upload an MP4 or WebM video that is 1 to 60 seconds long.';
-            } else {
-                $newVideo = fmads_store_video_upload($videoFile, $error);
-                if ($newVideo !== null)
-                    $newDuration = (int)$duration;
+            if ($newVideo !== null) {
+                $duration = fmads_video_duration_seconds($newVideo, $error);
+
+                if ($duration === null) {
+                    fmads_delete_image($newVideo);
+                    $newVideo = null;
+                } else {
+                    $newDuration = $duration;
+                }
             }
         } elseif (!$hasCurrentVideo) {
             $error = 'Upload an MP4 or WebM video (maximum 25 MB; 1 to 60 seconds).';
@@ -263,7 +262,7 @@ fmads_page_start();
             <label for="video"><?= $hasCurrentVideo && $oldType === 'video' ? 'Replace the video (optional)' : 'Video (MP4 or WebM; maximum 25 MB; 1 to 60 seconds)' ?></label>
             <input id="video" type="file" name="video"
                    accept="video/mp4,video/webm">
-            <input id="video_duration" type="hidden" name="video_duration" value="<?= $formDuration > 0 ? (int)$formDuration : '' ?>">
+            <input id="video_duration" type="hidden" value="<?= $formDuration > 0 ? (int)$formDuration : '' ?>">
             <p id="video_note" class="note">
                 <?php if ($hasCurrentVideo && $oldType === 'video'): ?>
                     Current video: <?= (int)$oldDuration ?> seconds. Leave the file empty to keep it, or choose a new file.

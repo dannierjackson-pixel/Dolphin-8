@@ -243,6 +243,689 @@ function fmads_store_video_upload($file, &$error = null)
 }
 
 /**
+ * Read a big-endian unsigned integer from bytes.
+ */
+function fmads_be_uint($bytes)
+{
+    $value = 0;
+    $len = strlen((string)$bytes);
+    for ($i = 0; $i < $len; $i++)
+        $value = ($value * 256) + ord($bytes[$i]);
+    return $value;
+}
+
+/**
+ * Read one MP4 box header at the current file position.
+ */
+function fmads_mp4_box($fh, $limit)
+{
+    $pos = ftell($fh);
+    if ($pos === false || $pos + 8 > $limit)
+        return null;
+
+    $hdr = fread($fh, 8);
+    if (!is_string($hdr) || strlen($hdr) < 8)
+        return null;
+
+    $sizeParts = unpack('N', substr($hdr, 0, 4));
+    $size = (int)$sizeParts[1];
+    $type = substr($hdr, 4, 4);
+    $headerLen = 8;
+
+    if ($size === 1) {
+        if ($pos + 16 > $limit)
+            return null;
+        $ext = fread($fh, 8);
+        if (!is_string($ext) || strlen($ext) < 8)
+            return null;
+        $hi = unpack('N', substr($ext, 0, 4));
+        $lo = unpack('N', substr($ext, 4, 4));
+        $size = ((int)$hi[1] * 4294967296) + (int)$lo[1];
+        $headerLen = 16;
+    } elseif ($size === 0) {
+        $size = $limit - $pos;
+    }
+
+    if ($size < $headerLen || $pos + $size > $limit)
+        return null;
+
+    return array(
+        'type' => $type,
+        'payload_start' => $pos + $headerLen,
+        'payload_len' => (int)$size - $headerLen,
+        'next' => $pos + (int)$size,
+    );
+}
+
+/**
+ * Read bytes from one box payload, with an optional read limit.
+ */
+function fmads_mp4_payload($fh, $start, $len, $max = null)
+{
+    $readLen = $max === null ? $len : min($len, $max);
+    fseek($fh, $start);
+    if ($readLen <= 0)
+        return '';
+    $data = fread($fh, $readLen);
+    return is_string($data) ? $data : null;
+}
+
+/**
+ * Read timescale and duration from a movie or media header box.
+ */
+function fmads_mp4_time_header($fh, $start, $len)
+{
+    $data = fmads_mp4_payload($fh, $start, $len, 32);
+    if (!is_string($data) || strlen($data) < 20)
+        return null;
+
+    $version = ord($data[0]);
+
+    if ($version === 1) {
+        if (strlen($data) < 32)
+            return null;
+        $timescale = fmads_be_uint(substr($data, 20, 4));
+        $duration = fmads_be_uint(substr($data, 24, 8));
+    } else {
+        $timescale = fmads_be_uint(substr($data, 12, 4));
+        $duration = fmads_be_uint(substr($data, 16, 4));
+    }
+
+    if ($timescale <= 0)
+        return null;
+
+    return array('timescale' => (int)$timescale, 'duration' => $duration);
+}
+
+/**
+ * Read the track id from a tkhd box payload.
+ */
+function fmads_mp4_tkhd_track_id($fh, $start, $len)
+{
+    $data = fmads_mp4_payload($fh, $start, $len, 24);
+    if (!is_string($data) || strlen($data) < 16)
+        return 0;
+
+    if (ord($data[0]) === 1) {
+        if (strlen($data) < 24)
+            return 0;
+        return (int)fmads_be_uint(substr($data, 20, 4));
+    }
+
+    return (int)fmads_be_uint(substr($data, 12, 4));
+}
+
+/**
+ * Read fragment duration, track timescales and default sample durations
+ * from the moov box.
+ */
+function fmads_mp4_moov_info($fh, $start, $end)
+{
+    $info = array(
+        'timescale' => 0,
+        'duration' => 0,
+        'mehd' => 0,
+        'track_timescales' => array(),
+        'trex_defaults' => array(),
+        'track_seconds' => 0.0,
+    );
+
+    fseek($fh, $start);
+    while (ftell($fh) < $end) {
+        $child = fmads_mp4_box($fh, $end);
+        if ($child === null)
+            break;
+
+        if ($child['type'] === 'mvhd') {
+            $header = fmads_mp4_time_header($fh, $child['payload_start'], $child['payload_len']);
+            if ($header !== null) {
+                $info['timescale'] = $header['timescale'];
+                $info['duration'] = $header['duration'];
+            }
+        } elseif ($child['type'] === 'mvex') {
+            $mvexEnd = $child['payload_start'] + $child['payload_len'];
+            fseek($fh, $child['payload_start']);
+            while (ftell($fh) < $mvexEnd) {
+                $sub = fmads_mp4_box($fh, $mvexEnd);
+                if ($sub === null)
+                    break;
+
+                if ($sub['type'] === 'mehd') {
+                    $data = fmads_mp4_payload($fh, $sub['payload_start'], $sub['payload_len'], 12);
+                    if (is_string($data) && strlen($data) >= 8) {
+                        $duration = ord($data[0]) === 1
+                            ? (strlen($data) >= 12 ? fmads_be_uint(substr($data, 4, 8)) : 0)
+                            : fmads_be_uint(substr($data, 4, 4));
+                        if ($duration > 0)
+                            $info['mehd'] = $duration;
+                    }
+                } elseif ($sub['type'] === 'trex') {
+                    $data = fmads_mp4_payload($fh, $sub['payload_start'], $sub['payload_len'], 24);
+                    if (is_string($data) && strlen($data) >= 16) {
+                        $trackId = (int)fmads_be_uint(substr($data, 4, 4));
+                        $defaultDuration = (int)fmads_be_uint(substr($data, 12, 4));
+                        if ($trackId > 0)
+                            $info['trex_defaults'][$trackId] = $defaultDuration;
+                    }
+                }
+
+                fseek($fh, $sub['next']);
+            }
+        } elseif ($child['type'] === 'trak') {
+            $trakEnd = $child['payload_start'] + $child['payload_len'];
+            $trackId = 0;
+            $mediaScale = 0;
+            $mediaDuration = 0;
+            fseek($fh, $child['payload_start']);
+
+            while (ftell($fh) < $trakEnd) {
+                $sub = fmads_mp4_box($fh, $trakEnd);
+                if ($sub === null)
+                    break;
+
+                if ($sub['type'] === 'tkhd') {
+                    $trackId = fmads_mp4_tkhd_track_id($fh, $sub['payload_start'], $sub['payload_len']);
+                } elseif ($sub['type'] === 'mdia') {
+                    $mdiaEnd = $sub['payload_start'] + $sub['payload_len'];
+                    fseek($fh, $sub['payload_start']);
+                    while (ftell($fh) < $mdiaEnd) {
+                        $mdiaChild = fmads_mp4_box($fh, $mdiaEnd);
+                        if ($mdiaChild === null)
+                            break;
+                        if ($mdiaChild['type'] === 'mdhd') {
+                            $mdhd = fmads_mp4_time_header($fh, $mdiaChild['payload_start'], $mdiaChild['payload_len']);
+                            if ($mdhd !== null) {
+                                $mediaScale = $mdhd['timescale'];
+                                $mediaDuration = $mdhd['duration'];
+                            }
+                        }
+                        fseek($fh, $mdiaChild['next']);
+                    }
+                }
+
+                fseek($fh, $sub['next']);
+            }
+
+            if ($trackId > 0 && $mediaScale > 0) {
+                $info['track_timescales'][$trackId] = $mediaScale;
+                if ($mediaDuration > 0) {
+                    $seconds = $mediaDuration / $mediaScale;
+                    if ($seconds > $info['track_seconds'])
+                        $info['track_seconds'] = $seconds;
+                }
+            }
+        }
+
+        fseek($fh, $child['next']);
+    }
+
+    return $info;
+}
+
+/**
+ * Read the duration in seconds from a segment index (sidx) box.
+ */
+function fmads_mp4_sidx_duration($fh, $start, $len)
+{
+    $data = fmads_mp4_payload($fh, $start, $len);
+    if (!is_string($data) || strlen($data) < 24)
+        return null;
+
+    $version = ord($data[0]);
+    $timescale = fmads_be_uint(substr($data, 8, 4));
+    if ($timescale <= 0)
+        return null;
+
+    $entriesStart = $version === 1 ? 32 : 24;
+    if (strlen($data) < $entriesStart)
+        return null;
+
+    $countData = unpack('n', substr($data, $entriesStart - 2, 2));
+    $count = (int)$countData[1];
+    $sum = 0;
+
+    for ($i = 0; $i < $count; $i++) {
+        $pos = $entriesStart + ($i * 12);
+        if ($pos + 12 > strlen($data))
+            break;
+        $sum += fmads_be_uint(substr($data, $pos + 4, 4));
+    }
+
+    if ($sum <= 0)
+        return null;
+
+    return $sum / $timescale;
+}
+
+/**
+ * Read the total sample duration from one trun box.
+ */
+function fmads_mp4_trun_duration($fh, $start, $len, $defaultDuration, &$known)
+{
+    $known = false;
+    $data = fmads_mp4_payload($fh, $start, $len);
+    if (!is_string($data) || strlen($data) < 8)
+        return 0;
+
+    $flagsData = unpack('N', substr($data, 0, 4));
+    $flags = (int)$flagsData[1] & 0xFFFFFF;
+    $sampleCount = fmads_be_uint(substr($data, 4, 4));
+    if ($sampleCount > 10000000)
+        return 0;
+
+    $offset = 8;
+    if ($flags & 0x000001)
+        $offset += 4;
+    if ($flags & 0x000004)
+        $offset += 4;
+
+    if ($flags & 0x000100) {
+        $recordSize = 4
+            + (($flags & 0x000200) ? 4 : 0)
+            + (($flags & 0x000400) ? 4 : 0)
+            + (($flags & 0x000800) ? 4 : 0);
+        if ($offset + ($sampleCount * $recordSize) > strlen($data))
+            return 0;
+        $sum = 0;
+        for ($i = 0; $i < $sampleCount; $i++)
+            $sum += fmads_be_uint(substr($data, $offset + ($i * $recordSize), 4));
+        $known = true;
+        return $sum;
+    }
+
+    if ($defaultDuration > 0) {
+        $known = true;
+        return $sampleCount * $defaultDuration;
+    }
+
+    return 0;
+}
+
+/**
+ * Add fragment sample durations from one moof box to per-track totals.
+ */
+function fmads_mp4_moof_collect($fh, $start, $end, $trexDefaults, &$trackTotals)
+{
+    fseek($fh, $start);
+    while (ftell($fh) < $end) {
+        $traf = fmads_mp4_box($fh, $end);
+        if ($traf === null)
+            break;
+
+        if ($traf['type'] === 'traf') {
+            $trafEnd = $traf['payload_start'] + $traf['payload_len'];
+            $trackId = 0;
+            $tfhdDefault = 0;
+            $truns = array();
+            fseek($fh, $traf['payload_start']);
+
+            while (ftell($fh) < $trafEnd) {
+                $child = fmads_mp4_box($fh, $trafEnd);
+                if ($child === null)
+                    break;
+
+                if ($child['type'] === 'tfhd') {
+                    $data = fmads_mp4_payload($fh, $child['payload_start'], $child['payload_len'], 64);
+                    if (is_string($data) && strlen($data) >= 8) {
+                        $flagsData = unpack('N', substr($data, 0, 4));
+                        $flags = (int)$flagsData[1] & 0xFFFFFF;
+                        $trackId = (int)fmads_be_uint(substr($data, 4, 4));
+                        $offset = 8;
+                        if ($flags & 0x000001)
+                            $offset += 8;
+                        if ($flags & 0x000002)
+                            $offset += 4;
+                        if (($flags & 0x000008) && strlen($data) >= $offset + 4) {
+                            $tfhdDefault = fmads_be_uint(substr($data, $offset, 4));
+                            $offset += 4;
+                        }
+                    }
+                } elseif ($child['type'] === 'trun') {
+                    $truns[] = array($child['payload_start'], $child['payload_len']);
+                }
+
+                fseek($fh, $child['next']);
+            }
+
+            if ($trackId > 0) {
+                $defaultDuration = $tfhdDefault > 0
+                    ? $tfhdDefault
+                    : (isset($trexDefaults[$trackId]) ? (int)$trexDefaults[$trackId] : 0);
+                if (!isset($trackTotals[$trackId]))
+                    $trackTotals[$trackId] = 0;
+
+                foreach ($truns as $trun) {
+                    $known = false;
+                    $sum = fmads_mp4_trun_duration($fh, $trun[0], $trun[1], $defaultDuration, $known);
+                    if ($known)
+                        $trackTotals[$trackId] += $sum;
+                }
+            }
+        }
+
+        fseek($fh, $traf['next']);
+    }
+}
+
+/**
+ * Read the duration in seconds from an MP4 file, including fragmented MP4.
+ */
+function fmads_mp4_duration($fh)
+{
+    $stat = fstat($fh);
+    if (!$stat || empty($stat['size']))
+        return null;
+    $limit = (int)$stat['size'];
+
+    $timescale = 0;
+    $duration = 0;
+    $mehd = 0;
+    $trackTimescales = array();
+    $trexDefaults = array();
+    $trackSeconds = 0.0;
+    $sidxSeconds = null;
+    $trackTotals = array();
+
+    fseek($fh, 0);
+    while (ftell($fh) < $limit) {
+        $box = fmads_mp4_box($fh, $limit);
+        if ($box === null)
+            break;
+
+        if ($box['type'] === 'moov') {
+            $info = fmads_mp4_moov_info($fh, $box['payload_start'], $box['payload_start'] + $box['payload_len']);
+            $timescale = $info['timescale'];
+            $duration = $info['duration'];
+            $mehd = $info['mehd'];
+            $trackTimescales = $info['track_timescales'];
+            $trexDefaults = $info['trex_defaults'];
+            $trackSeconds = $info['track_seconds'];
+        } elseif ($box['type'] === 'sidx') {
+            $seconds = fmads_mp4_sidx_duration($fh, $box['payload_start'], $box['payload_len']);
+            if ($seconds !== null && $seconds > 0)
+                $sidxSeconds = $sidxSeconds === null ? $seconds : $sidxSeconds + $seconds;
+        } elseif ($box['type'] === 'moof') {
+            fmads_mp4_moof_collect(
+                $fh,
+                $box['payload_start'],
+                $box['payload_start'] + $box['payload_len'],
+                $trexDefaults,
+                $trackTotals
+            );
+        }
+
+        fseek($fh, $box['next']);
+    }
+
+    $candidates = array();
+    if ($timescale > 0 && $duration > 0)
+        $candidates[] = $duration / $timescale;
+    if ($trackSeconds > 0)
+        $candidates[] = $trackSeconds;
+    if ($timescale > 0 && $mehd > 0)
+        $candidates[] = $mehd / $timescale;
+    if ($sidxSeconds !== null && $sidxSeconds > 0)
+        $candidates[] = $sidxSeconds;
+
+    foreach ($trackTotals as $trackId => $total) {
+        if ($total <= 0)
+            continue;
+        $scale = !empty($trackTimescales[$trackId]) ? $trackTimescales[$trackId] : $timescale;
+        if ($scale > 0)
+            $candidates[] = $total / $scale;
+    }
+
+    if ($candidates === array())
+        return null;
+
+    return max($candidates);
+}
+
+/**
+ * Read one EBML element id at the current file position.
+ */
+function fmads_ebml_id($fh, $limit)
+{
+    $pos = ftell($fh);
+    if ($pos === false || $pos + 1 > $limit)
+        return null;
+
+    $first = fread($fh, 1);
+    if (!is_string($first) || $first === '')
+        return null;
+
+    $b = ord($first);
+    if ($b & 0x80)
+        $len = 1;
+    elseif ($b & 0x40)
+        $len = 2;
+    elseif ($b & 0x20)
+        $len = 3;
+    elseif ($b & 0x10)
+        $len = 4;
+    else
+        return null;
+
+    if ($pos + $len > $limit)
+        return null;
+
+    $rest = $len > 1 ? fread($fh, $len - 1) : '';
+    if (!is_string($rest) || strlen($rest) < $len - 1)
+        return null;
+
+    return $first . $rest;
+}
+
+/**
+ * Read one EBML element size at the current file position.
+ * Returns -1 when the size is unknown.
+ */
+function fmads_ebml_size($fh, $limit)
+{
+    $pos = ftell($fh);
+    if ($pos === false || $pos + 1 > $limit)
+        return null;
+
+    $first = fread($fh, 1);
+    if (!is_string($first) || $first === '')
+        return null;
+
+    $b = ord($first);
+    $len = 0;
+    for ($i = 1; $i <= 8; $i++) {
+        if ($b & (1 << (8 - $i))) {
+            $len = $i;
+            break;
+        }
+    }
+    if ($len === 0 || $pos + $len > $limit)
+        return null;
+
+    $rest = $len > 1 ? fread($fh, $len - 1) : '';
+    if (!is_string($rest) || strlen($rest) < $len - 1)
+        return null;
+
+    $mask = (1 << (8 - $len)) - 1;
+    $value = $b & $mask;
+    $allOnes = $mask;
+    for ($i = 0; $i < $len - 1; $i++) {
+        $byte = ord($rest[$i]);
+        $value = ($value * 256) + $byte;
+        $allOnes = ($allOnes * 256) + 255;
+    }
+
+    return $value === $allOnes ? -1 : $value;
+}
+
+/**
+ * Read duration in seconds from a WebM Segment Info element.
+ */
+function fmads_webm_info_duration($fh, $start, $end)
+{
+    $timecodeScale = 1000000;
+    $duration = null;
+    fseek($fh, $start);
+
+    while (ftell($fh) < $end) {
+        $id = fmads_ebml_id($fh, $end);
+        if ($id === null)
+            return null;
+        $size = fmads_ebml_size($fh, $end);
+        if ($size === null || $size < 0)
+            return null;
+        $dataStart = ftell($fh);
+        if ($dataStart + $size > $end)
+            return null;
+
+        if ($id === "\x2A\xD7\xB1") {
+            if ($size < 1 || $size > 8)
+                return null;
+            $bytes = fread($fh, $size);
+            if (!is_string($bytes) || strlen($bytes) < $size)
+                return null;
+            $timecodeScale = fmads_be_uint($bytes);
+        } elseif ($id === "\x44\x89") {
+            if ($size === 4) {
+                $bytes = fread($fh, 4);
+                if (!is_string($bytes) || strlen($bytes) < 4)
+                    return null;
+                $value = unpack('G', $bytes);
+                $duration = (float)$value[1];
+            } elseif ($size === 8) {
+                $bytes = fread($fh, 8);
+                if (!is_string($bytes) || strlen($bytes) < 8)
+                    return null;
+                $value = unpack('E', $bytes);
+                $duration = (float)$value[1];
+            } else {
+                return null;
+            }
+        }
+
+        fseek($fh, $dataStart + $size);
+    }
+
+    if ($duration === null || $timecodeScale <= 0 || !is_finite($duration) || $duration <= 0)
+        return null;
+
+    return ($duration * $timecodeScale) / 1000000000.0;
+}
+
+/**
+ * Read the duration in seconds from a WebM file.
+ */
+function fmads_webm_duration($fh)
+{
+    $stat = fstat($fh);
+    if (!$stat || empty($stat['size']))
+        return null;
+    $limit = (int)$stat['size'];
+
+    fseek($fh, 0);
+    while (ftell($fh) < $limit) {
+        $id = fmads_ebml_id($fh, $limit);
+        if ($id === null)
+            return null;
+        $size = fmads_ebml_size($fh, $limit);
+        if ($size === null)
+            return null;
+        $dataStart = ftell($fh);
+
+        if ($id === "\x18\x53\x80\x67") {
+            $segEnd = $size < 0 ? $limit : min($limit, $dataStart + $size);
+
+            while (ftell($fh) < $segEnd) {
+                $childId = fmads_ebml_id($fh, $segEnd);
+                if ($childId === null)
+                    return null;
+                $childSize = fmads_ebml_size($fh, $segEnd);
+                if ($childSize === null)
+                    return null;
+                $childStart = ftell($fh);
+
+                if ($childId === "\x15\x49\xA9\x66") {
+                    if ($childSize < 0 || $childStart + $childSize > $segEnd)
+                        return null;
+                    return fmads_webm_info_duration($fh, $childStart, $childStart + $childSize);
+                }
+
+                if ($childId === "\x1F\x43\xB6\x75" || $childSize < 0)
+                    return null;
+
+                fseek($fh, $childStart + $childSize);
+            }
+
+            return null;
+        }
+
+        if ($size < 0 || $dataStart + $size > $limit)
+            return null;
+        fseek($fh, $dataStart + $size);
+    }
+
+    return null;
+}
+
+/**
+ * Check the uploaded video length on the server and return whole seconds.
+ * Returns null and sets $error when the file has no readable length or is too long.
+ */
+function fmads_video_duration_seconds($uploadPath, &$error = null)
+{
+    $error = '';
+
+    $base = realpath(fmads_upload_dir());
+    if ($base === false) {
+        $error = 'The uploaded video could not be found.';
+        return null;
+    }
+
+    $rel = ltrim((string)$uploadPath, '/');
+    if (stripos($rel, 'uploads/') === 0)
+        $rel = substr($rel, 8);
+
+    $file = realpath($base . DIRECTORY_SEPARATOR . $rel);
+    if ($file === false || !is_file($file) || strpos($file, $base . DIRECTORY_SEPARATOR) !== 0) {
+        $error = 'The uploaded video could not be found.';
+        return null;
+    }
+
+    $fh = @fopen($file, 'rb');
+    if (!$fh) {
+        $error = 'The uploaded video could not be read.';
+        return null;
+    }
+
+    $magic = fread($fh, 4);
+    rewind($fh);
+
+    if ($magic === "\x1A\x45\xDF\xA3")
+        $seconds = fmads_webm_duration($fh);
+    else
+        $seconds = fmads_mp4_duration($fh);
+
+    fclose($fh);
+
+    if ($seconds === null || !is_finite($seconds) || $seconds <= 0) {
+        $error = 'Could not read the video length. Use a standard MP4 or WebM file.';
+        return null;
+    }
+
+    if ($seconds > ADS_MAX_VIDEO_DURATION + 0.05) {
+        $error = 'The video is ' . round($seconds) . ' seconds long. The limit is 60 seconds.';
+        return null;
+    }
+
+    $rounded = (int)round($seconds);
+    if ($rounded < 1)
+        $rounded = 1;
+    if ($rounded > ADS_MAX_VIDEO_DURATION)
+        $rounded = ADS_MAX_VIDEO_DURATION;
+
+    return $rounded;
+}
+
+/**
  * Remove one stored ad file. Files outside the uploads folder are never touched.
  */
 function fmads_delete_image($imagePath)

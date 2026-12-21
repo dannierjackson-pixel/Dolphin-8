@@ -42,18 +42,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (strlen($altText) > 255) {
         $error = 'Alt text must be 255 characters or fewer.';
     } elseif ($adType === 'video') {
-        $duration = filter_var(
-            $_POST['video_duration'] ?? null,
-            FILTER_VALIDATE_INT,
-            array('options' => array('min_range' => 1, 'max_range' => ADS_MAX_VIDEO_DURATION))
-        );
+        $dbVideoPath = fmads_store_video_upload($_FILES['video'] ?? array(), $error);
 
-        if ($duration === false) {
-            $error = 'Upload an MP4 or WebM video that is 1 to 60 seconds long.';
-        } else {
-            $dbVideoPath = fmads_store_video_upload($_FILES['video'] ?? array(), $error);
+        if ($dbVideoPath !== null) {
+            $duration = fmads_video_duration_seconds($dbVideoPath, $error);
 
-            if ($dbVideoPath !== null) {
+            if ($duration === null) {
+                fmads_delete_image($dbVideoPath);
+            } else {
                 try {
                     $stmt = $pdo->prepare(
                         "INSERT INTO `bx_fmadserver_ads`
@@ -172,7 +168,7 @@ fmads_page_start();
             <label for="video">Video (MP4 or WebM; maximum 25 MB; 1 to 60 seconds)</label>
             <input id="video" type="file" name="video"
                    accept="video/mp4,video/webm">
-            <input id="video_duration" type="hidden" name="video_duration" value="">
+            <input id="video_duration" type="hidden" value="">
             <p id="video_note" class="note">Choose a video file. The ad opens with sound off and plays over each 16:9 embedded video.</p>
         </div>
 
