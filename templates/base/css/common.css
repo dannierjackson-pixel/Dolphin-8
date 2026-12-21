@@ -1458,6 +1458,22 @@ div.navPanel .navPanelLinkPrev.sys-icon {
     white-space: nowrap;
 }
 
+.bx-ip-changed-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background: #d9534f;
+    color: #ffffff;
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+
 .bx-account-brand-field,
 .bx-form-element.bx-account-brand-field {
     display: none;

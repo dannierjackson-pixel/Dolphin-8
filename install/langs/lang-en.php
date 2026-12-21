@@ -366,6 +366,8 @@ If this fails, you can request a password that will be sent to the email address
   '_FieldCaption_BrandAbout_View' => 'About the brand',
   '_bx_brand_badge' => 'Brand',
   '_bx_brand_badge_title' => 'Brand account',
+  '_bx_ip_changed' => 'IP changed',
+  '_bx_ip_changed_title' => 'Last login IP is different from signup IP',
   '_FieldCaption_NickName_Edit' => 'Username',
   '_FieldCaption_NickName_Join' => 'Username',
   '_FieldCaption_NickName_Search' => 'Username',

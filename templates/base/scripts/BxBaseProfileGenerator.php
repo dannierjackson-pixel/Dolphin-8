@@ -202,7 +202,7 @@ class BxBaseProfileGenerator extends BxDolProfile
                         'type'    => 'value',
                         'name'    => $aItem['Name'],
                         'caption' => _t($aItem['Caption']),
-                        'value'   => $this->oPF->getViewableValue($aItem, $sValue1),
+                        'value'   => $this->oPF->getViewableValue($aItem, $sValue1, isset($this->_aProfile['SignupIP']) ? $this->_aProfile['SignupIP'] : ''),
                         'wrap_text' => $aItem['Type'] == 'area',
                     );
                 }
@@ -212,7 +212,7 @@ class BxBaseProfileGenerator extends BxDolProfile
                         'type'    => 'value',
                         'name'    => $aItem['Name'],
                         'caption' => _t($aItem['Caption']),
-                        'value'   => $this->oPF->getViewableValue($aItem, $sValue2),
+                        'value'   => $this->oPF->getViewableValue($aItem, $sValue2, isset($this->_aCouple['SignupIP']) ? $this->_aCouple['SignupIP'] : ''),
                     );
                 }
             }

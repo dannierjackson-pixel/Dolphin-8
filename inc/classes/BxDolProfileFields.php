@@ -692,7 +692,7 @@ class BxDolProfileFields extends Thing
         return $this -> aCoupleMutualCopy;
     }
 
-    function getViewableValue( $aItem, $sValue )
+    function getViewableValue( $aItem, $sValue, $sSignupIP = '' )
     {
         global $site;
 
@@ -740,8 +740,13 @@ class BxDolProfileFields extends Thing
                         return $sValue;
 
                     case 'SignupIP':
-                    case 'LastLoginIP':
                         return $sValue != '' ? htmlspecialchars_adv($sValue) : _t('_undefined');
+
+                    case 'LastLoginIP':
+                        $sOut = $sValue != '' ? htmlspecialchars_adv($sValue) : _t('_undefined');
+                        if ($sValue != '' && $sSignupIP != '' && $sValue !== $sSignupIP)
+                            $sOut .= ' <span class="bx-ip-changed-badge" title="' . bx_html_attribute(_t('_bx_ip_changed_title')) . '">' . _t('_bx_ip_changed') . '</span>';
+                        return $sOut;
 
                     case 'Featured':
                         return _t( $sValue ? '_Yes' : '_No' );

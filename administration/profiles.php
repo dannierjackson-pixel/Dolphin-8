@@ -402,6 +402,8 @@ function getMembers($aParams)
             `tp`.`City` AS `city`,
             `tp`.`DescriptionMe` AS `description`,
             `tp`.`Email` AS `email`,
+            `tp`.`SignupIP` AS `signup_ip`,
+            `tp`.`LastLoginIP` AS `last_login_ip`,
             DATE_FORMAT(`tp`.`DateReg`,  '" . $sDateFormat . "' ) AS `registration`,
             DATE_FORMAT(`tp`.`DateLastLogin`,  '" . $sDateFormat . "' ) AS `last_login`,
             DATE_FORMAT(`tp`.`DateLastNav`,  '" . $sDateFormat . "' ) AS `last_activity`,
@@ -427,6 +429,13 @@ function getMembers($aParams)
     return $sFunction($aProfiles, $sPaginate, $sControls);
 }
 
+function getMembersIpChangedTag($aProfile)
+{
+    if (!empty($aProfile['signup_ip']) && !empty($aProfile['last_login_ip']) && $aProfile['signup_ip'] !== $aProfile['last_login_ip'])
+        return ' <span class="bx-ip-changed-badge" title="' . bx_html_attribute(_t('_bx_ip_changed_title')) . '">' . _t('_bx_ip_changed') . '</span>';
+    return '';
+}
+
 function getMembersGeeky($aProfiles, $sPaginate, $sControls)
 {
     $iEmailLength = 20;
@@ -437,6 +446,7 @@ function getMembersGeeky($aProfiles, $sPaginate, $sControls)
         $aItems[$aProfile['id']] = array(
             'id' => $aProfile['id'],
             'username' => getNickName($aProfile['id']),
+            'ip_changed' => getMembersIpChangedTag($aProfile),
             'email' => $sEmail,
             'full_email' => $aProfile['email'],
             'edit_link' => $GLOBALS['site']['url'] . 'pedit.php?ID=' . $aProfile['id'],
@@ -466,6 +476,7 @@ function getMembersSimple($aProfiles, $sPaginate, $sControls)
             'edit_class' => (int)$aProfile['banned'] == 1 ? 'adm-mp-banned' : ($aProfile['status'] != 'Active' ? 'adm-mp-inactive' : 'adm-mp-active'),
             'edit_width' => defined('BX_AVA_W') ? BX_AVA_W : 70,
             'username' => getNickName($aProfile['id']),
+            'ip_changed' => getMembersIpChangedTag($aProfile),
             'info' => $GLOBALS['oFunctions']->getUserInfo($aProfile['id'])
         );
 
@@ -485,6 +496,7 @@ function getMembersExtended($aProfiles, $sPaginate, $sControls)
             'edit_link' => $GLOBALS['site']['url'] . 'pedit.php?ID=' . $aProfile['id'],
             'edit_class' => (int)$aProfile['banned'] == 1 ? 'adm-mp-banned' : ($aProfile['status'] != 'Active' ? 'adm-mp-inactive' : 'adm-mp-active'),
             'username' => getNickName($aProfile['id']),
+            'ip_changed' => getMembersIpChangedTag($aProfile),
             'info' => $GLOBALS['oFunctions']->getUserInfo($aProfile['id']),
             'description' => strmaxtextlen($aProfile['description'], 130),
         );
