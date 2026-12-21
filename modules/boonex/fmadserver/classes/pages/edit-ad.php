@@ -17,7 +17,8 @@ if (!$adId || $adId < 1)
 
 $stmt = $pdo->prepare(
     'SELECT id, owner_user_id, zone, name, ad_type, destination_url,
-            image_path, video_path, duration_seconds, alt_text, status
+            image_path, video_path, duration_seconds, alt_text, status,
+            daily_budget_cents, total_budget_cents
      FROM `bx_fmadserver_ads`
      WHERE id = :id
      LIMIT 1'
@@ -62,6 +63,8 @@ $adType         = $oldType;
 $zone           = (string)$ad['zone'];
 $destinationUrl = (string)$ad['destination_url'];
 $altText        = (string)$ad['alt_text'];
+$dailyBudgetText = (int)$ad['daily_budget_cents'] > 0 ? fmads_dollars($ad['daily_budget_cents']) : '';
+$totalBudgetText = (int)$ad['total_budget_cents'] > 0 ? fmads_dollars($ad['total_budget_cents']) : '';
 $hasCurrentImage = ($oldType === 'image' && $oldImage !== '');
 $hasCurrentVideo = ($oldType === 'video' && $oldVideo !== '');
 
@@ -71,6 +74,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $zone           = (string)($_POST['zone'] ?? '');
     $destinationUrl = trim((string)($_POST['destination_url'] ?? ''));
     $altText        = trim((string)($_POST['alt_text'] ?? ''));
+    $dailyBudgetText = trim((string)($_POST['daily_budget'] ?? ''));
+    $totalBudgetText = trim((string)($_POST['total_budget'] ?? ''));
+    $dailyBudgetCents = fmads_budget_to_cents($dailyBudgetText);
+    $totalBudgetCents = fmads_budget_to_cents($totalBudgetText);
 
     $imageFile  = $_FILES['image'] ?? array();
     $imageSent  = ((int)($imageFile['error'] ?? UPLOAD_ERR_NO_FILE)) !== UPLOAD_ERR_NO_FILE;
@@ -95,6 +102,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Enter a valid http or https destination URL (up to 2048 characters).';
     } elseif (strlen($altText) > 255) {
         $error = 'Alt text must be 255 characters or fewer.';
+    } elseif ($dailyBudgetCents === null) {
+        $error = 'Enter a daily budget from 0.00 to 1000000.00, or leave it blank.';
+    } elseif ($totalBudgetCents === null) {
+        $error = 'Enter a total budget from 0.00 to 1000000.00, or leave it blank.';
     } elseif ($adType === 'image') {
         if ($imageSent) {
             $newImage = fmads_store_upload($imageFile, $error);
@@ -144,6 +155,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      video_path = :video_path,
                      duration_seconds = :duration_seconds,
                      alt_text = :alt_text,
+                     daily_budget_cents = :daily_budget,
+                     total_budget_cents = :total_budget,
                      status = 'pending'
                  WHERE id = :id AND owner_user_id = :owner"
             );
@@ -156,6 +169,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'video_path'       => $finalVideo,
                 'duration_seconds' => $finalDuration,
                 'alt_text'         => $altText,
+                'daily_budget'     => $dailyBudgetCents,
+                'total_budget'     => $totalBudgetCents,
                 'id'               => $adId,
                 'owner'            => (int)$user['id'],
             ));
@@ -271,6 +286,18 @@ fmads_page_start();
                 <?php endif; ?>
             </p>
         </div>
+
+        <label for="daily_budget">Daily budget in <?= fmads_h(ADS_CURRENCY) ?> (optional)</label>
+        <input id="daily_budget" type="text" name="daily_budget" inputmode="decimal"
+               placeholder="No limit" value="<?= fmads_h($dailyBudgetText) ?>">
+        <p class="note">The ad stops for the rest of the day when spending reaches this amount.
+            Leave it blank for no limit.</p>
+
+        <label for="total_budget">Total budget in <?= fmads_h(ADS_CURRENCY) ?> (optional)</label>
+        <input id="total_budget" type="text" name="total_budget" inputmode="decimal"
+               placeholder="No limit" value="<?= fmads_h($totalBudgetText) ?>">
+        <p class="note">The ad stops when total spending reaches this amount.
+            Leave it blank for no limit.</p>
 
         <button type="submit">Save changes and send for review</button>
     </form>

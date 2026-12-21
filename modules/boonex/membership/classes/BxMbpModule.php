@@ -130,9 +130,6 @@ class BxMbpModule extends BxDolModule
     }
 	function getSelectLevelBlock($bDynamic = false)
     {
-    	if(!$this->_oConfig->isDisableFreeJoin())
-			return '';
-
         $aMembership = $this->_oDb->getMembershipsBy(array('type' => 'price_all', 'include_standard' => $this->_oConfig->isStandardOnPaidJoin()));
         if(empty($aMembership))
             return array(MsgBox(_t('_membership_err_no_payment_options')));

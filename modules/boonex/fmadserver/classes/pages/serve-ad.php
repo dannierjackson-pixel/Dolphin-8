@@ -28,21 +28,27 @@ if ($isOverlay) {
 
 $pricing   = fmads_pricing($pdo);
 $freeLimit = max(0, (int)$pricing['free_impressions']);
+$today     = date('Y-m-d');
 
 $stmt = $pdo->prepare(
     "SELECT a.id, a.owner_user_id, a.ad_type, a.image_path, a.video_path,
             a.duration_seconds, a.alt_text, u.email AS owner_email,
+            a.daily_budget_cents, a.total_budget_cents,
             (SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
               WHERE e.ad_id = a.id AND e.event_type = 'impression') AS impression_count,
             COALESCE((SELECT SUM(w.amount_cents) FROM `bx_fmadserver_wallet_transactions` AS w
-                       WHERE w.user_id = a.owner_user_id), 0) AS balance_cents
+                       WHERE w.user_id = a.owner_user_id), 0) AS balance_cents,
+            COALESCE((SELECT SUM(s.spend_cents) FROM `bx_fmadserver_ad_daily_stats` AS s
+                       WHERE s.ad_id = a.id), 0) AS total_spent_cents,
+            COALESCE((SELECT s.spend_cents FROM `bx_fmadserver_ad_daily_stats` AS s
+                       WHERE s.ad_id = a.id AND s.stat_date = :today LIMIT 1), 0) AS today_spent_cents
      FROM `bx_fmadserver_ads` AS a
      JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
      WHERE a.zone = :zone
        AND a.status = 'active'
        AND u.status = 'active'"
 );
-$stmt->execute(array('zone' => $zone));
+$stmt->execute(array('zone' => $zone, 'today' => $today));
 $rows = $stmt->fetchAll();
 
 $eligible = array();
@@ -70,6 +76,15 @@ foreach ($rows as $row) {
     }
 
     $hasPrices = ($rates['cpm_cents'] > 0 || $rates['cpc_cents'] > 0);
+
+    // Stop serving when the daily or total budget is reached.
+    $dailyBudget = max(0, (int)($row['daily_budget_cents'] ?? 0));
+    $totalBudget = max(0, (int)($row['total_budget_cents'] ?? 0));
+    if (($dailyBudget > 0 && (int)$row['today_spent_cents'] >= $dailyBudget)
+        || ($totalBudget > 0 && (int)$row['total_spent_cents'] >= $totalBudget)
+    ) {
+        continue;
+    }
 
     if ($hasPrices
         && (int)$row['impression_count'] >= $freeLimit
@@ -123,9 +138,10 @@ if ($cpmCents > 0) {
 
     if ($billable > 0 && $billable % 1000 === 0) {
         try {
-            fmads_charge_wallet(
+            fmads_charge_ad_wallet(
                 $pdo,
                 (int)$ad['owner_user_id'],
+                (int)$ad['id'],
                 $cpmCents,
                 ($adType === 'video' ? 'Video: ' : '')
                     . '1,000 impressions on ad #' . (int)$ad['id']

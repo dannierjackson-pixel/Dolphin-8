@@ -22,6 +22,8 @@ $adType = 'image';
 $zone = '';
 $destinationUrl = '';
 $altText = '';
+$dailyBudgetText = '';
+$totalBudgetText = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim((string)($_POST['name'] ?? ''));
@@ -29,6 +31,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $zone = (string)($_POST['zone'] ?? '');
     $destinationUrl = trim((string)($_POST['destination_url'] ?? ''));
     $altText = trim((string)($_POST['alt_text'] ?? ''));
+    $dailyBudgetText = trim((string)($_POST['daily_budget'] ?? ''));
+    $totalBudgetText = trim((string)($_POST['total_budget'] ?? ''));
+    $dailyBudgetCents = fmads_budget_to_cents($dailyBudgetText);
+    $totalBudgetCents = fmads_budget_to_cents($totalBudgetText);
 
     if (!fmads_verify_csrf($_POST['csrf'] ?? null)) {
         $error = 'Please reload the page and try again.';
@@ -44,6 +50,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Enter a valid http or https destination URL (up to 2048 characters).';
     } elseif (strlen($altText) > 255) {
         $error = 'Alt text must be 255 characters or fewer.';
+    } elseif ($dailyBudgetCents === null) {
+        $error = 'Enter a daily budget from 0.00 to 1000000.00, or leave it blank.';
+    } elseif ($totalBudgetCents === null) {
+        $error = 'Enter a total budget from 0.00 to 1000000.00, or leave it blank.';
     } elseif ($adType === 'video') {
         $dbVideoPath = fmads_store_video_upload($_FILES['video'] ?? array(), $error);
 
@@ -57,10 +67,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $stmt = $pdo->prepare(
                         "INSERT INTO `bx_fmadserver_ads`
                             (owner_user_id, zone, name, ad_type, destination_url,
-                             image_path, video_path, duration_seconds, alt_text, status)
+                             image_path, video_path, duration_seconds, alt_text,
+                             daily_budget_cents, total_budget_cents, status)
                          VALUES
                             (:owner_id, :zone, :name, 'video', :destination_url,
-                             '', :video_path, :duration_seconds, :alt_text, 'pending')"
+                             '', :video_path, :duration_seconds, :alt_text,
+                             :daily_budget, :total_budget, 'pending')"
                     );
                     $stmt->execute(array(
                         'owner_id' => $user['id'],
@@ -70,6 +82,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'video_path' => $dbVideoPath,
                         'duration_seconds' => (int)$duration,
                         'alt_text' => $altText,
+                        'daily_budget' => $dailyBudgetCents,
+                        'total_budget' => $totalBudgetCents,
                     ));
 
                     header('Location: ' . fmads_url('dashboard'));
@@ -89,10 +103,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare(
                     "INSERT INTO `bx_fmadserver_ads`
                         (owner_user_id, zone, name, ad_type, destination_url,
-                         image_path, video_path, duration_seconds, alt_text, status)
+                         image_path, video_path, duration_seconds, alt_text,
+                         daily_budget_cents, total_budget_cents, status)
                      VALUES
                         (:owner_id, :zone, :name, 'image', :destination_url,
-                         :image_path, '', 0, :alt_text, 'pending')"
+                         :image_path, '', 0, :alt_text,
+                         :daily_budget, :total_budget, 'pending')"
                 );
                 $stmt->execute(array(
                     'owner_id' => $user['id'],
@@ -101,6 +117,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'destination_url' => $destinationUrl,
                     'image_path' => $dbImagePath,
                     'alt_text' => $altText,
+                    'daily_budget' => $dailyBudgetCents,
+                    'total_budget' => $totalBudgetCents,
                 ));
 
                 header('Location: ' . fmads_url('dashboard'));
@@ -162,6 +180,18 @@ fmads_page_start();
         <input id="destination_url" type="url" name="destination_url" maxlength="2048"
                placeholder="https://example.com/" required
                value="<?= fmads_h($destinationUrl) ?>">
+
+        <label for="daily_budget">Daily budget in <?= fmads_h(ADS_CURRENCY) ?> (optional)</label>
+        <input id="daily_budget" type="text" name="daily_budget" inputmode="decimal"
+               placeholder="No limit" value="<?= fmads_h($dailyBudgetText) ?>">
+        <p class="note">The ad stops for the rest of the day when spending reaches this amount.
+            Leave it blank for no limit.</p>
+
+        <label for="total_budget">Total budget in <?= fmads_h(ADS_CURRENCY) ?> (optional)</label>
+        <input id="total_budget" type="text" name="total_budget" inputmode="decimal"
+               placeholder="No limit" value="<?= fmads_h($totalBudgetText) ?>">
+        <p class="note">The ad stops when total spending reaches this amount.
+            Leave it blank for no limit.</p>
 
         <div id="fm-type-image"<?= $adType === 'video' ? ' style="display:none"' : '' ?>>
             <label for="image">Image (JPEG, PNG, GIF, or WebP; maximum 2 MB)</label>

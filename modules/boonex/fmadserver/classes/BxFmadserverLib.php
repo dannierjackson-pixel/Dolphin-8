@@ -19,6 +19,9 @@ if (!defined('ADS_MAX_VIDEO_UPLOAD_BYTES'))
 if (!defined('ADS_MAX_VIDEO_DURATION'))
     define('ADS_MAX_VIDEO_DURATION', 60);
 
+if (!defined('ADS_CLICK_DEDUPE_SECONDS'))
+    define('ADS_CLICK_DEDUPE_SECONDS', 86400);
+
 if (!defined('ADS_ALLOWED_VIDEO_TYPES'))
     define('ADS_ALLOWED_VIDEO_TYPES', array(
         'video/mp4'  => 'mp4',
@@ -1335,14 +1338,16 @@ function fmads_brand_pro_profile($pdo, $email)
              JOIN `sys_acl_levels_members` AS m ON m.IDMember = p.ID
              JOIN `sys_acl_levels` AS l ON l.ID = m.IDLevel
              WHERE LOWER(p.Email) = :email
-               AND p.AccountType = 'brand'
                AND l.Name = 'Brand Pro'
                AND l.Active = 'yes'
-               AND m.DateStarts <= NOW()
-               AND (m.DateExpires IS NULL OR m.DateExpires > NOW())
+               AND m.DateStarts <= :now
+               AND (m.DateExpires IS NULL OR m.DateExpires > :now)
              LIMIT 1"
         );
-        $stmt->execute(array('email' => $email));
+        $stmt->execute(array(
+            'email' => $email,
+            'now' => date('Y-m-d H:i:s'),
+        ));
         $cache[$email] = (int)$stmt->fetchColumn();
     } catch (Throwable $e) {
         // No Dolphin profile tables: treat as not a Brand Pro member.
@@ -1560,6 +1565,73 @@ function fmads_pricing_summary($pricing, $isBrandPro = false)
         : '';
 
     return $prefix . $freeText . implode('; ', $parts) . '. These charges are paid from your wallet.';
+}
+
+/**
+ * Read a budget typed by an advertiser. Returns cents, or null when invalid.
+ * An empty field or 0 means no limit.
+ */
+function fmads_budget_to_cents($text)
+{
+    $text = trim((string)$text);
+    if ($text === '')
+        return 0;
+
+    if (!preg_match('/^\d{1,7}(\.\d{1,2})?$/', $text))
+        return null;
+
+    $cents = (int)round(((float)$text) * 100);
+    if ($cents < 0 || $cents > 100000000)
+        return null;
+
+    return $cents;
+}
+
+/**
+ * Money spent so far on one ad. Set $todayOnly to true for today only.
+ */
+function fmads_ad_spend_cents($pdo, $adId, $todayOnly = false)
+{
+    try {
+        $sql = 'SELECT COALESCE(SUM(spend_cents), 0)
+                FROM `bx_fmadserver_ad_daily_stats`
+                WHERE ad_id = :ad_id';
+        $params = array('ad_id' => (int)$adId);
+
+        if ($todayOnly) {
+            $sql .= ' AND stat_date = :today';
+            $params['today'] = date('Y-m-d');
+        }
+
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
+        return (int)$stmt->fetchColumn();
+    } catch (Throwable $e) {
+        return 0;
+    }
+}
+
+/**
+ * Charge an ad owner wallet and add the charge to the ad daily spend.
+ */
+function fmads_charge_ad_wallet($pdo, $userId, $adId, $cents, $description)
+{
+    $cents = (int)$cents;
+    if ($cents <= 0)
+        return;
+
+    fmads_charge_wallet($pdo, $userId, $cents, $description);
+
+    $stmt = $pdo->prepare(
+        "INSERT INTO `bx_fmadserver_ad_daily_stats` (ad_id, stat_date, spend_cents)
+         VALUES (:ad_id, :stat_date, :cents)
+         ON DUPLICATE KEY UPDATE spend_cents = spend_cents + VALUES(spend_cents)"
+    );
+    $stmt->execute(array(
+        'ad_id' => (int)$adId,
+        'stat_date' => date('Y-m-d'),
+        'cents' => $cents,
+    ));
 }
 
 /**

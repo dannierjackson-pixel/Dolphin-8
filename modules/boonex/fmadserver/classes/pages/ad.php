@@ -21,6 +21,7 @@ if (!$adId || $adId < 1)
 $stmt = $pdo->prepare(
     "SELECT a.id, a.owner_user_id, a.zone, a.name, a.ad_type, a.destination_url,
             a.image_path, a.video_path, a.duration_seconds,
+            a.daily_budget_cents, a.total_budget_cents,
             a.alt_text, a.status, a.created_at, a.updated_at,
             u.display_name, u.email, u.status AS owner_status,
             (SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
@@ -60,6 +61,29 @@ $adType   = ($ad['ad_type'] ?? 'image') === 'video' ? 'video' : 'image';
 $imageUrl = $adType === 'image' ? fmads_image_url($ad['image_path']) : '';
 $videoUrl = $adType === 'video' ? fmads_upload_url_for($ad['video_path']) : '';
 $dailyStats = fmads_ad_daily_stats($pdo, (int)$ad['id'], 14);
+
+$pricing = fmads_pricing($pdo);
+$dailyBudget = max(0, (int)($ad['daily_budget_cents'] ?? 0));
+$totalBudget = max(0, (int)($ad['total_budget_cents'] ?? 0));
+$todaySpent  = fmads_ad_spend_cents($pdo, (int)$ad['id'], true);
+$totalSpent  = fmads_ad_spend_cents($pdo, (int)$ad['id'], false);
+
+if ($statusNote === '' && $ad['status'] === 'active') {
+    $ownerBalance  = fmads_wallet_balance($pdo, (int)$ad['owner_user_id']);
+    $ownerBrandPro = fmads_is_brand_pro_email($pdo, (string)$ad['email']);
+    $rates = fmads_ad_rates($pricing, $adType, $ownerBrandPro);
+    $hasPrices = ($rates['cpm_cents'] > 0 || $rates['cpc_cents'] > 0);
+
+    if ($totalBudget > 0 && $totalSpent >= $totalBudget) {
+        $statusNote = 'This ad reached its total budget, so it does not show on the site.';
+    } elseif ($dailyBudget > 0 && $todaySpent >= $dailyBudget) {
+        $statusNote = 'This ad reached its daily budget today, so it does not show again until tomorrow.';
+    } elseif ($hasPrices && (int)$ad['impressions'] >= max(0, (int)$pricing['free_impressions'])
+        && $ownerBalance <= 0 && !$ownerBrandPro
+    ) {
+        $statusNote = 'This ad is not showing because the wallet is empty. Add funds to start it again.';
+    }
+}
 
 $pageTitle  = 'Ad: ' . (string)$ad['name'];
 $activePage = 'ads.php';
@@ -151,6 +175,26 @@ fmads_page_start();
 
             <dt>Clicks</dt>
             <dd><?= (int)$ad['clicks'] ?></dd>
+
+            <dt>Daily budget</dt>
+            <dd>
+                <?php if ($dailyBudget > 0): ?>
+                    $<?= fmads_h(fmads_dollars($dailyBudget)) ?> <?= fmads_h(ADS_CURRENCY) ?>
+                    <span class="note">· spent today: $<?= fmads_h(fmads_dollars($todaySpent)) ?></span>
+                <?php else: ?>
+                    <span class="note">No limit</span>
+                <?php endif; ?>
+            </dd>
+
+            <dt>Total budget</dt>
+            <dd>
+                <?php if ($totalBudget > 0): ?>
+                    $<?= fmads_h(fmads_dollars($totalBudget)) ?> <?= fmads_h(ADS_CURRENCY) ?>
+                    <span class="note">· spent so far: $<?= fmads_h(fmads_dollars($totalSpent)) ?></span>
+                <?php else: ?>
+                    <span class="note">No limit</span>
+                <?php endif; ?>
+            </dd>
 
             <dt>Created</dt>
             <dd><?= fmads_h($ad['created_at']) ?></dd>

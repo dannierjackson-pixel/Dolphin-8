@@ -28,6 +28,8 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]ads` (
   `image_path` VARCHAR(500) NOT NULL DEFAULT '',
   `video_path` VARCHAR(500) NOT NULL DEFAULT '',
   `duration_seconds` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+  `daily_budget_cents` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `total_budget_cents` BIGINT UNSIGNED NOT NULL DEFAULT 0,
   `alt_text` VARCHAR(255) NOT NULL DEFAULT '',
   `status` ENUM('pending', 'active', 'paused', 'rejected') NOT NULL DEFAULT 'pending',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -56,6 +58,7 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]ad_daily_stats` (
   `stat_date` DATE NOT NULL,
   `impressions` BIGINT UNSIGNED NOT NULL DEFAULT 0,
   `clicks` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `spend_cents` BIGINT UNSIGNED NOT NULL DEFAULT 0,
   PRIMARY KEY (`ad_id`, `stat_date`),
   KEY `idx_fmadserver_daily_date` (`stat_date`),
   CONSTRAINT `fk_fmadserver_daily_ad` FOREIGN KEY (`ad_id`) REFERENCES `[db_prefix]ads` (`id`) ON DELETE RESTRICT

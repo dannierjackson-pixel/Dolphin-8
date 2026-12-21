@@ -417,6 +417,11 @@ function get_user_online_status ($ID)
 function bx_admin_profile_ban_control($iProfileId, $bBan = true, $iDuration = 0)
 {
     $iProfileId = (int)$iProfileId;
+
+    // An admin profile cannot be banned.
+    if ($bBan && function_exists('isAdmin') && isAdmin($iProfileId))
+        return false;
+
 	$iDuration = 86400 * (!empty($iDuration) ? $iDuration : (int)getParam('ban_duration'));
 
     if($bBan)
@@ -453,6 +458,15 @@ function bx_admin_profile_change_status($mixedIds, $sStatus, $bSendActMail = FAL
         $aIds = array($iId);
         if((int)$aProfile['Couple'] > 0)
             $aIds[] = $aProfile['Couple'];
+
+        // An admin profile cannot be suspended, banned or deactivated.
+        if ($sStatus != 'Active' && function_exists('isAdmin')) {
+            $aIds = array_values(array_filter($aIds, function ($iProfile) {
+                return !isAdmin((int)$iProfile);
+            }));
+            if (empty($aIds))
+                continue;
+        }
 
         if (!$GLOBALS['MySQL']->query("UPDATE `Profiles` SET `Status` = '$sStatus' WHERE `ID` IN (" . $GLOBALS['MySQL']->implode_escape($aIds) . ")"))
             break;
