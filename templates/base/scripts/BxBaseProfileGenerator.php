@@ -197,7 +197,7 @@ class BxBaseProfileGenerator extends BxDolProfile
                     $aInputsSecond[] = $this->oPF->convertEditField2Input($aItem, $aParams, 1);
                 }
             } else {
-                if ($sValue1 || $aItem['Type'] == 'bool') { //if empty, do not draw
+                if ($sValue1 || $aItem['Type'] == 'bool' || in_array($sItemName, array('SignupIP', 'LastLoginIP'))) { //if empty, do not draw
                     $aInputs[] = array(
                         'type'    => 'value',
                         'name'    => $aItem['Name'],
@@ -207,7 +207,7 @@ class BxBaseProfileGenerator extends BxDolProfile
                     );
                 }
 
-                if ($this->bCouple and !in_array($sItemName, $this->aCoupleMutualItems) and ($sValue2 || $aItem['Type'] == 'bool')) {
+                if ($this->bCouple and !in_array($sItemName, $this->aCoupleMutualItems) and ($sValue2 || $aItem['Type'] == 'bool' || in_array($sItemName, array('SignupIP', 'LastLoginIP')))) {
                     $aInputsSecond[] = array(
                         'type'    => 'value',
                         'name'    => $aItem['Name'],
@@ -777,8 +777,8 @@ class BxBaseProfileGenerator extends BxDolProfile
                 $sPossibleOrder = ' ORDER BY `Profiles`.`Views` DESC';
                 break;
             case 'moderators':
-                $sJoin .= " INNER JOIN `" . DB_PREFIX . "ChatProfiles` ON `Profiles`.`ID`= `" . DB_PREFIX . "ChatProfiles`.`ID` ";
-                $aWhere[] = "`" . DB_PREFIX . "ChatProfiles`.`Type`='moder'";
+                $sJoin .= " INNER JOIN `RayChatProfiles` ON `Profiles`.`ID` = `RayChatProfiles`.`ID`";
+                $aWhere[] = "`RayChatProfiles`.`Type` = 'moder'";
                 break;
         }
 

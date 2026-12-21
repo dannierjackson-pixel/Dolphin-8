@@ -87,6 +87,11 @@ class BxDolConnectDb extends BxDolModuleDb
      */
     function createProfile(&$aProfileFields)
     {
+        if (!array_key_exists('SignupIP', $aProfileFields))
+            $aProfileFields['SignupIP'] = getVisitorIP();
+        if (!array_key_exists('LastLoginIP', $aProfileFields))
+            $aProfileFields['LastLoginIP'] = '';
+
         $sFields = null;
 
         // procces all recived fields;

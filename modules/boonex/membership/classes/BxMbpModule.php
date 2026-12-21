@@ -316,6 +316,28 @@ class BxMbpModule extends BxDolModule
     {
     	return $this->getSelectLevelBlock();
     }
+
+    function getProfileStatusBlock($iProfileId)
+    {
+        $iProfileId = (int)$iProfileId;
+        if ($iProfileId <= 0)
+            return '';
+
+        $aUserLevel = getMemberMembershipInfo($iProfileId);
+        if (empty($aUserLevel['ID']) || $aUserLevel['Name'] != 'Brand Pro')
+            return '';
+
+        $aLevelInfo = $this->_oDb->getMembershipsBy(array('type' => 'level_id', 'id' => (int)$aUserLevel['ID']));
+        if (empty($aLevelInfo['mem_icon']) || !file_exists($this->_oConfig->getIconsPath() . $aLevelInfo['mem_icon']))
+            return '';
+
+        return $this->_oTemplate->displayProfileStatus($aLevelInfo);
+    }
+
+    function serviceProfileBlock($iProfileId)
+    {
+        return $this->getProfileStatusBlock($iProfileId);
+    }
 	/**
 	 * Integration with Payment module
 	 */

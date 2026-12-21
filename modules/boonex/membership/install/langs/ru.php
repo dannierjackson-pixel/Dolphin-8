@@ -15,6 +15,7 @@ $aLangContent = array(
 	'_membership_bcaption_join' => 'Регистрация',
 	'_membership_bcaption_settings' => 'Настройки',
     '_membership_bcaption_my_status' => 'Мой статус',
+    '_membership_bcaption_profile_status' => 'Статус членства',
     '_membership_bcaption_levels' => 'Доступные членства',
 	'_membership_bcaption_select_level' => 'Членство',
 	'_membership_bcaption_purchase_level' => 'Выберите членство для регистрации',

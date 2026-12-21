@@ -79,6 +79,16 @@ div.mbp-level-description {
     padding: 10px 0px 0px 0px;
 }
 
+/*--- Profile status block ---*/
+div.mbp-profile-status {
+    text-align: center;
+}
+div.mbp-profile-status img {
+    max-width: 100%;
+    height: auto;
+    display: inline-block;
+}
+
 /*--- Select Level ---*/
 div.mbp-available-levels-wrp, 
 div.mbp-available-levels {

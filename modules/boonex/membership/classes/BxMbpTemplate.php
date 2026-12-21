@@ -40,6 +40,19 @@ class BxMbpTemplate extends BxDolModuleTemplate
         return array($sContent, array(), array(), false);
     }
 
+    function displayProfileStatus($aLevelInfo)
+    {
+        if (empty($aLevelInfo['mem_icon']))
+            return '';
+
+        $this->addCss('levels.css');
+        return $this->parseHtmlByName('profile_status.html', array(
+            'id' => (int)$aLevelInfo['mem_id'],
+            'title' => htmlspecialchars_adv($aLevelInfo['mem_name']),
+            'icon' => htmlspecialchars_adv($this->_oConfig->getIconsUrl() . $aLevelInfo['mem_icon']),
+        ));
+    }
+
     function displayAvailableLevels($aValues)
     {
         $sCurrencyCode = strtoupper($this->_oConfig->getCurrencyCode());

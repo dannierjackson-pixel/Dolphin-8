@@ -739,6 +739,10 @@ class BxDolProfileFields extends Thing
                     case 'ID':
                         return $sValue;
 
+                    case 'SignupIP':
+                    case 'LastLoginIP':
+                        return $sValue != '' ? htmlspecialchars_adv($sValue) : _t('_undefined');
+
                     case 'Featured':
                         return _t( $sValue ? '_Yes' : '_No' );
 
@@ -1619,6 +1623,8 @@ EOF;
                     case 'DateLastEdit':
                     case 'DateLastLogin':
                     case 'DateLastNav':
+                    case 'SignupIP':
+                    case 'LastLoginIP':
                         //non editable
                         return false;
                     break;

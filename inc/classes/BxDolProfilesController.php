@@ -91,6 +91,14 @@ class BxDolProfilesController
                                 $aNewProfile[$sItemName] = '0000-00-00';
                             break;
 
+                            case 'SignupIP':
+                                $aNewProfile[$sItemName] = getVisitorIP();
+                            break;
+
+                            case 'LastLoginIP':
+                                $aNewProfile[$sItemName] = '';
+                            break;
+
                             case 'Couple':
                                 $aNewProfile[$sItemName] = $aMainMember ? $iMainMemberID : 0; //if main member exists, set him as a couple link
                             break;

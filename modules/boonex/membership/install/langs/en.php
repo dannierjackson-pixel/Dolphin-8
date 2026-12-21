@@ -15,6 +15,7 @@ $aLangContent = array(
 	'_membership_bcaption_join' => 'Join',
 	'_membership_bcaption_settings' => 'Settings',
     '_membership_bcaption_my_status' => 'My Status',
+    '_membership_bcaption_profile_status' => 'Membership Status',
     '_membership_bcaption_levels' => 'Available Membership Types',
 	'_membership_bcaption_select_level' => 'Select Level',
 	'_membership_bcaption_purchase_level' => 'Join by Selecting Membership Level',
