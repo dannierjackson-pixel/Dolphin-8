@@ -22,5 +22,6 @@ class BxMbpCron extends BxDolCron
     function processing()
     {
         $this->_oModule->serviceProlongSubscriptions();
+        $this->_oModule->serviceSendBrandProRenewalReminders();
     }
 }

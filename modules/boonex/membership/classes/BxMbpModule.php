@@ -331,7 +331,7 @@ class BxMbpModule extends BxDolModule
         if (empty($aLevelInfo['mem_icon']) || !file_exists($this->_oConfig->getIconsPath() . $aLevelInfo['mem_icon']))
             return '';
 
-        return $this->_oTemplate->displayProfileStatus($aLevelInfo);
+        return $this->_oTemplate->displayProfileStatus($aLevelInfo, BX_DOL_URL_ROOT . $this->_oConfig->getBaseUri() . 'index/');
     }
 
     function serviceProfileBlock($iProfileId)
@@ -408,6 +408,53 @@ class BxMbpModule extends BxDolModule
      * @param string  $sOrderId   internal order ID.
      */
     function serviceUnregisterCartItem($iClientId, $iSellerId, $iItemId, $iItemCount, $sOrderId) {}
+
+    /**
+     * Send Brand Pro renewal reminders 7 days and 1 day before expiry.
+     * Each reminder is recorded so it is sent only once for each expiry date.
+     */
+    function serviceSendBrandProRenewalReminders()
+    {
+        $aMembers = $this->_oDb->getBrandProMembershipsForReminder();
+        if (empty($aMembers))
+            return 0;
+
+        bx_import('BxDolEmailTemplates');
+        $oEmailTemplates = new BxDolEmailTemplates();
+        $sRenewUrl = BX_DOL_URL_ROOT . $this->_oConfig->getBaseUri() . 'index/';
+        $iNow = time();
+        $iSent = 0;
+
+        foreach ($aMembers as $aMember) {
+            $iExpires = strtotime($aMember['DateExpires']);
+            if (!$iExpires || $iExpires <= $iNow)
+                continue;
+
+            $iDaysLeft = max(1, (int)floor(($iExpires - $iNow) / 86400));
+            if ($iDaysLeft > 7)
+                continue;
+
+            $iReminderDays = $iDaysLeft <= 1 ? 1 : 7;
+            if ($this->_oDb->isBrandProReminderSent($aMember['IDMember'], $aMember['IDLevel'], $aMember['DateExpires'], $iReminderDays))
+                continue;
+
+            $aTemplate = $oEmailTemplates->parseTemplate('t_BrandProExpire', array(
+                'ExpireDays' => $iDaysLeft,
+                'ExpireText' => $iDaysLeft <= 1 ? 'in 1 day' : 'in ' . $iDaysLeft . ' days',
+                'RenewUrl' => $sRenewUrl,
+            ), (int)$aMember['IDMember']);
+            if (empty($aTemplate['subject']) || empty($aTemplate['body']))
+                continue;
+
+            if (sendMail($aMember['Email'], $aTemplate['subject'], $aTemplate['body'], (int)$aMember['IDMember'])) {
+                $this->_oDb->markBrandProReminderSent($aMember['IDMember'], $aMember['IDLevel'], $aMember['DateExpires'], $iReminderDays);
+                $iSent++;
+            }
+        }
+
+        $this->_oDb->cleanupBrandProReminders();
+        return $iSent;
+    }
 
     /**
      * Check whether prolongation is available for membership levels marked as 'Expiring'

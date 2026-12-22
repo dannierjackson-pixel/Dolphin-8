@@ -72,4 +72,47 @@ class BxMbpDb extends BxDolModuleDb
 
     	return $this->getAll($sSql);
     }
+
+    function getBrandProMembershipsForReminder()
+    {
+        return $this->getAll(
+            "SELECT `m`.`IDMember`, `m`.`IDLevel`, `m`.`DateExpires`, `p`.`Email`
+             FROM `sys_acl_levels_members` AS `m`
+             JOIN `sys_acl_levels` AS `l` ON `l`.`ID` = `m`.`IDLevel`
+             JOIN `Profiles` AS `p` ON `p`.`ID` = `m`.`IDMember`
+             WHERE `l`.`Name` = 'Brand Pro'
+               AND `l`.`Active` = 'yes'
+               AND `m`.`DateStarts` <= NOW()
+               AND `m`.`DateExpires` IS NOT NULL
+               AND `m`.`DateExpires` > NOW()
+               AND `m`.`DateExpires` <= DATE_ADD(NOW(), INTERVAL 7 DAY)
+               AND `p`.`Status` = 'Active'
+               AND `p`.`Email` <> ''
+             ORDER BY `m`.`DateExpires` ASC"
+        );
+    }
+
+    function isBrandProReminderSent($iMemberId, $iLevelId, $sDateExpires, $iReminderDays)
+    {
+        return (int)$this->getOne(
+            "SELECT COUNT(*) FROM `bx_mbp_brand_pro_reminders`
+             WHERE `IDMember` = ? AND `IDLevel` = ? AND `DateExpires` = ? AND `ReminderDays` = ?",
+            array((int)$iMemberId, (int)$iLevelId, $sDateExpires, (int)$iReminderDays)
+        ) > 0;
+    }
+
+    function markBrandProReminderSent($iMemberId, $iLevelId, $sDateExpires, $iReminderDays)
+    {
+        return $this->query(
+            "INSERT IGNORE INTO `bx_mbp_brand_pro_reminders`
+                (`IDMember`, `IDLevel`, `DateExpires`, `ReminderDays`, `DateSent`)
+             VALUES (?, ?, ?, ?, NOW())",
+            array((int)$iMemberId, (int)$iLevelId, $sDateExpires, (int)$iReminderDays)
+        );
+    }
+
+    function cleanupBrandProReminders()
+    {
+        return $this->query("DELETE FROM `bx_mbp_brand_pro_reminders` WHERE `DateExpires` < DATE_SUB(NOW(), INTERVAL 30 DAY)");
+    }
 }

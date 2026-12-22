@@ -56,14 +56,25 @@ class BxPagesModule extends BxDolModule
             return;
         }
 
-        $aPages = $this->_oDb->getOwnerPages(getLoggedId());
+        $iOwner = getLoggedId();
+        $bBrandActive = is_brand_account($iOwner);
+        $aPages = $this->_oDb->getOwnerPages($iOwner);
 
         $sUnits = '';
-        foreach ($aPages as $aPage)
+        $bHiddenBusiness = false;
+        foreach ($aPages as $aPage) {
+            if ($aPage['Kind'] == 'business' && !$bBrandActive && !isAdmin()) {
+                $bHiddenBusiness = true;
+                continue;
+            }
             $sUnits .= $this->_unitHtml($aPage);
+        }
 
-        if (!$sUnits)
+        if (!$sUnits && !$bHiddenBusiness)
             $sUnits = MsgBox(_t('_bx_pages_empty_my'));
+
+        if ($bHiddenBusiness)
+            $sUnits = MsgBox(_t('_bx_pages_business_inactive')) . $this->_renewBrandProHtml() . $sUnits;
 
         if (is_brand_account(getLoggedId()))
             $sAdd = '<a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_addUrl('business') . '">' . _t('_bx_pages_add') . '</a>';
@@ -204,6 +215,14 @@ class BxPagesModule extends BxDolModule
             return;
         }
 
+        if ($aPage['Kind'] == 'business' && !is_brand_account((int)$aPage['Owner']) && !isAdmin()) {
+            $sContent = MsgBox(_t('_bx_pages_business_inactive'));
+            if (isLogged() && getLoggedId() == (int)$aPage['Owner'])
+                $sContent .= $this->_renewBrandProHtml();
+            $this->_oTemplate->defaultPage(_t('_bx_pages'), DesignBoxContent(_t('_bx_pages'), $sContent));
+            return;
+        }
+
         $this->_oDb->addView($iId);
         $aPage['Views'] = (int)$aPage['Views'] + 1;
 
@@ -271,16 +290,18 @@ class BxPagesModule extends BxDolModule
 
         $sKind = $iId ? ($aPage['Kind'] == 'band' ? 'band' : 'business') : (bx_get('kind') == 'band' ? 'band' : 'business');
 
-        //--- Business pages are only for Brand accounts.
+        //--- Business pages are only for active Brand Pro members.
         if (!$iId && $sKind == 'business' && !is_brand_account($iOwner)) {
             $sContent = MsgBox(_t('_bx_pages_brand_only'));
-            $sContent .= '<div class="bx-def-margin-sec-top"><a class="bx-btn bx-btn-small" href="' . $this->_addUrl('band') . '">' . _t('_bx_pages_add_band') . '</a> <a class="bx-btn bx-btn-small" href="' . BX_DOL_URL_ROOT . 'pedit.php">' . _t('_bx_pages_edit_profile') . '</a></div>';
+            $sContent .= $this->_renewBrandProHtml()
+                . '<div class="bx-def-margin-sec-top"><a class="bx-btn bx-btn-small" href="' . $this->_addUrl('band') . '">' . _t('_bx_pages_add_band') . '</a></div>';
             $this->_oTemplate->defaultPage(_t('_bx_pages_add'), DesignBoxContent(_t('_bx_pages_add'), $sContent));
             return;
         }
 
         if ($iId && $sKind == 'business' && !is_brand_account((int)$aPage['Owner']) && !isAdmin()) {
-            $this->_oTemplate->defaultPage(_t('_bx_pages_edit'), MsgBox(_t('_bx_pages_brand_only')));
+            $sContent = MsgBox(_t('_bx_pages_brand_only')) . $this->_renewBrandProHtml();
+            $this->_oTemplate->defaultPage(_t('_bx_pages_edit'), DesignBoxContent(_t('_bx_pages_edit'), $sContent));
             return;
         }
 
@@ -565,6 +586,11 @@ class BxPagesModule extends BxDolModule
             return;
         }
 
+        if ($aPage['Kind'] == 'business' && !is_brand_account((int)$aPage['Owner']) && !isAdmin()) {
+            $this->_oTemplate->defaultPage(_t('_bx_pages_timeline_post'), MsgBox(_t('_bx_pages_brand_only')));
+            return;
+        }
+
         $sText = isset($_POST['Text']) ? trim($_POST['Text']) : '';
         if (trim(str_replace('&nbsp;', ' ', strip_tags($sText))) !== '') {
             $sText = clear_xss($sText);
@@ -649,6 +675,9 @@ class BxPagesModule extends BxDolModule
         if (!$aPage)
             return array('perform_delete' => true);
 
+        if ($aPage['Kind'] == 'business' && !is_brand_account((int)$aPage['Owner']) && !isAdmin())
+            return array('perform_delete' => true);
+
         if (!$this->_isOwner($aPage) && !isAdmin() && !$this->_oDb->isFollower((int)$aPage['ID'], getLoggedId()))
             return '';
 
@@ -705,6 +734,11 @@ class BxPagesModule extends BxDolModule
 
         $sUnits = '';
         $aPages = $this->_oDb->getPages($sKind);
+        if ($sKind == 'business') {
+            $aPages = array_values(array_filter($aPages, function($aPage) {
+                return is_brand_account((int)$aPage['Owner']);
+            }));
+        }
         foreach ($aPages as $aPage)
             $sUnits .= $this->_unitHtml($aPage);
 
@@ -718,7 +752,7 @@ class BxPagesModule extends BxDolModule
             elseif (is_brand_account(getLoggedId()))
                 $sAdd = '<a class="bx-btn bx-btn-small bx-def-margin-sec-bottom" href="' . $this->_addUrl('business') . '">' . _t('_bx_pages_add') . '</a>';
             else
-                $sAdd = '<div class="bx-def-font-small bx-def-font-grayed bx-def-margin-sec-bottom">' . _t('_bx_pages_brand_only') . '</div>';
+                $sAdd = '<div class="bx-def-font-small bx-def-font-grayed bx-def-margin-sec-bottom">' . _t('_bx_pages_brand_only') . ' <a href="' . BX_DOL_URL_ROOT . 'modules/?r=membership/index">' . _t('_bx_pages_renew_brand_pro') . '</a></div>';
         }
 
         $sTitle = _t($sKind == 'band' ? '_bx_pages_all_bands' : '_bx_pages_all_business');
@@ -938,6 +972,14 @@ class BxPagesModule extends BxDolModule
         $sCode = $oPageView->isLoaded() ? $oPageView->getCode() : '';
 
         return $sCode ? $sCode : $sContent;
+    }
+
+    /**
+     * Button that opens the membership page to renew Brand Pro.
+     */
+    function _renewBrandProHtml()
+    {
+        return '<div class="bx-def-margin-sec-top"><a class="bx-btn bx-btn-small" href="' . BX_DOL_URL_ROOT . 'modules/?r=membership/index">' . _t('_bx_pages_renew_brand_pro') . '</a></div>';
     }
 
     /**

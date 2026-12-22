@@ -40,7 +40,7 @@ class BxMbpTemplate extends BxDolModuleTemplate
         return array($sContent, array(), array(), false);
     }
 
-    function displayProfileStatus($aLevelInfo)
+    function displayProfileStatus($aLevelInfo, $sRenewUrl = '')
     {
         if (empty($aLevelInfo['mem_icon']))
             return '';
@@ -50,6 +50,8 @@ class BxMbpTemplate extends BxDolModuleTemplate
             'id' => (int)$aLevelInfo['mem_id'],
             'title' => htmlspecialchars_adv($aLevelInfo['mem_name']),
             'icon' => htmlspecialchars_adv($this->_oConfig->getIconsUrl() . $aLevelInfo['mem_icon']),
+            'renew_url' => htmlspecialchars_adv($sRenewUrl),
+            'renew_text' => _t('_membership_btn_renew_brand_pro'),
         ));
     }
 

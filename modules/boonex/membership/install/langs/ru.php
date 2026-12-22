@@ -41,4 +41,5 @@ $aLangContent = array(
 	'_membership_smenu_item_join' => 'Регистрация',
 	'_membership_btn_pay' => 'Оплатить',
     '_membership_btn_select' => 'Выбрать',
+    '_membership_btn_renew_brand_pro' => 'Продлить Brand Pro',
 );

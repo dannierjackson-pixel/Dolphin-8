@@ -472,7 +472,8 @@ function getNickName( $ID = '' )
 }
 
 /*
- * True when the profile is a Brand account.
+ * True when the profile has an active Brand Pro membership.
+ * The Brand badge and business features are shown only while it is active.
  */
 function is_brand_account($iProfileId)
 {
@@ -482,25 +483,17 @@ function is_brand_account($iProfileId)
 
     static $aCache = array();
     if (!isset($aCache[$iProfileId])) {
-        $sAccountType = $GLOBALS['MySQL']->getOne("SELECT `AccountType` FROM `Profiles` WHERE `ID`='" . $iProfileId . "' LIMIT 1");
-        $bBrand = (strtolower((string)$sAccountType) === 'brand');
-
-        // An active Brand Pro membership also counts as a Brand account.
-        if (!$bBrand && isset($GLOBALS['MySQL'])) {
-            $sNow = date('Y-m-d H:i:s');
-            $bBrand = (bool)$GLOBALS['MySQL']->getOne(
-                "SELECT 1 FROM `sys_acl_levels_members` AS m
-                 JOIN `sys_acl_levels` AS l ON l.`ID` = m.`IDLevel`
-                 WHERE m.`IDMember` = '" . $iProfileId . "'
-                   AND l.`Name` = 'Brand Pro'
-                   AND l.`Active` = 'yes'
-                   AND m.`DateStarts` <= '" . $sNow . "'
-                   AND (m.`DateExpires` IS NULL OR m.`DateExpires` > '" . $sNow . "')
-                 LIMIT 1"
-            );
-        }
-
-        $aCache[$iProfileId] = $bBrand;
+        $sNow = date('Y-m-d H:i:s');
+        $aCache[$iProfileId] = (bool)$GLOBALS['MySQL']->getOne(
+            "SELECT 1 FROM `sys_acl_levels_members` AS m
+             JOIN `sys_acl_levels` AS l ON l.`ID` = m.`IDLevel`
+             WHERE m.`IDMember` = '" . $iProfileId . "'
+               AND l.`Name` = 'Brand Pro'
+               AND l.`Active` = 'yes'
+               AND m.`DateStarts` <= '" . $sNow . "'
+               AND (m.`DateExpires` IS NULL OR m.`DateExpires` > '" . $sNow . "')
+             LIMIT 1"
+        );
     }
 
     return $aCache[$iProfileId];

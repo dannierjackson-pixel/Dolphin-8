@@ -41,6 +41,30 @@ INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`
 ('profile', '1200px', 'Membership status', '_membership_bcaption_profile_status', 3, 0, 'PHP', 'return BxDolService::call(''membership'', ''profile_block'', array($this->oProfileGen->_iProfileID));', 1, 25.1, 'non,memb', 0);
 
 
+-- Brand Pro renewal reminders
+CREATE TABLE IF NOT EXISTS `bx_mbp_brand_pro_reminders` (
+  `IDMember` int(10) unsigned NOT NULL,
+  `IDLevel` smallint(5) unsigned NOT NULL,
+  `DateExpires` datetime NOT NULL,
+  `ReminderDays` smallint(5) unsigned NOT NULL,
+  `DateSent` datetime NOT NULL,
+  PRIMARY KEY (`IDMember`, `IDLevel`, `DateExpires`, `ReminderDays`),
+  KEY `DateSent` (`DateSent`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
+INSERT INTO `sys_email_templates` (`Name`, `Subject`, `Body`, `Desc`, `LangID`)
+SELECT
+  't_BrandProExpire',
+  'Your Brand Pro membership expires soon',
+  '<bx_include_auto:_email_header.html />\r\n\r\n<p><b>Hello <RealName></b>,</p>\r\n\r\n<p>Your <SiteName> Brand Pro membership will expire <ExpireText>.</p>\r\n\r\n<p><a href="<RenewUrl>">Renew Brand Pro</a></p>\r\n\r\n<bx_include_auto:_email_footer.html />',
+  'Brand Pro renewal reminder',
+  0
+FROM DUAL
+WHERE NOT EXISTS (
+  SELECT 1 FROM `sys_email_templates` WHERE `Name` = 't_BrandProExpire' AND `LangID` = 0
+);
+
+
 -- cron
 INSERT INTO `sys_cron_jobs` (`name`, `time`, `class`, `file`, `eval`) VALUES
 (@sModuleName, '* * * * *', 'BxMbpCron', 'modules/boonex/membership/classes/BxMbpCron.php', '');

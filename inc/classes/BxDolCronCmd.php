@@ -259,14 +259,15 @@ class BxDolCronCmd extends BxDolCron
                 // Calculate last UNIX Timestamp
                 $iLastTimestamp = time() - 24 * 3600;
                 $aLastMem = getMemberMembershipInfo( $aRow['ID'], $iLastTimestamp );
-                if($aCurrentMem['ID'] != $aLastMem['ID']) {
+                if($aCurrentMem['ID'] != $aLastMem['ID'] && $aLastMem['Name'] != 'Brand Pro') {
                     $bMailResult = mem_expiration_letter($aRow['ID'], $aLastMem['Name'], -1);
                     if($bMailResult)
                         $iExpireLetters++;
                 }
             }
-            // If memberhip is not standard then check if it will change
-            else if($aCurrentMem['ID'] != MEMBERSHIP_ID_STANDARD) {
+            // If memberhip is not standard then check if it will change.
+            // Brand Pro reminders are sent by the Membership module cron.
+            else if($aCurrentMem['ID'] != MEMBERSHIP_ID_STANDARD && $aCurrentMem['Name'] != 'Brand Pro') {
             	// Calculate further UNIX Timestamp for expiration check
                 $iFurtherTimestamp = time() + 24 * 3600;
                 $aFurtherMem = getMemberMembershipInfo( $aRow['ID'], $iFurtherTimestamp );

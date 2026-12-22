@@ -20,6 +20,11 @@ DELETE FROM `sys_page_compose_pages` WHERE `Name` IN ('bx_mbp_my_membership', 'b
 DELETE FROM `sys_page_compose` WHERE `Page` IN ('bx_mbp_my_membership', 'bx_mbp_join') OR (`Page` = 'profile' AND `Caption` = '_membership_bcaption_profile_status');
 
 
+-- Brand Pro renewal reminders
+DROP TABLE IF EXISTS `bx_mbp_brand_pro_reminders`;
+DELETE FROM `sys_email_templates` WHERE `Name` = 't_BrandProExpire';
+
+
 -- cron
 DELETE FROM `sys_cron_jobs` WHERE `name`=@sModuleName;
 

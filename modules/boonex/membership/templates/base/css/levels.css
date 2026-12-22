@@ -88,6 +88,13 @@ div.mbp-profile-status img {
     height: auto;
     display: inline-block;
 }
+div.mbp-profile-status-renew {
+    margin-top: 8px;
+}
+div.mbp-profile-status-renew .bx-btn {
+    display: inline-block;
+    float: none;
+}
 
 /*--- Select Level ---*/
 div.mbp-available-levels-wrp, 
