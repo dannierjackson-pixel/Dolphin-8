@@ -10,20 +10,27 @@
  *
  * How to use it on a page that holds the ad frame:
  *
- *   <iframe src="/modules/?r=fmadserver/serveAd&zone=main"
+ *   <iframe data-ad-src="/modules/?r=fmadserver/serveAd&zone=main"
  *           data-desktop-zone="main" data-mobile-zone="mobile"
  *           title="Advertisement" loading="lazy"
  *           style="border:0;width:100%;height:250px;"></iframe>
  *   <script src="/modules/boonex/fmadserver/js/ad-slot.js" defer></script>
  *
+ * The responsive frame has no src at first. The script sets src to the
+ * correct zone before the frame loads, so a narrow screen never requests a
+ * desktop ad first. Do not put a src on a responsive frame.
+ *
  * Optional frame settings (add to the iframe tag):
+ *   data-ad-src="/modules/?r=fmadserver/serveAd&zone=main"
+ *                                 desktop-zone address (required when src is empty)
  *   data-desktop-zone="main"      zone for wide screens
  *   data-mobile-zone="mobile"     zone for narrow screens (default: mobile)
  *   data-ad-breakpoint="768"      px width where it swaps (default: 768)
  *
- * Existing iframes with zone=main or zone=articles also switch without the
- * data attributes. The frame address keeps any other query values, so only
- * "zone" changes. The frame reloads only when the screen crosses the breakpoint.
+ * Existing iframes with a src and zone=main or zone=articles also switch
+ * without the data attributes. The frame address keeps any other query values,
+ * so only "zone" changes. The frame reloads only when the screen crosses the
+ * breakpoint.
  */
 (function () {
     'use strict';
@@ -33,7 +40,7 @@
     }
     window.fmadsAdSlotInit = true;
 
-    var FRAME_SELECTOR = 'iframe[src*="serveAd"]';
+    var FRAME_SELECTOR = 'iframe[src*="serveAd"], iframe[data-ad-src*="serveAd"]';
     var DEFAULT_BREAKPOINT = 768;
     var RESPONSIVE_ZONES = { main: true, articles: true };
 
@@ -71,7 +78,7 @@
     }
 
     function applyFrame(frame) {
-        var src = frame.getAttribute('src') || '';
+        var src = frame.getAttribute('data-ad-src') || frame.getAttribute('src') || '';
         var url;
 
         try {
@@ -89,12 +96,13 @@
 
         mobileZone = mobileZone || 'mobile';
         var zone = modeFor(frame) === 'mobile' ? mobileZone : desktopZone;
+        var target = replaceZone(src, zone);
 
-        if ((url.searchParams.get('zone') || '') === zone) {
+        if ((frame.getAttribute('src') || '') === target) {
             return;
         }
 
-        frame.src = replaceZone(src, zone);
+        frame.src = target;
     }
 
     function watchFrame(frame) {

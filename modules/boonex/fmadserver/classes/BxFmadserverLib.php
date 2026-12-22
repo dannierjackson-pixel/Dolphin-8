@@ -1032,7 +1032,7 @@ function fmads_articles_iframe_enabled($pdo = null)
  */
 function fmads_articles_iframe_html()
 {
-    return '<iframe src="' . fmads_url('serveAd', array('zone' => 'articles'))
+    return '<iframe data-ad-src="' . fmads_url('serveAd', array('zone' => 'articles'))
         . '" data-desktop-zone="articles" data-mobile-zone="mobile" title="Advertisement" loading="lazy" style="border:0;width:100%;height:150px;"></iframe>';
 }
 
@@ -1053,7 +1053,7 @@ function fmads_articles_iframe($pdo = null)
 function fmads_articles_iframe_strip($sText)
 {
     return preg_replace(
-        '~<iframe\b[^>]*src=["\'][^"\']*r=fmadserver/serveAd[^"\']*zone=articles[^"\']*["\'][^>]*>\s*</iframe>~is',
+        '~<iframe\b[^>]*(?:data-ad-src|src)=["\'][^"\']*r=fmadserver/serveAd[^"\']*zone=articles[^"\']*["\'][^>]*>\s*</iframe>~is',
         '',
         (string)$sText
     );

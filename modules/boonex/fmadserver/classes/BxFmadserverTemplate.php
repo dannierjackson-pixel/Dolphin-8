@@ -174,7 +174,7 @@ class BxFmadserverTemplate extends BxDolModuleTemplate
         $sStripeWebhookStatus = !empty($aData['stripe_webhook_set'])
             ? _t('_bx_fmadserver_stripe_configured') : _t('_bx_fmadserver_stripe_not_configured');
 
-        $sIframe = '<iframe src="' . fmads_h(fmads_url('serveAd', array('zone' => 'main')))
+        $sIframe = '<iframe data-ad-src="' . fmads_h(fmads_url('serveAd', array('zone' => 'main')))
             . '" data-desktop-zone="main" data-mobile-zone="mobile" title="Advertisement" loading="lazy" style="border:0;width:100%;height:250px;"></iframe>';
         $sScript = '<script src="' . fmads_h(fmads_module_asset('js/ad-slot.js')) . '" defer></script>';
         $sArticlesIframe = fmads_articles_iframe_html();
