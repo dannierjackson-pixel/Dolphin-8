@@ -46,7 +46,7 @@ class BxFmadserverInstaller extends BxDolInstaller
     private function _installPageBlocks()
     {
         $sBase = rtrim(BX_DOL_URL_ROOT, '/') . '/';
-        $sMain = '<iframe src="' . $sBase . 'modules/?r=fmadserver/serveAd&zone=main" title="Advertisement" loading="lazy" style="border:0;width:100%;height:150px;"></iframe>';
+        $sMain = '<iframe src="' . $sBase . 'modules/?r=fmadserver/serveAd&zone=main" data-desktop-zone="main" data-mobile-zone="mobile" title="Advertisement" loading="lazy" style="border:0;width:100%;height:150px;"></iframe>';
         $sSidebar = '<iframe src="' . $sBase . 'modules/?r=fmadserver/serveAd&zone=sidebar" title="Advertisement" loading="lazy" style="border:0;width:100%;height:150px;"></iframe>';
         $sSidebarTall = '<iframe src="' . $sBase . 'modules/?r=fmadserver/serveAd&zone=sidebar" title="Advertisement" loading="lazy" style="border:0;width:100%;height:400px;"></iframe>';
 

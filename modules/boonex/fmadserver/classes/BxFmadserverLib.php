@@ -1033,7 +1033,7 @@ function fmads_articles_iframe_enabled($pdo = null)
 function fmads_articles_iframe_html()
 {
     return '<iframe src="' . fmads_url('serveAd', array('zone' => 'articles'))
-        . '" title="Advertisement" loading="lazy" style="border:0;width:100%;height:150px;"></iframe>';
+        . '" data-desktop-zone="articles" data-mobile-zone="mobile" title="Advertisement" loading="lazy" style="border:0;width:100%;height:150px;"></iframe>';
 }
 
 /**

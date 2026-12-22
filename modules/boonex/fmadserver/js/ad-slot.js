@@ -3,29 +3,39 @@
  * Developer: Dannie Jackson  Copyright 2026 All Rights Reserved
  * Dolphin 8 module integration. Authorized for Dolphin 8.
  *
- * Purpose: one ad iframe, two zones. The script keeps the frame on the
- * "main" zone for wide screens and on the "mobile" zone for narrow screens.
+ * Purpose: one ad iframe, two zones. The script keeps the frame on its
+ * desktop zone for wide screens and switches to the mobile zone for narrow
+ * screens. Main and Articles iframes switch automatically. Sidebar and video
+ * iframes are left unchanged.
  *
  * How to use it on a page that holds the ad frame:
  *
  *   <iframe src="/modules/?r=fmadserver/serveAd&zone=main"
+ *           data-desktop-zone="main" data-mobile-zone="mobile"
  *           title="Advertisement" loading="lazy"
  *           style="border:0;width:100%;height:250px;"></iframe>
  *   <script src="/modules/boonex/fmadserver/js/ad-slot.js" defer></script>
  *
  * Optional frame settings (add to the iframe tag):
- *   data-desktop-zone="main"      zone for wide screens   (default: main)
+ *   data-desktop-zone="main"      zone for wide screens
  *   data-mobile-zone="mobile"     zone for narrow screens (default: mobile)
  *   data-ad-breakpoint="768"      px width where it swaps (default: 768)
  *
- * The frame address keeps any other query values, so only "zone" changes.
- * The frame reloads only when the screen crosses the breakpoint.
+ * Existing iframes with zone=main or zone=articles also switch without the
+ * data attributes. The frame address keeps any other query values, so only
+ * "zone" changes. The frame reloads only when the screen crosses the breakpoint.
  */
 (function () {
     'use strict';
 
-    var FRAME_SELECTOR = 'iframe[src*="r=fmadserver/serveAd"]';
+    if (window.fmadsAdSlotInit) {
+        return;
+    }
+    window.fmadsAdSlotInit = true;
+
+    var FRAME_SELECTOR = 'iframe[src*="serveAd"]';
     var DEFAULT_BREAKPOINT = 768;
+    var RESPONSIVE_ZONES = { main: true, articles: true };
 
     function breakpointFor(frame) {
         var raw = parseInt(frame.getAttribute('data-ad-breakpoint'), 10);
@@ -37,29 +47,68 @@
         return window.matchMedia('(max-width: ' + limit + 'px)').matches ? 'mobile' : 'desktop';
     }
 
-    function zoneFor(frame, mode) {
-        if (mode === 'mobile') {
-            return frame.getAttribute('data-mobile-zone') || 'mobile';
+    function desktopZoneFor(frame, url) {
+        var zone = frame.getAttribute('data-desktop-zone');
+        if (zone) {
+            return zone;
         }
-        return frame.getAttribute('data-desktop-zone') || 'main';
+
+        zone = url.searchParams.get('zone') || '';
+        if (RESPONSIVE_ZONES[zone]) {
+            frame.setAttribute('data-desktop-zone', zone);
+            return zone;
+        }
+
+        return '';
+    }
+
+    function replaceZone(src, zone) {
+        var encoded = encodeURIComponent(zone);
+        if (/([?&]zone=)[^&]*/.test(src)) {
+            return src.replace(/([?&]zone=)[^&]*/, '$1' + encoded);
+        }
+        return src + (src.indexOf('?') === -1 ? '?' : '&') + 'zone=' + encoded;
     }
 
     function applyFrame(frame) {
-        var zone = zoneFor(frame, modeFor(frame));
+        var src = frame.getAttribute('src') || '';
         var url;
 
         try {
-            url = new URL(frame.getAttribute('src'), window.location.href);
+            url = new URL(src, window.location.href);
         } catch (error) {
             return;
         }
 
-        if (url.searchParams.get('zone') === zone) {
+        var desktopZone = desktopZoneFor(frame, url);
+        var mobileZone = frame.getAttribute('data-mobile-zone') || '';
+
+        if (!desktopZone || (!mobileZone && !RESPONSIVE_ZONES[desktopZone])) {
             return;
         }
 
-        url.searchParams.set('zone', zone);
-        frame.src = url.toString();
+        mobileZone = mobileZone || 'mobile';
+        var zone = modeFor(frame) === 'mobile' ? mobileZone : desktopZone;
+
+        if ((url.searchParams.get('zone') || '') === zone) {
+            return;
+        }
+
+        frame.src = replaceZone(src, zone);
+    }
+
+    function watchFrame(frame) {
+        if (frame.getAttribute('data-fmads-watch') === '1' || typeof window.matchMedia !== 'function') {
+            return;
+        }
+        frame.setAttribute('data-fmads-watch', '1');
+
+        var query = window.matchMedia('(max-width: ' + (breakpointFor(frame) - 1) + 'px)');
+        if (typeof query.addEventListener === 'function') {
+            query.addEventListener('change', onResize);
+        } else if (typeof query.addListener === 'function') {
+            query.addListener(onResize);
+        }
     }
 
     function update() {
@@ -67,6 +116,7 @@
         var i;
 
         for (i = 0; i < frames.length; i++) {
+            watchFrame(frames[i]);
             applyFrame(frames[i]);
         }
     }
@@ -84,6 +134,8 @@
         update();
         window.addEventListener('resize', onResize, { passive: true });
         window.addEventListener('orientationchange', onResize);
+        window.addEventListener('pageshow', update);
+        window.setInterval(update, 500);
     }
 
     if (document.readyState === 'loading') {

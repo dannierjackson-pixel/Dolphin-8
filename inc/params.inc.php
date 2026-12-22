@@ -67,6 +67,10 @@ $oSysTemplate->addJsSystem(array(
     'jquery.cookie.min.js',
 ));
 
+//--- FM Ad Server responsive zone switch ---//
+if(file_exists(BX_DIRECTORY_PATH_ROOT . 'modules/boonex/fmadserver/js/ad-slot.js'))
+    $oSysTemplate->addJs('modules/boonex/fmadserver/js/|ad-slot.js');
+
 //--- Add default language keys in JS output ---//
 $oSysTemplate->addJsTranslation(array(
     '_Counter',
