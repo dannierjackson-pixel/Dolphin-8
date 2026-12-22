@@ -62,8 +62,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $userStmt = $pdo->prepare(
-    'SELECT id, display_name, email, role, status, website_url,
-            registration_ip, created_at
+    'SELECT id, display_name, email, profile_id, role, status, website_url,
+            registration_ip, created_at, auto_reload_enabled, auto_reload_amount_cents,
+            stripe_payment_method_brand, stripe_payment_method_last4,
+            stripe_payment_method_id
      FROM `bx_fmadserver_users`
      WHERE id = :id
      LIMIT 1'
@@ -122,6 +124,13 @@ $balanceCents = (int)($wallet['balance_cents'] ?? 0);
 $topupCents   = (int)($wallet['topup_cents'] ?? 0);
 $lastTopupAt  = (string)($wallet['last_topup_at'] ?? '');
 $isAdvertiser = $account['role'] === 'advertiser';
+$linkedProfileId = (int)($account['profile_id'] ?? 0);
+$linkedProfile = $linkedProfileId > 0 ? fmads_site_profile($pdo, $linkedProfileId) : false;
+$autoReloadEnabled = !empty($account['auto_reload_enabled']);
+$autoReloadAmount = (int)($account['auto_reload_amount_cents'] ?? 0);
+$savedCardBrand = trim((string)($account['stripe_payment_method_brand'] ?? ''));
+$savedCardLast4 = trim((string)($account['stripe_payment_method_last4'] ?? ''));
+$hasSavedCard = trim((string)($account['stripe_payment_method_id'] ?? '')) !== '';
 $pageTitle  = 'Advertiser: ' . (string)$account['display_name'];
 $activePage = 'admin-user.php';
 $pageUser   = $admin;
@@ -154,6 +163,43 @@ fmads_page_start();
                        rel="noopener noreferrer"><?= fmads_h($website) ?></a>
                 <?php else: ?>
                     <span class="note">Not set</span>
+                <?php endif; ?>
+            </dd>
+
+            <dt>Brand Pro profile</dt>
+            <dd>
+                <?php if ($linkedProfileId > 0): ?>
+                    Linked to profile #<?= (int)$linkedProfileId ?>
+                    <?php if ($linkedProfile): ?>
+                        <strong><?= fmads_h($linkedProfile['NickName']) ?></strong>
+                        (<?= fmads_h($linkedProfile['Email']) ?>)
+                        <?php if (!empty($linkedProfile['brand_pro_active'])): ?>
+                            <span class="badge badge-active">Brand Pro active</span>
+                        <?php else: ?>
+                            <span class="badge badge-suspended">Brand Pro not active</span>
+                        <?php endif; ?>
+                    <?php else: ?>
+                        <span class="note">Profile not found</span>
+                    <?php endif; ?>
+                <?php else: ?>
+                    <span class="note">Not linked (email match only)</span>
+                <?php endif; ?>
+            </dd>
+
+            <dt>Automatic top-up</dt>
+            <dd>
+                <?php if ($autoReloadEnabled && $autoReloadAmount > 0): ?>
+                    <span class="badge badge-active">On</span>
+                    $<?= fmads_h(fmads_dollars($autoReloadAmount)) ?>
+                    <?php if (!$hasSavedCard): ?><span class="note">(no saved card)</span><?php endif; ?>
+                <?php else: ?>
+                    <span class="note">Off</span>
+                <?php endif; ?>
+                <?php if ($hasSavedCard): ?>
+                    <div class="note">
+                        Card: <?= fmads_h($savedCardBrand !== '' ? ucfirst($savedCardBrand) : 'card') ?>
+                        <?= $savedCardLast4 !== '' ? ' ending in ' . fmads_h($savedCardLast4) : '' ?>
+                    </div>
                 <?php endif; ?>
             </dd>
 

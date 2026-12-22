@@ -31,9 +31,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
     $stmt->execute(array('status' => $newStatus, 'id' => $adId));
 
-    $message = $stmt->rowCount() === 1
-        ? 'Ad updated.'
-        : 'That ad was not pending or could not be found.';
+    if ($stmt->rowCount() === 1) {
+        $message = 'Ad updated.';
+
+        try {
+            $ownerStmt = $pdo->prepare(
+                "SELECT a.name, u.email, u.display_name, u.status AS owner_status
+                 FROM `bx_fmadserver_ads` AS a
+                 JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
+                 WHERE a.id = :id
+                 LIMIT 1"
+            );
+            $ownerStmt->execute(array('id' => $adId));
+            $ownerRow = $ownerStmt->fetch();
+
+            if ($ownerRow
+                && (string)$ownerRow['owner_status'] === 'active'
+                && trim((string)$ownerRow['email']) !== ''
+            ) {
+                bx_import('BxDolEmailTemplates');
+                $oTemplates = new BxDolEmailTemplates();
+                $aKeys = array(
+                    'DisplayName' => (string)$ownerRow['display_name'],
+                    'AdName' => (string)$ownerRow['name'],
+                    'AdLink' => fmads_url('ad', array('id' => $adId)),
+                    'EditLink' => fmads_url('editAd', array('id' => $adId)),
+                    'DashboardLink' => fmads_url('dashboard'),
+                );
+                $aKeys = array_map('fmads_h', $aKeys);
+                fmads_send_ad_alert_email(
+                    $oTemplates,
+                    $action === 'approve' ? 'fmads_ad_approved' : 'fmads_ad_rejected',
+                    trim((string)$ownerRow['email']),
+                    $aKeys
+                );
+            }
+        } catch (Throwable $e) {
+            error_log('Ad review email failed: ' . $e->getMessage());
+        }
+    } else {
+        $message = 'That ad was not pending or could not be found.';
+    }
 }
 
 $stmt = $pdo->query(

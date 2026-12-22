@@ -49,7 +49,14 @@ foreach ($ads as $ad) {
     $totalSpent = fmads_ad_spend_cents($pdo, (int)$ad['id'], false);
     list($alertState, $alertItems) = fmads_ad_alert_items($pricing, $ad, $totalSpent, $todaySpent);
 
-    if ($ad['status'] === 'active' || ($ad['status'] === 'paused' && $ad['pause_reason'] === 'daily_budget')) {
+    if ($ad['status'] === 'paused' && $ad['pause_reason'] === 'wallet') {
+        $aUserAlerts[] = array(
+            'id' => (int)$ad['id'],
+            'name' => (string)$ad['name'],
+            'message' => 'This ad is paused because your wallet is empty. Add funds to start it again.',
+            'top_up' => true,
+        );
+    } elseif ($ad['status'] === 'active' || ($ad['status'] === 'paused' && $ad['pause_reason'] === 'daily_budget')) {
         foreach ($alertItems as $item) {
             $aUserAlerts[] = array(
                 'id' => (int)$ad['id'],
@@ -93,7 +100,8 @@ fmads_page_start();
         <div class="card brand-pro-card">
             <p><strong>Brand Pro benefit</strong> · <?= fmads_h($brandProText) ?></p>
             <p class="note"><a href="<?= fmads_h(fmads_brand_pro_link()) ?>">See Brand Pro membership</a>.
-                Use the same email on your ad server account and your Brand Pro account.</p>
+                Use the same email on your ad server account and your Brand Pro account, or
+                <a href="<?= fmads_h(fmads_url('account')) ?>#brand-pro">link your site profile in My account</a>.</p>
         </div>
     <?php endif; ?>
 
@@ -113,7 +121,8 @@ fmads_page_start();
                 <?php endforeach; ?>
             </ul>
             <p class="note">Edit the ad to add budget or change the end date. A paused ad starts
-                again after an admin approves the change. A daily budget pause starts again tomorrow.</p>
+                again after an admin approves the change. A daily budget pause starts again tomorrow.
+                A wallet pause starts again after a top-up.</p>
         </div>
     <?php endif; ?>
 

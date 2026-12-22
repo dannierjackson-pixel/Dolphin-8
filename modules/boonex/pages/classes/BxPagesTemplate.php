@@ -20,7 +20,7 @@ class BxPagesTemplate extends BxDolModuleTemplate
     {
         parent::__construct($oConfig, $oDb);
 
-        $this->_aTemplates = array('list', 'unit', 'view');
+        $this->_aTemplates = array('list', 'unit', 'view', 'contact');
     }
 
     /**

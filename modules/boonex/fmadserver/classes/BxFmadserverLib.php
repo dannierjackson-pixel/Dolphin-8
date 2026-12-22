@@ -1364,11 +1364,117 @@ function fmads_is_brand_pro_email($pdo, $email)
 }
 
 /**
- * True when the ad server account email belongs to a Brand Pro member.
+ * Profile ID of a Brand Pro member, checked by profile id only.
+ */
+function fmads_brand_pro_profile_by_id($pdo, $profileId)
+{
+    static $cache = array();
+
+    $profileId = (int)$profileId;
+    if ($profileId <= 0)
+        return 0;
+
+    if (array_key_exists($profileId, $cache))
+        return $cache[$profileId];
+
+    $cache[$profileId] = 0;
+    try {
+        $stmt = $pdo->prepare(
+            "SELECT p.ID
+             FROM `Profiles` AS p
+             JOIN `sys_acl_levels_members` AS m ON m.IDMember = p.ID
+             JOIN `sys_acl_levels` AS l ON l.ID = m.IDLevel
+             WHERE p.ID = :id
+               AND l.Name = 'Brand Pro'
+               AND l.Active = 'yes'
+               AND m.DateStarts <= :now_start
+               AND (m.DateExpires IS NULL OR m.DateExpires > :now_end)
+             LIMIT 1"
+        );
+        $now = date('Y-m-d H:i:s');
+        $stmt->execute(array(
+            'id' => $profileId,
+            'now_start' => $now,
+            'now_end' => $now,
+        ));
+        $cache[$profileId] = (int)$stmt->fetchColumn();
+    } catch (Throwable $e) {
+        error_log('Brand Pro profile lookup failed: ' . $e->getMessage());
+    }
+
+    return $cache[$profileId];
+}
+
+/**
+ * Site profile details and Brand Pro status by profile id.
+ */
+function fmads_site_profile($pdo, $profileId)
+{
+    static $cache = array();
+
+    $profileId = (int)$profileId;
+    if ($profileId <= 0)
+        return false;
+
+    if (array_key_exists($profileId, $cache))
+        return $cache[$profileId];
+
+    $cache[$profileId] = false;
+    try {
+        $stmt = $pdo->prepare(
+            "SELECT p.ID, p.NickName, p.Email, p.Status,
+                    CASE WHEN EXISTS (
+                        SELECT 1
+                        FROM `sys_acl_levels_members` AS m
+                        JOIN `sys_acl_levels` AS l ON l.ID = m.IDLevel
+                        WHERE m.IDMember = p.ID
+                          AND l.Name = 'Brand Pro'
+                          AND l.Active = 'yes'
+                          AND m.DateStarts <= :now_start
+                          AND (m.DateExpires IS NULL OR m.DateExpires > :now_end)
+                    ) THEN 1 ELSE 0 END AS brand_pro_active
+             FROM `Profiles` AS p
+             WHERE p.ID = :id
+             LIMIT 1"
+        );
+        $now = date('Y-m-d H:i:s');
+        $stmt->execute(array(
+            'id' => $profileId,
+            'now_start' => $now,
+            'now_end' => $now,
+        ));
+        $row = $stmt->fetch();
+        if ($row)
+            $cache[$profileId] = $row;
+    } catch (Throwable $e) {
+        error_log('Site profile lookup failed: ' . $e->getMessage());
+    }
+
+    return $cache[$profileId];
+}
+
+/**
+ * Brand Pro profile ID for one ad server user.
+ * An explicit profile link is used first; email match is the legacy fallback.
+ */
+function fmads_brand_pro_profile_for_user($pdo, $user)
+{
+    if (!is_array($user))
+        return 0;
+
+    $profileId = (int)($user['profile_id'] ?? 0);
+    if ($profileId > 0)
+        return fmads_brand_pro_profile_by_id($pdo, $profileId) > 0 ? $profileId : 0;
+
+    return fmads_brand_pro_profile($pdo, (string)($user['email'] ?? ''));
+}
+
+/**
+ * True when the ad server account belongs to a Brand Pro member.
  */
 function fmads_is_brand_pro_user($pdo, $user)
 {
-    return is_array($user) && fmads_is_brand_pro_email($pdo, (string)($user['email'] ?? ''));
+    return is_array($user) && fmads_brand_pro_profile_for_user($pdo, $user) > 0;
 }
 
 /**
@@ -1424,6 +1530,7 @@ function fmads_pricing($pdo)
         'brand_pro_monthly_credit_cents' => 500,
         'low_budget_alert_percent' => 20,
         'expiry_alert_days' => 3,
+        'wallet_low_alert_cents' => 500,
     );
 
     try {
@@ -1433,7 +1540,8 @@ function fmads_pricing($pdo)
              WHERE setting_key IN ('cpc_cents', 'cpm_cents', 'video_cpc_cents', 'video_cpm_cents',
                                    'free_impressions', 'brand_pro_discount_percent',
                                    'brand_pro_monthly_credit_cents',
-                                   'low_budget_alert_percent', 'expiry_alert_days')"
+                                   'low_budget_alert_percent', 'expiry_alert_days',
+                                   'wallet_low_alert_cents')"
         );
         foreach ($stmt->fetchAll() as $row) {
             $key = (string)$row['setting_key'];
@@ -1450,7 +1558,7 @@ function fmads_pricing($pdo)
 /**
  * Save the ad prices.
  */
-function fmads_save_pricing($pdo, $cpcCents, $cpmCents, $freeImpressions, $videoCpcCents = 0, $videoCpmCents = 0, $brandDiscountPercent = 0, $brandCreditCents = 0, $lowBudgetPercent = 20, $expiryAlertDays = 3)
+function fmads_save_pricing($pdo, $cpcCents, $cpmCents, $freeImpressions, $videoCpcCents = 0, $videoCpmCents = 0, $brandDiscountPercent = 0, $brandCreditCents = 0, $lowBudgetPercent = 20, $expiryAlertDays = 3, $walletLowAlertCents = 500)
 {
     fmads_setting_set($pdo, 'cpc_cents', (int)$cpcCents);
     fmads_setting_set($pdo, 'cpm_cents', (int)$cpmCents);
@@ -1461,6 +1569,7 @@ function fmads_save_pricing($pdo, $cpcCents, $cpmCents, $freeImpressions, $video
     fmads_setting_set($pdo, 'brand_pro_monthly_credit_cents', max(0, (int)$brandCreditCents));
     fmads_setting_set($pdo, 'low_budget_alert_percent', max(0, min(100, (int)$lowBudgetPercent)));
     fmads_setting_set($pdo, 'expiry_alert_days', max(0, min(365, (int)$expiryAlertDays)));
+    fmads_setting_set($pdo, 'wallet_low_alert_cents', max(0, (int)$walletLowAlertCents));
 }
 
 /**
@@ -1804,6 +1913,7 @@ function fmads_pause_reason_short($reason)
         case 'total_budget': return 'Total budget reached';
         case 'daily_budget': return 'Daily budget reached (starts again tomorrow)';
         case 'expiry': return 'End date passed';
+        case 'wallet': return 'Wallet empty (pauses until you add funds)';
         default: return '';
     }
 }
@@ -1820,6 +1930,8 @@ function fmads_pause_reason_text($reason)
             return 'This ad is paused because it reached today\'s budget. It starts again tomorrow.';
         case 'expiry':
             return 'This ad is paused because its end date has passed. Change the end date and send the ad for review to start it again.';
+        case 'wallet':
+            return 'This ad is paused because your wallet is empty. Add funds to start it again. It starts again automatically after a top-up.';
         default:
             return 'This ad is paused, so it does not show on the site.';
     }
@@ -1882,19 +1994,24 @@ function fmads_send_ad_alert_email($oTemplates, $templateName, $to, $keys)
 }
 
 /**
- * Auto-pause ads for budget or expiry, resume daily pauses on the next day,
- * and send low budget and ending-soon alerts once.
+ * Auto-pause ads for budget, expiry or an empty wallet, resume the automatic
+ * pauses when the blocker clears, and send the related email notices once.
  */
 function fmads_process_ad_alerts($pdo)
 {
     $pricing = fmads_pricing($pdo);
     $today = date('Y-m-d');
+    $freeLimit = max(0, (int)$pricing['free_impressions']);
+    $lowWalletCents = max(0, (int)($pricing['wallet_low_alert_cents'] ?? 500));
 
     try {
         $stmt = $pdo->query(
-            "SELECT a.id, a.owner_user_id, a.name, a.status, a.pause_reason,
+            "SELECT a.id, a.owner_user_id, a.name, a.status, a.pause_reason, a.ad_type,
                     a.daily_budget_cents, a.total_budget_cents, a.expires_at,
-                    u.email AS owner_email, u.display_name AS owner_name, u.status AS owner_status
+                    u.email AS owner_email, u.display_name AS owner_name,
+                    u.status AS owner_status, u.profile_id AS owner_profile_id,
+                    (SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
+                      WHERE e.ad_id = a.id AND e.event_type = 'impression') AS impression_count
              FROM `bx_fmadserver_ads` AS a
              JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
              WHERE a.status IN ('active', 'paused')"
@@ -1911,15 +2028,52 @@ function fmads_process_ad_alerts($pdo)
     bx_import('BxDolEmailTemplates');
     $oTemplates = new BxDolEmailTemplates();
     $iSent = 0;
+    $ownerCache = array();
+    $walletNeededOwners = array();
 
     foreach ($rows as $ad) {
         $iAdId = (int)$ad['id'];
+        $iOwnerId = (int)$ad['owner_user_id'];
+        $ownerEmail = trim((string)$ad['owner_email']);
+        $ownerName = (string)$ad['owner_name'];
+        $ownerStatus = (string)$ad['owner_status'];
+
+        if (!isset($ownerCache[$iOwnerId])) {
+            $ownerUser = array(
+                'id' => $iOwnerId,
+                'email' => $ownerEmail,
+                'profile_id' => (int)($ad['owner_profile_id'] ?? 0),
+            );
+            $isOwnerBrandPro = fmads_is_brand_pro_user($pdo, $ownerUser);
+            if ($isOwnerBrandPro)
+                fmads_brand_pro_grant_monthly_credit($pdo, $ownerUser);
+
+            $ownerCache[$iOwnerId] = array(
+                'brand_pro' => $isOwnerBrandPro,
+                'balance' => fmads_wallet_balance($pdo, $iOwnerId),
+                'owner' => $ownerUser,
+                'display_name' => $ownerName,
+                'status' => $ownerStatus,
+            );
+        }
+
+        $ownerData = $ownerCache[$iOwnerId];
+        $isBrandPro = !empty($ownerData['brand_pro']);
         $iTotalSpent = fmads_ad_spend_cents($pdo, $iAdId, false);
         $iTodaySpent = fmads_ad_spend_cents($pdo, $iAdId, true);
         list($state, $items) = fmads_ad_alert_items($pricing, $ad, $iTotalSpent, $iTodaySpent, $today);
 
+        $adType = ((string)($ad['ad_type'] ?? 'image') === 'video') ? 'video' : 'image';
+        $rates = fmads_ad_rates($pricing, $adType, $isBrandPro);
+        $hasPrices = ($rates['cpm_cents'] > 0 || $rates['cpc_cents'] > 0);
+        $walletBlocked = $hasPrices
+            && (int)($ad['impression_count'] ?? 0) >= $freeLimit
+            && (int)$ownerData['balance'] <= 0;
+
         $sStatus = (string)$ad['status'];
         $sReason = (string)$ad['pause_reason'];
+        $bPausedNow = false;
+        $bResumedNow = false;
 
         if ($sStatus === 'active') {
             $sNewReason = '';
@@ -1929,6 +2083,8 @@ function fmads_process_ad_alerts($pdo)
                 $sNewReason = 'total_budget';
             elseif ($state['daily_reached'])
                 $sNewReason = 'daily_budget';
+            elseif ($walletBlocked)
+                $sNewReason = 'wallet';
 
             if ($sNewReason !== '') {
                 $update = $pdo->prepare(
@@ -1937,35 +2093,88 @@ function fmads_process_ad_alerts($pdo)
                      WHERE id = :id AND status = 'active'"
                 );
                 $update->execute(array('reason' => $sNewReason, 'id' => $iAdId));
-                $sStatus = 'paused';
-                $sReason = $sNewReason;
+                if ($update->rowCount() === 1) {
+                    $sStatus = 'paused';
+                    $sReason = $sNewReason;
+                    $bPausedNow = true;
+                }
             }
-        } elseif ($sStatus === 'paused' && $sReason === 'daily_budget') {
-            if ($state['expired']) {
-                $update = $pdo->prepare("UPDATE `bx_fmadserver_ads` SET pause_reason = 'expiry' WHERE id = :id AND pause_reason = 'daily_budget'");
-                $update->execute(array('id' => $iAdId));
-                $sReason = 'expiry';
-            } elseif ($state['total_reached']) {
-                $update = $pdo->prepare("UPDATE `bx_fmadserver_ads` SET pause_reason = 'total_budget' WHERE id = :id AND pause_reason = 'daily_budget'");
-                $update->execute(array('id' => $iAdId));
-                $sReason = 'total_budget';
-            } elseif (!$state['daily_reached']) {
+        } elseif ($sStatus === 'paused' && in_array($sReason, array('daily_budget', 'wallet'), true)) {
+            $sNewReason = '';
+            if ($state['expired'])
+                $sNewReason = 'expiry';
+            elseif ($state['total_reached'])
+                $sNewReason = 'total_budget';
+            elseif ($state['daily_reached'])
+                $sNewReason = 'daily_budget';
+            elseif ($walletBlocked)
+                $sNewReason = 'wallet';
+
+            if ($sNewReason === '') {
                 $update = $pdo->prepare(
                     "UPDATE `bx_fmadserver_ads`
                      SET status = 'active', pause_reason = ''
-                     WHERE id = :id AND status = 'paused' AND pause_reason = 'daily_budget'"
+                     WHERE id = :id AND status = 'paused' AND pause_reason = :old_reason"
                 );
-                $update->execute(array('id' => $iAdId));
-                $sStatus = 'active';
-                $sReason = '';
+                $update->execute(array('id' => $iAdId, 'old_reason' => $sReason));
+                if ($update->rowCount() === 1) {
+                    $sStatus = 'active';
+                    $sReason = '';
+                    $bResumedNow = true;
+                }
+            } elseif ($sNewReason !== $sReason) {
+                $update = $pdo->prepare(
+                    "UPDATE `bx_fmadserver_ads`
+                     SET pause_reason = :reason
+                     WHERE id = :id AND status = 'paused' AND pause_reason = :old_reason"
+                );
+                $update->execute(array(
+                    'reason' => $sNewReason,
+                    'id' => $iAdId,
+                    'old_reason' => $sReason,
+                ));
+                if ($update->rowCount() === 1)
+                    $sReason = $sNewReason;
             }
         }
+
+        $bOwnerCanEmail = ($ownerStatus === 'active' && $ownerEmail !== '');
+
+        if ($bPausedNow && $bOwnerCanEmail) {
+            $aKeys = array(
+                'DisplayName' => $ownerName,
+                'AdName' => (string)$ad['name'],
+                'ReasonText' => fmads_pause_reason_text($sReason),
+                'AdLink' => fmads_url('ad', array('id' => $iAdId)),
+                'EditLink' => fmads_url('editAd', array('id' => $iAdId)),
+                'TopUpLink' => fmads_url('topUp'),
+                'DashboardLink' => fmads_url('dashboard'),
+            );
+            $aKeys = array_map('fmads_h', $aKeys);
+            if (fmads_send_ad_alert_email($oTemplates, 'fmads_ad_paused', $ownerEmail, $aKeys))
+                $iSent++;
+        }
+
+        if ($bResumedNow && $bOwnerCanEmail) {
+            $aKeys = array(
+                'DisplayName' => $ownerName,
+                'AdName' => (string)$ad['name'],
+                'AdLink' => fmads_url('ad', array('id' => $iAdId)),
+                'DashboardLink' => fmads_url('dashboard'),
+            );
+            $aKeys = array_map('fmads_h', $aKeys);
+            if (fmads_send_ad_alert_email($oTemplates, 'fmads_ad_resumed', $ownerEmail, $aKeys))
+                $iSent++;
+        }
+
+        if ($hasPrices && (int)($ad['impression_count'] ?? 0) >= $freeLimit && $sStatus === 'active')
+            $walletNeededOwners[$iOwnerId] = true;
 
         if ($state['expired'])
             continue;
         if (!($sStatus === 'active' || ($sStatus === 'paused' && $sReason === 'daily_budget')))
             continue;
-        if ((string)$ad['owner_status'] !== 'active' || (string)$ad['owner_email'] === '')
+        if (!$bOwnerCanEmail)
             continue;
 
         foreach ($items as $item) {
@@ -1977,7 +2186,7 @@ function fmads_process_ad_alerts($pdo)
                 : ($item['type'] === 'low_daily_budget' ? 'fmads_ad_low_daily_budget' : 'fmads_ad_low_budget');
 
             $aKeys = array(
-                'DisplayName' => (string)$ad['owner_name'],
+                'DisplayName' => $ownerName,
                 'AdName' => (string)$ad['name'],
                 'AdLink' => fmads_url('ad', array('id' => $iAdId)),
                 'DashboardLink' => fmads_url('dashboard'),
@@ -1992,14 +2201,450 @@ function fmads_process_ad_alerts($pdo)
             }
             $aKeys = array_map('fmads_h', $aKeys);
 
-            if (!fmads_send_ad_alert_email($oTemplates, $sTemplate, (string)$ad['owner_email'], $aKeys))
+            if (!fmads_send_ad_alert_email($oTemplates, $sTemplate, $ownerEmail, $aKeys))
                 fmads_release_ad_alert($pdo, $iAdId, $item['type'], $item['key']);
             else
                 $iSent++;
         }
     }
 
+    // Low wallet warnings: one email per low-balance period.
+    if ($lowWalletCents > 0) {
+        foreach ($ownerCache as $iOwnerId => $ownerData) {
+            $iBalance = (int)$ownerData['balance'];
+
+            if ($iBalance > $lowWalletCents) {
+                fmads_clear_user_alert($pdo, $iOwnerId, 'low_wallet');
+                continue;
+            }
+
+            if ($iBalance <= 0 || empty($walletNeededOwners[$iOwnerId]))
+                continue;
+            if ((string)$ownerData['status'] !== 'active')
+                continue;
+
+            $ownerEmail = trim((string)($ownerData['owner']['email'] ?? ''));
+            if ($ownerEmail === '')
+                continue;
+
+            $alertKey = 'threshold:' . $lowWalletCents;
+            if (!fmads_claim_user_alert($pdo, $iOwnerId, 'low_wallet', $alertKey))
+                continue;
+
+            $aKeys = array(
+                'DisplayName' => (string)($ownerData['display_name'] ?? $ownerEmail),
+                'Balance' => '$' . fmads_dollars($iBalance),
+                'Threshold' => '$' . fmads_dollars($lowWalletCents),
+                'TopUpLink' => fmads_url('topUp'),
+                'DashboardLink' => fmads_url('dashboard'),
+            );
+            $aKeys = array_map('fmads_h', $aKeys);
+
+            if (!fmads_send_ad_alert_email($oTemplates, 'fmads_wallet_low', $ownerEmail, $aKeys))
+                fmads_release_user_alert($pdo, $iOwnerId, 'low_wallet', $alertKey);
+            else
+                $iSent++;
+        }
+    }
+
     return $iSent;
+}
+
+/**
+ * Claim one account-level alert before sending its email.
+ */
+function fmads_claim_user_alert($pdo, $userId, $type, $key)
+{
+    try {
+        $stmt = $pdo->prepare(
+            "INSERT IGNORE INTO `bx_fmadserver_user_alerts` (user_id, alert_type, alert_key)
+             VALUES (:user_id, :type, :key)"
+        );
+        $stmt->execute(array(
+            'user_id' => (int)$userId,
+            'type' => (string)$type,
+            'key' => (string)$key,
+        ));
+        return $stmt->rowCount() > 0;
+    } catch (Throwable $e) {
+        return false;
+    }
+}
+
+function fmads_release_user_alert($pdo, $userId, $type, $key)
+{
+    try {
+        $stmt = $pdo->prepare(
+            'DELETE FROM `bx_fmadserver_user_alerts`
+             WHERE user_id = :user_id AND alert_type = :type AND alert_key = :key'
+        );
+        $stmt->execute(array(
+            'user_id' => (int)$userId,
+            'type' => (string)$type,
+            'key' => (string)$key,
+        ));
+    } catch (Throwable $e) {
+        // Keep going when the alert table is not ready.
+    }
+}
+
+function fmads_clear_user_alert($pdo, $userId, $type)
+{
+    try {
+        $stmt = $pdo->prepare(
+            'DELETE FROM `bx_fmadserver_user_alerts`
+             WHERE user_id = :user_id AND alert_type = :type'
+        );
+        $stmt->execute(array('user_id' => (int)$userId, 'type' => (string)$type));
+    } catch (Throwable $e) {
+        // Keep going when the alert table is not ready.
+    }
+}
+
+/**
+ * Send one weekly performance summary to each active user with ads.
+ * The week key prevents duplicate emails for the same ISO week.
+ */
+function fmads_send_weekly_summaries($pdo)
+{
+    $pricing = fmads_pricing($pdo);
+    $weekKey = 'week:' . date('o-\WW');
+    $startDate = date('Y-m-d', strtotime('today -6 days'));
+    $endDate = date('Y-m-d');
+
+    try {
+        $stmt = $pdo->query(
+            "SELECT u.id, u.email, u.display_name, u.profile_id, u.status
+             FROM `bx_fmadserver_users` AS u
+             WHERE u.status = 'active'
+               AND EXISTS (SELECT 1 FROM `bx_fmadserver_ads` AS a WHERE a.owner_user_id = u.id)"
+        );
+        $users = $stmt->fetchAll();
+    } catch (Throwable $e) {
+        error_log('Weekly summary user scan failed: ' . $e->getMessage());
+        return 0;
+    }
+
+    if (!$users)
+        return 0;
+
+    bx_import('BxDolEmailTemplates');
+    $oTemplates = new BxDolEmailTemplates();
+    $iSent = 0;
+
+    foreach ($users as $user) {
+        $iUserId = (int)$user['id'];
+        $email = trim((string)$user['email']);
+        if ($email === '')
+            continue;
+
+        if (!fmads_claim_user_alert($pdo, $iUserId, 'weekly_summary', $weekKey))
+            continue;
+
+        if (fmads_is_brand_pro_user($pdo, $user))
+            fmads_brand_pro_grant_monthly_credit($pdo, $user);
+
+        try {
+            $statStmt = $pdo->prepare(
+                "SELECT a.id, a.name, a.status,
+                        COALESCE(SUM(s.impressions), 0) AS impressions,
+                        COALESCE(SUM(s.clicks), 0) AS clicks,
+                        COALESCE(SUM(s.spend_cents), 0) AS spend_cents
+                 FROM `bx_fmadserver_ads` AS a
+                 LEFT JOIN `bx_fmadserver_ad_daily_stats` AS s
+                        ON s.ad_id = a.id AND s.stat_date >= :start_date AND s.stat_date <= :end_date
+                 WHERE a.owner_user_id = :user_id
+                 GROUP BY a.id, a.name, a.status
+                 ORDER BY a.created_at DESC"
+            );
+            $statStmt->execute(array(
+                'start_date' => $startDate,
+                'end_date' => $endDate,
+                'user_id' => $iUserId,
+            ));
+            $ads = $statStmt->fetchAll();
+        } catch (Throwable $e) {
+            fmads_release_user_alert($pdo, $iUserId, 'weekly_summary', $weekKey);
+            error_log('Weekly summary stats failed: ' . $e->getMessage());
+            continue;
+        }
+
+        if (!$ads) {
+            fmads_release_user_alert($pdo, $iUserId, 'weekly_summary', $weekKey);
+            continue;
+        }
+
+        $rowsHtml = '';
+        $totalImpressions = 0;
+        $totalClicks = 0;
+        $totalSpend = 0;
+        foreach ($ads as $ad) {
+            $imp = (int)$ad['impressions'];
+            $clk = (int)$ad['clicks'];
+            $spend = (int)$ad['spend_cents'];
+            $totalImpressions += $imp;
+            $totalClicks += $clk;
+            $totalSpend += $spend;
+            $rowsHtml .= '<tr>'
+                . '<td>' . fmads_h($ad['name']) . '</td>'
+                . '<td>' . fmads_h($ad['status']) . '</td>'
+                . '<td align="right">' . number_format($imp) . '</td>'
+                . '<td align="right">' . number_format($clk) . '</td>'
+                . '<td align="right">$' . fmads_h(fmads_dollars($spend)) . '</td>'
+                . '</tr>';
+        }
+
+        $balance = fmads_wallet_balance($pdo, $iUserId);
+        $aKeys = array(
+            'DisplayName' => (string)$user['display_name'],
+            'WeekStart' => $startDate,
+            'WeekEnd' => $endDate,
+            'AdStatsRows' => $rowsHtml,
+            'TotalImpressions' => number_format($totalImpressions),
+            'TotalClicks' => number_format($totalClicks),
+            'TotalSpend' => '$' . fmads_dollars($totalSpend),
+            'WalletBalance' => '$' . fmads_dollars($balance),
+            'TopUpLink' => fmads_url('topUp'),
+            'DashboardLink' => fmads_url('dashboard'),
+        );
+        foreach (array('DisplayName', 'WeekStart', 'WeekEnd', 'TotalImpressions', 'TotalClicks', 'TotalSpend', 'WalletBalance', 'TopUpLink', 'DashboardLink') as $key)
+            $aKeys[$key] = fmads_h($aKeys[$key]);
+
+        if (!fmads_send_ad_alert_email($oTemplates, 'fmads_weekly_summary', $email, $aKeys))
+            fmads_release_user_alert($pdo, $iUserId, 'weekly_summary', $weekKey);
+        else
+            $iSent++;
+    }
+
+    return $iSent;
+}
+
+/**
+ * Mark an automatic reload as paid and credit the wallet once.
+ */
+function fmads_auto_reload_complete($pdo, $attemptKey, $userId, $amountCents, $currency, $paymentIntentId)
+{
+    $attemptKey = trim((string)$attemptKey);
+    $paymentIntentId = trim((string)$paymentIntentId);
+    $userId = (int)$userId;
+    $amountCents = (int)$amountCents;
+
+    if ($attemptKey === '' || $paymentIntentId === '' || $userId <= 0 || $amountCents <= 0)
+        return false;
+
+    $currency = strtoupper(trim((string)$currency));
+    if ($currency === '' || strlen($currency) !== 3)
+        $currency = ADS_CURRENCY;
+
+    try {
+        $pdo->beginTransaction();
+
+        $stmt = $pdo->prepare(
+            "SELECT id, status
+             FROM `bx_fmadserver_auto_reload_log`
+             WHERE attempt_key = :attempt_key AND user_id = :user_id
+             LIMIT 1
+             FOR UPDATE"
+        );
+        $stmt->execute(array('attempt_key' => $attemptKey, 'user_id' => $userId));
+        $log = $stmt->fetch();
+
+        if (!$log) {
+            $pdo->rollBack();
+            return false;
+        }
+
+        $upd = $pdo->prepare(
+            "UPDATE `bx_fmadserver_auto_reload_log`
+             SET status = 'succeeded', payment_intent_id = :pi, error_message = ''
+             WHERE id = :id AND status <> 'succeeded'"
+        );
+        $upd->execute(array('pi' => $paymentIntentId, 'id' => $log['id']));
+
+        if ($upd->rowCount() === 1) {
+            $ledger = $pdo->prepare(
+                "INSERT IGNORE INTO `bx_fmadserver_wallet_transactions`
+                    (user_id, amount_cents, currency, transaction_type,
+                     provider_reference, description)
+                 VALUES
+                    (:user_id, :amount_cents, :currency, 'top_up',
+                     :provider_reference, 'Automatic top-up')"
+            );
+            $ledger->execute(array(
+                'user_id' => $userId,
+                'amount_cents' => $amountCents,
+                'currency' => $currency,
+                'provider_reference' => $paymentIntentId,
+            ));
+        }
+
+        $pdo->commit();
+        return true;
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction())
+            $pdo->rollBack();
+        error_log('Auto-reload completion failed: ' . $e->getMessage());
+        return false;
+    }
+}
+
+/**
+ * Charge saved cards off-session when a wallet is at or below the low threshold.
+ */
+function fmads_process_auto_reloads($pdo)
+{
+    if (!fmads_stripe_configured($pdo))
+        return 0;
+
+    $pricing = fmads_pricing($pdo);
+    $threshold = max(0, (int)($pricing['wallet_low_alert_cents'] ?? 500));
+
+    try {
+        $stmt = $pdo->query(
+            "SELECT id, email, display_name, profile_id, auto_reload_amount_cents,
+                    stripe_customer_id, stripe_payment_method_id
+             FROM `bx_fmadserver_users`
+             WHERE status = 'active'
+               AND auto_reload_enabled = 1
+               AND auto_reload_amount_cents > 0
+               AND stripe_customer_id IS NOT NULL AND stripe_customer_id <> ''
+               AND stripe_payment_method_id IS NOT NULL AND stripe_payment_method_id <> ''"
+        );
+        $users = $stmt->fetchAll();
+    } catch (Throwable $e) {
+        error_log('Auto-reload scan failed: ' . $e->getMessage());
+        return 0;
+    }
+
+    if (!$users)
+        return 0;
+
+    $iCharged = 0;
+
+    foreach ($users as $user) {
+        $iUserId = (int)$user['id'];
+        $amount = (int)$user['auto_reload_amount_cents'];
+        if (!in_array($amount, ADS_TOPUP_PRESETS_CENTS, true))
+            continue;
+
+        if (fmads_wallet_balance($pdo, $iUserId) > $threshold)
+            continue;
+
+        try {
+            $recent = $pdo->prepare(
+                "SELECT id FROM `bx_fmadserver_auto_reload_log`
+                 WHERE user_id = :user_id AND created_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)
+                 LIMIT 1"
+            );
+            $recent->execute(array('user_id' => $iUserId));
+            if ($recent->fetchColumn())
+                continue;
+        } catch (Throwable $e) {
+            continue;
+        }
+
+        $attemptKey = 'ar_' . $iUserId . '_' . time() . '_' . bin2hex(random_bytes(8));
+
+        try {
+            $insert = $pdo->prepare(
+                "INSERT INTO `bx_fmadserver_auto_reload_log`
+                    (user_id, attempt_key, amount_cents, currency, status, error_message)
+                 VALUES
+                    (:user_id, :attempt_key, :amount_cents, :currency, 'pending', '')"
+            );
+            $insert->execute(array(
+                'user_id' => $iUserId,
+                'attempt_key' => $attemptKey,
+                'amount_cents' => $amount,
+                'currency' => ADS_CURRENCY,
+            ));
+        } catch (Throwable $e) {
+            error_log('Auto-reload log insert failed: ' . $e->getMessage());
+            continue;
+        }
+
+        try {
+            $pi = fmads_stripe_request($pdo, 'POST', 'payment_intents', array(
+                'amount' => (string)$amount,
+                'currency' => strtolower(ADS_CURRENCY),
+                'customer' => (string)$user['stripe_customer_id'],
+                'payment_method' => (string)$user['stripe_payment_method_id'],
+                'off_session' => 'true',
+                'confirm' => 'true',
+                'description' => 'Automatic wallet top-up',
+                'metadata[user_id]' => (string)$iUserId,
+                'metadata[auto_reload]' => '1',
+                'metadata[attempt_key]' => $attemptKey,
+            ), array('Idempotency-Key: ' . $attemptKey));
+
+            $piId = (string)($pi['id'] ?? '');
+            $piStatus = (string)($pi['status'] ?? '');
+            $piCurrency = strtoupper((string)($pi['currency'] ?? ADS_CURRENCY));
+
+            if ($piStatus === 'succeeded') {
+                if ($piId !== '' && fmads_auto_reload_complete($pdo, $attemptKey, $iUserId, $amount, $piCurrency, $piId))
+                    $iCharged++;
+                else {
+                    $upd = $pdo->prepare(
+                        "UPDATE `bx_fmadserver_auto_reload_log`
+                         SET status = 'failed', payment_intent_id = :pi, error_message = :err
+                         WHERE attempt_key = :attempt_key AND status = 'pending'"
+                    );
+                    $upd->execute(array(
+                        'pi' => $piId,
+                        'err' => 'Could not record the wallet credit.',
+                        'attempt_key' => $attemptKey,
+                    ));
+                }
+            } elseif ($piStatus === 'processing' || $piStatus === 'requires_capture') {
+                $upd = $pdo->prepare(
+                    "UPDATE `bx_fmadserver_auto_reload_log`
+                     SET payment_intent_id = :pi
+                     WHERE attempt_key = :attempt_key AND status = 'pending'"
+                );
+                $upd->execute(array('pi' => $piId, 'attempt_key' => $attemptKey));
+            } elseif ($piStatus === 'requires_action') {
+                $upd = $pdo->prepare(
+                    "UPDATE `bx_fmadserver_auto_reload_log`
+                     SET status = 'requires_action', payment_intent_id = :pi,
+                         error_message = :err
+                     WHERE attempt_key = :attempt_key AND status = 'pending'"
+                );
+                $upd->execute(array(
+                    'pi' => $piId,
+                    'err' => 'The card needs authentication.',
+                    'attempt_key' => $attemptKey,
+                ));
+            } else {
+                $upd = $pdo->prepare(
+                    "UPDATE `bx_fmadserver_auto_reload_log`
+                     SET status = 'failed', payment_intent_id = :pi, error_message = :err
+                     WHERE attempt_key = :attempt_key AND status = 'pending'"
+                );
+                $upd->execute(array(
+                    'pi' => $piId,
+                    'err' => mb_substr('Stripe status: ' . ($piStatus !== '' ? $piStatus : 'unknown'), 0, 255),
+                    'attempt_key' => $attemptKey,
+                ));
+            }
+        } catch (Throwable $e) {
+            try {
+                $upd = $pdo->prepare(
+                    "UPDATE `bx_fmadserver_auto_reload_log`
+                     SET status = 'failed', error_message = :err
+                     WHERE attempt_key = :attempt_key AND status = 'pending'"
+                );
+                $upd->execute(array(
+                    'err' => mb_substr($e->getMessage(), 0, 255),
+                    'attempt_key' => $attemptKey,
+                ));
+            } catch (Throwable $ignore) {
+            }
+            error_log('Auto-reload failed for user ' . $iUserId . ': ' . $e->getMessage());
+        }
+    }
+
+    return $iCharged;
 }
 
 /**
@@ -2031,7 +2676,7 @@ function fmads_stripe_configured($pdo)
 /**
  * Call the Stripe API with form-encoded body. Returns decoded array or throws.
  */
-function fmads_stripe_request($pdo, $method, $path, $params = array())
+function fmads_stripe_request($pdo, $method, $path, $params = array(), $extraHeaders = array())
 {
     $secret = fmads_stripe_secret($pdo);
     if ($secret === '')
@@ -2042,10 +2687,10 @@ function fmads_stripe_request($pdo, $method, $path, $params = array())
     if ($ch === false)
         throw new RuntimeException('Could not initialize HTTP client.');
 
-    $headers = array(
+    $headers = array_merge(array(
         'Authorization: Bearer ' . $secret,
         'Content-Type: application/x-www-form-urlencoded',
-    );
+    ), is_array($extraHeaders) ? $extraHeaders : array());
 
     $opts = array(
         CURLOPT_RETURNTRANSFER => true,
@@ -2169,7 +2814,7 @@ function fmads_current_user($pdo)
         return null;
 
     $stmt = $pdo->prepare(
-        'SELECT id, display_name, email, role, status
+        'SELECT id, display_name, email, profile_id, role, status
          FROM `bx_fmadserver_users` WHERE id = :id LIMIT 1'
     );
     $stmt->execute(array('id' => (int)$userId));

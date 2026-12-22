@@ -33,6 +33,7 @@ $today     = date('Y-m-d');
 $stmt = $pdo->prepare(
     "SELECT a.id, a.owner_user_id, a.ad_type, a.image_path, a.video_path,
             a.duration_seconds, a.alt_text, u.email AS owner_email,
+            u.profile_id AS owner_profile_id,
             a.daily_budget_cents, a.total_budget_cents,
             (SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
               WHERE e.ad_id = a.id AND e.event_type = 'impression') AS impression_count,
@@ -47,9 +48,9 @@ $stmt = $pdo->prepare(
      WHERE a.zone = :zone
        AND a.status = 'active'
        AND u.status = 'active'
-       AND (a.expires_at IS NULL OR a.expires_at >= :today)"
+       AND (a.expires_at IS NULL OR a.expires_at >= :today2)"
 );
-$stmt->execute(array('zone' => $zone, 'today' => $today));
+$stmt->execute(array('zone' => $zone, 'today' => $today, 'today2' => $today));
 $rows = $stmt->fetchAll();
 
 $eligible = array();
@@ -63,16 +64,18 @@ foreach ($rows as $row) {
             continue;
     }
 
-    $isBrandPro = fmads_is_brand_pro_email($pdo, (string)$row['owner_email']);
+    $ownerUser = array(
+        'id' => (int)$row['owner_user_id'],
+        'email' => (string)$row['owner_email'],
+        'profile_id' => (int)($row['owner_profile_id'] ?? 0),
+    );
+    $isBrandPro = fmads_is_brand_pro_user($pdo, $ownerUser);
     $rates = fmads_ad_rates($pricing, $adType, $isBrandPro);
 
     // Give a Brand Pro member the monthly credit before checking the wallet,
     // so the ad does not stop while the credit is still due.
     if ($isBrandPro) {
-        $granted = fmads_brand_pro_grant_monthly_credit($pdo, array(
-            'id' => (int)$row['owner_user_id'],
-            'email' => (string)$row['owner_email'],
-        ));
+        $granted = fmads_brand_pro_grant_monthly_credit($pdo, $ownerUser);
         $row['balance_cents'] = (int)$row['balance_cents'] + (int)$granted;
     }
 

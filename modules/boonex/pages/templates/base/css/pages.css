@@ -17,6 +17,15 @@
     margin: 6px 0;
 }
 
+.bx-pages-ad-stats {
+    border-color: #c9d7e8;
+    background: #f4f8fc;
+}
+
+.bx-pages-ad-stats-links .bx-btn {
+    margin-right: 6px;
+}
+
 .bx-pages-unit {
     margin-bottom: 15px;
     padding-bottom: 15px;
@@ -320,6 +329,66 @@
 .bx-pages-analytics-table th {
     background-color: #f8fafc;
     font-size: 13px;
+}
+
+.bx-pages-analytics-table td {
+    vertical-align: top;
+}
+
+.bx-pages-analytics-subtitle {
+    margin: 24px 0 10px;
+    font-size: 16px;
+}
+
+.bx-pages-lead-message {
+    max-width: 420px;
+    white-space: normal;
+}
+
+/*--- Business page contact form ---*/
+
+.bx-pages-contact .bx-pages-lead-form label {
+    display: block;
+    margin: 10px 0;
+    font-weight: bold;
+}
+
+.bx-pages-contact .bx-pages-lead-form input[type="text"],
+.bx-pages-contact .bx-pages-lead-form input[type="email"],
+.bx-pages-contact .bx-pages-lead-form textarea {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    margin-top: 4px;
+    padding: 8px 10px;
+    border: 1px solid #cfd6de;
+    border-radius: 4px;
+    font: inherit;
+    font-weight: normal;
+}
+
+.bx-pages-contact .bx-pages-lead-form textarea {
+    min-height: 120px;
+    resize: vertical;
+}
+
+.bx-pages-lead-msg {
+    margin: 10px 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+}
+
+.bx-pages-lead-ok {
+    background: #eef8ef;
+    border: 1px solid #a0d0a8;
+    color: #225522;
+}
+
+.bx-pages-lead-err {
+    background: #fdf0f0;
+    border: 1px solid #d9a0a0;
+    color: #7a1f1f;
 }
 
 .bx-pages-adm {

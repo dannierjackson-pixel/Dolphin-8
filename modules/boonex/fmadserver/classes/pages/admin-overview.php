@@ -47,12 +47,141 @@ $userStmt = $pdo->query(
 );
 $users = $userStmt->fetch();
 
+$pricing = fmads_pricing($pdo);
+
+$pendingListStmt = $pdo->query(
+    "SELECT a.id, a.name, a.created_at, u.email, u.display_name
+     FROM `bx_fmadserver_ads` AS a
+     JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
+     WHERE a.status = 'pending'
+     ORDER BY a.created_at ASC
+     LIMIT 10"
+);
+$pendingList = $pendingListStmt->fetchAll();
+
+$pausedListStmt = $pdo->query(
+    "SELECT a.id, a.name, a.pause_reason, u.email, u.display_name
+     FROM `bx_fmadserver_ads` AS a
+     JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
+     WHERE a.status = 'paused'
+       AND a.pause_reason IN ('total_budget', 'daily_budget', 'expiry', 'wallet')
+     ORDER BY a.updated_at DESC
+     LIMIT 20"
+);
+$pausedList = $pausedListStmt->fetchAll();
+
+$endingSoon = array();
+$expiryDays = max(0, min(365, (int)($pricing['expiry_alert_days'] ?? 3)));
+if ($expiryDays > 0) {
+    $soonStmt = $pdo->prepare(
+        "SELECT a.id, a.name, a.expires_at, u.email, u.display_name
+         FROM `bx_fmadserver_ads` AS a
+         JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
+         WHERE a.status = 'active'
+           AND a.expires_at IS NOT NULL
+           AND a.expires_at >= :today
+           AND a.expires_at <= :until
+         ORDER BY a.expires_at ASC
+         LIMIT 20"
+    );
+    $soonStmt->execute(array(
+        'today' => date('Y-m-d'),
+        'until' => date('Y-m-d', strtotime('today +' . $expiryDays . ' days')),
+    ));
+    $endingSoon = $soonStmt->fetchAll();
+}
+
+$lowWallets = array();
+$lowWalletCents = max(0, (int)($pricing['wallet_low_alert_cents'] ?? 500));
+if ($lowWalletCents > 0) {
+    $lowStmt = $pdo->prepare(
+        "SELECT t.id, t.display_name, t.email, t.balance_cents, t.relevant_ads
+         FROM (
+             SELECT u.id, u.display_name, u.email,
+                    COALESCE((SELECT SUM(w.amount_cents)
+                              FROM `bx_fmadserver_wallet_transactions` AS w
+                              WHERE w.user_id = u.id), 0) AS balance_cents,
+                    (SELECT COUNT(*)
+                     FROM `bx_fmadserver_ads` AS a
+                     WHERE a.owner_user_id = u.id
+                       AND (a.status = 'active'
+                            OR (a.status = 'paused' AND a.pause_reason = 'wallet'))) AS relevant_ads
+             FROM `bx_fmadserver_users` AS u
+             WHERE u.status = 'active'
+         ) AS t
+         WHERE t.balance_cents <= :threshold
+           AND t.relevant_ads > 0
+         ORDER BY t.balance_cents ASC
+         LIMIT 20"
+    );
+    $lowStmt->execute(array('threshold' => $lowWalletCents));
+    $lowWallets = $lowStmt->fetchAll();
+}
+
 $pageTitle  = 'Admin overview';
 $activePage = 'admin-overview.php';
 $pageUser   = $admin;
 fmads_page_start();
 ?>
     <h1>Admin overview</h1>
+
+    <h2>Needs attention</h2>
+    <?php if (!$pendingList && !$pausedList && !$lowWallets && !$endingSoon): ?>
+        <p>No items need attention now.</p>
+    <?php endif; ?>
+
+    <?php if ($pendingList): ?>
+        <h3>Pending ads (<?= (int)$adCounts['pending_ads'] ?>)</h3>
+        <ul>
+            <?php foreach ($pendingList as $item): ?>
+                <li>
+                    <a href="<?= fmads_h(fmads_url('ad', array('id' => (int)$item['id']))) ?>"><?= fmads_h($item['name']) ?></a>
+                    · <?= fmads_h($item['display_name'] ?: $item['email']) ?>
+                    · <?= fmads_h($item['created_at']) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+        <p><a href="<?= fmads_h(fmads_url('adminAds')) ?>">Review pending ads</a></p>
+    <?php endif; ?>
+
+    <?php if ($pausedList): ?>
+        <h3>Paused ads</h3>
+        <ul>
+            <?php foreach ($pausedList as $item): ?>
+                <li>
+                    <a href="<?= fmads_h(fmads_url('ad', array('id' => (int)$item['id']))) ?>"><?= fmads_h($item['name']) ?></a>
+                    · <?= fmads_h($item['display_name'] ?: $item['email']) ?>
+                    · <?= fmads_h(fmads_pause_reason_short($item['pause_reason'])) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
+    <?php if ($lowWallets): ?>
+        <h3>Low wallets</h3>
+        <ul>
+            <?php foreach ($lowWallets as $item): ?>
+                <li>
+                    <a href="<?= fmads_h(fmads_url('adminUser', array('id' => (int)$item['id']))) ?>"><?= fmads_h($item['display_name'] ?: $item['email']) ?></a>
+                    · balance $<?= fmads_h(fmads_dollars($item['balance_cents'])) ?>
+                    · <?= (int)$item['relevant_ads'] ?> active or wallet-paused ad(s)
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+
+    <?php if ($endingSoon): ?>
+        <h3>Ads ending soon</h3>
+        <ul>
+            <?php foreach ($endingSoon as $item): ?>
+                <li>
+                    <a href="<?= fmads_h(fmads_url('ad', array('id' => (int)$item['id']))) ?>"><?= fmads_h($item['name']) ?></a>
+                    · <?= fmads_h($item['display_name'] ?: $item['email']) ?>
+                    · ends <?= fmads_h($item['expires_at']) ?>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
 
     <h2>Wallet ledger (<?= fmads_h(ADS_CURRENCY) ?>)</h2>
     <p>Recorded top-ups: $<?= fmads_h(fmads_dollars($wallet['topups_cents'])) ?></p>

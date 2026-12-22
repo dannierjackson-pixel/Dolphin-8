@@ -27,6 +27,7 @@ $brandDiscountText = (string)(int)$pricing['brand_pro_discount_percent'];
 $brandCreditText   = fmads_dollars($pricing['brand_pro_monthly_credit_cents']);
 $lowBudgetPercentText = (string)(int)$pricing['low_budget_alert_percent'];
 $expiryAlertDaysText  = (string)(int)$pricing['expiry_alert_days'];
+$walletLowAlertText   = fmads_dollars($pricing['wallet_low_alert_cents'] ?? 500);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!fmads_verify_csrf($_POST['csrf'] ?? null)) {
@@ -41,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $brandCreditText   = trim((string)($_POST['brand_pro_monthly_credit'] ?? ''));
         $lowBudgetPercentText = trim((string)($_POST['low_budget_alert_percent'] ?? ''));
         $expiryAlertDaysText  = trim((string)($_POST['expiry_alert_days'] ?? ''));
+        $walletLowAlertText   = trim((string)($_POST['wallet_low_alert'] ?? ''));
 
         $cpcCents      = fmads_dollars_to_cents($cpcText);
         $cpmCents      = fmads_dollars_to_cents($cpmText);
@@ -67,6 +69,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             FILTER_VALIDATE_INT,
             array('options' => array('min_range' => 0, 'max_range' => 365))
         );
+        $walletLowCents = fmads_dollars_to_cents($walletLowAlertText);
 
         if ($cpcCents === null) {
             $error = 'Enter an image click price from 0.00 to 1000.00.';
@@ -86,6 +89,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Enter a low budget alert percent from 0 to 100.';
         } elseif ($expiryAlertDays === false) {
             $error = 'Enter an expiry alert days value from 0 to 365.';
+        } elseif ($walletLowCents === null) {
+            $error = 'Enter a low wallet alert balance from 0.00 to 1000.00.';
         } else {
             try {
                 fmads_save_pricing(
@@ -98,7 +103,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     (int)$brandDiscount,
                     $brandCreditCents,
                     (int)$lowBudgetPercent,
-                    (int)$expiryAlertDays
+                    (int)$expiryAlertDays,
+                    (int)$walletLowCents
                 );
 
                 header('Location: ' . fmads_url('adminPricing', array('saved' => 1)));
@@ -173,7 +179,7 @@ fmads_page_start();
 
         <h2>Brand Pro benefit</h2>
         <p class="note">Brand Pro members get this benefit on their ad server account.
-            The ad server finds the member by the email on the account.</p>
+            The ad server uses the linked site profile first, then falls back to the email on the account.</p>
 
         <label for="brand_pro_discount_percent">Brand Pro discount (%)</label>
         <input id="brand_pro_discount_percent" type="number" name="brand_pro_discount_percent"
@@ -207,13 +213,22 @@ fmads_page_start();
         <p class="note">Send an ending-soon warning this many days before the ad end date.
             0 turns off expiry alerts. Expired ads are still paused.</p>
 
+        <h2>Wallet alerts and automatic top-up</h2>
+
+        <label for="wallet_low_alert">Low wallet balance alert ($)</label>
+        <input id="wallet_low_alert" type="text" name="wallet_low_alert" inputmode="decimal" required
+               value="<?= fmads_h($walletLowAlertText) ?>">
+        <p class="note">Send a warning when a wallet with active ads has this much or less.
+            Automatic top-up also runs at this balance. 0.00 turns off low wallet emails;
+            automatic top-up then runs only when the balance is $0.00.</p>
+
         <button type="submit">Save prices</button>
     </form>
 
     <h2>How the wallet works</h2>
-    <p>Each charge is added to the advertiser wallet as a debit. An ad stops
-        showing when its free impressions are used and the wallet is empty.
-        A top-up makes it show again.</p>
+    <p>Each charge is added to the advertiser wallet as a debit. An ad pauses
+        when its free impressions are used and the wallet is empty. A top-up or
+        automatic reload starts it again.</p>
 
     <p><a href="<?= fmads_h(fmads_url('adminOverview')) ?>">Back to the admin overview</a></p>
 <?php

@@ -21,6 +21,20 @@ class BxFmadserverCron extends BxDolCron
             return;
 
         $pdo = $oModule->_oDb->getPdo();
+        fmads_process_auto_reloads($pdo);
         fmads_process_ad_alerts($pdo);
+    }
+}
+
+class BxFmadserverWeeklyCron extends BxDolCron
+{
+    function processing()
+    {
+        $oModule = BxDolModule::getInstance('BxFmadserverModule');
+        if (!$oModule)
+            return;
+
+        $pdo = $oModule->_oDb->getPdo();
+        fmads_send_weekly_summaries($pdo);
     }
 }

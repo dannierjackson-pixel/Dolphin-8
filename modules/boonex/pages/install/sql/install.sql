@@ -34,6 +34,19 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]posts` (
   KEY `PageID` (`PageID`,`Date`)
 ) ENGINE=MyISAM DEFAULT CHARSET=utf8;
 
+CREATE TABLE IF NOT EXISTS `[db_prefix]leads` (
+  `ID` int(10) unsigned NOT NULL auto_increment,
+  `PageID` int(10) unsigned NOT NULL default '0',
+  `SenderProfileID` int(10) unsigned NOT NULL default '0',
+  `Name` varchar(100) NOT NULL default '',
+  `Email` varchar(254) NOT NULL default '',
+  `Message` text NOT NULL,
+  `Date` int(11) NOT NULL default '0',
+  PRIMARY KEY (`ID`),
+  KEY `PageID` (`PageID`,`Date`),
+  KEY `Date` (`Date`)
+) ENGINE=MyISAM DEFAULT CHARSET=utf8;
+
 -- top menu
 SET @iPagesMenuOrder := (SELECT `Order` + 1 FROM `sys_menu_top` WHERE `Parent` = 0 ORDER BY `Order` DESC LIMIT 1);
 INSERT INTO `sys_menu_top` (`Parent`, `Name`, `Caption`, `Link`, `Order`, `Visible`, `Target`, `Onclick`, `Check`, `Editable`, `Deletable`, `Active`, `Type`, `Picture`, `Icon`, `BQuickLink`, `Statistics`) VALUES
@@ -70,6 +83,7 @@ INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`
 
 -- email template and follow subscription for timeline posts
 INSERT INTO `sys_email_templates` (`Name`, `Subject`, `Body`, `Desc`, `LangID`) VALUES
-('bx_pages_sbs', 'New post on <EntryTitle>', '<bx_include_auto:_email_header.html />\r\n\r\n<p>Hello <NickName>,</p>\r\n\r\n<p><a href="<ViewLink>"><EntryTitle></a> has a new post:</p>\r\n<p><PostText></p>\r\n<hr>\r\n<p>Cancel this subscription: <a href="<UnsubscribeLink>"><UnsubscribeLink></a></p>\r\n\r\n<bx_include_auto:_email_footer.html />', 'Pages timeline post', 0);
+('bx_pages_sbs', 'New post on <EntryTitle>', '<bx_include_auto:_email_header.html />\r\n\r\n<p>Hello <NickName>,</p>\r\n\r\n<p><a href="<ViewLink>"><EntryTitle></a> has a new post:</p>\r\n<p><PostText></p>\r\n<hr>\r\n<p>Cancel this subscription: <a href="<UnsubscribeLink>"><UnsubscribeLink></a></p>\r\n\r\n<bx_include_auto:_email_footer.html />', 'Pages timeline post', 0),
+('bx_pages_lead_notify', 'New lead for your business page', '<bx_include_auto:_email_header.html />\r\n\r\n<p>Hello <OwnerName>,</p>\r\n\r\n<p>You have a new lead from your business page <b><PageTitle></b>.</p>\r\n<p><b>Name:</b> <SenderName><br><b>Email:</b> <SenderEmail></p>\r\n<p><b>Message:</b></p>\r\n<p><Message></p>\r\n<p><a href="<PageLink>">Open your page</a></p>\r\n<p><a href="<AnalyticsLink>">Open Brand Analytics</a></p>\r\n\r\n<bx_include_auto:_email_footer.html />', 'Pages business page lead notification', 0);
 INSERT INTO `sys_sbs_types` (`unit`, `action`, `template`, `params`) VALUES
 ('bx_pages', '', 'bx_pages_sbs', 'return BxDolService::call(''pages'', ''get_subscription_params'', array($arg2, $arg3));');

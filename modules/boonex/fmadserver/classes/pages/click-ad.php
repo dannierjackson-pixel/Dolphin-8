@@ -21,6 +21,7 @@ if (!$adId || $adId < 1) {
 $today = date('Y-m-d');
 $stmt = $pdo->prepare(
     "SELECT a.destination_url, a.owner_user_id, a.ad_type, u.email AS owner_email,
+            u.profile_id AS owner_profile_id,
             a.daily_budget_cents, a.total_budget_cents,
             COALESCE((SELECT SUM(s.spend_cents) FROM `bx_fmadserver_ad_daily_stats` AS s
                        WHERE s.ad_id = a.id), 0) AS total_spent_cents,
@@ -29,10 +30,10 @@ $stmt = $pdo->prepare(
      FROM `bx_fmadserver_ads` AS a
      JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
      WHERE a.id = :id AND a.status = 'active' AND u.status = 'active'
-       AND (a.expires_at IS NULL OR a.expires_at >= :today)
+       AND (a.expires_at IS NULL OR a.expires_at >= :today2)
      LIMIT 1"
 );
-$stmt->execute(array('id' => $adId, 'today' => $today));
+$stmt->execute(array('id' => $adId, 'today' => $today, 'today2' => $today));
 $ad = $stmt->fetch();
 
 if (!$ad) {
@@ -63,7 +64,11 @@ if ($lastClick <= 0 || (time() - $lastClick) >= $window) {
     }
 
     $pricing  = fmads_pricing($pdo);
-    $isBrandPro = fmads_is_brand_pro_email($pdo, (string)($ad['owner_email'] ?? ''));
+    $isBrandPro = fmads_is_brand_pro_user($pdo, array(
+        'id' => (int)$ad['owner_user_id'],
+        'email' => (string)($ad['owner_email'] ?? ''),
+        'profile_id' => (int)($ad['owner_profile_id'] ?? 0),
+    ));
     $rates    = fmads_ad_rates($pricing, (string)($ad['ad_type'] ?? 'image'), $isBrandPro);
     $cpcCents = (int)$rates['cpc_cents'];
 

@@ -137,6 +137,46 @@ class BxPagesModule extends BxDolModule
     }
 
     /**
+     * Compact box with ad impressions and clicks for the linked ad account.
+     */
+    function _brandProAdStatsHtml($iOwner)
+    {
+        $aProfile = getProfileInfo((int)$iOwner);
+        $aStats = $this->_oDb->getFmadserverStatsForProfile(
+            (int)$iOwner,
+            is_array($aProfile) ? (string)($aProfile['Email'] ?? '') : ''
+        );
+
+        if (empty($aStats['available']))
+            return '';
+
+        $sDashboardUrl = BX_DOL_URL_ROOT . 'modules/?r=fmadserver/dashboard';
+        $sAccountUrl = BX_DOL_URL_ROOT . 'modules/?r=fmadserver/account';
+        $sLinks = '<p class="bx-pages-ad-stats-links">'
+            . '<a class="bx-btn bx-btn-small" href="' . bx_html_attribute($sDashboardUrl) . '">' . _t('_bx_pages_ad_stats_dashboard') . '</a> '
+            . '<a class="bx-btn bx-btn-small" href="' . bx_html_attribute($sAccountUrl) . '">' . _t('_bx_pages_ad_stats_account') . '</a>'
+            . '</p>';
+
+        $sHtml = '<div class="bx-pages-brandpro-ads bx-pages-ad-stats">'
+            . '<h3>' . _t('_bx_pages_ad_stats_title') . '</h3>';
+
+        if (empty($aStats['linked'])) {
+            $sHtml .= '<p>' . _t('_bx_pages_ad_stats_not_linked') . '</p>';
+        } else {
+            $iImpressions = (int)($aStats['impressions'] ?? 0);
+            $iClicks = (int)($aStats['clicks'] ?? 0);
+            if ($iImpressions <= 0 && $iClicks <= 0) {
+                $sHtml .= '<p>' . _t('_bx_pages_ad_stats_no_ads') . '</p>';
+            } else {
+                $sHtml .= '<p>' . _t('_bx_pages_ad_stats_linked', number_format($iImpressions), number_format($iClicks)) . '</p>';
+            }
+            $sHtml .= '<p class="bx-def-font-small">' . _t('_bx_pages_ad_stats_active', (int)($aStats['active_ads'] ?? 0)) . '</p>';
+        }
+
+        return $sHtml . $sLinks . '</div>';
+    }
+
+    /**
      * Show Brand Pro analytics for the pages of the logged in member.
      */
     function actionAnalytics()
@@ -155,17 +195,19 @@ class BxPagesModule extends BxDolModule
         }
 
         $aPages = $this->_oDb->getOwnerPages($iOwner);
-        $iTotalViews = $iTotalFollowers = $iTotalPosts = 0;
+        $iTotalViews = $iTotalFollowers = $iTotalPosts = $iTotalLeads = 0;
         $sRows = '';
 
         foreach ($aPages as $aPage) {
             $iViews = (int)$aPage['Views'];
             $iFollowers = $this->_oDb->getFollowersCount((int)$aPage['ID']);
             $iPosts = $this->_oDb->getPostsCount((int)$aPage['ID']);
+            $iLeads = $this->_oDb->getLeadsCount((int)$aPage['ID']);
 
             $iTotalViews += $iViews;
             $iTotalFollowers += $iFollowers;
             $iTotalPosts += $iPosts;
+            $iTotalLeads += $iLeads;
 
             $sRows .= '<tr>'
                 . '<td><a href="' . $this->_viewUrl((int)$aPage['ID']) . '">' . htmlspecialchars_adv($aPage['Title']) . '</a></td>'
@@ -173,6 +215,7 @@ class BxPagesModule extends BxDolModule
                 . '<td>' . $iViews . '</td>'
                 . '<td>' . $iFollowers . '</td>'
                 . '<td>' . $iPosts . '</td>'
+                . '<td>' . $iLeads . '</td>'
                 . '</tr>';
         }
 
@@ -184,6 +227,7 @@ class BxPagesModule extends BxDolModule
                 . '<div class="bx-pages-analytics-total"><span>' . _t('_bx_pages_analytics_views') . '</span><strong>' . $iTotalViews . '</strong></div>'
                 . '<div class="bx-pages-analytics-total"><span>' . _t('_bx_pages_analytics_followers') . '</span><strong>' . $iTotalFollowers . '</strong></div>'
                 . '<div class="bx-pages-analytics-total"><span>' . _t('_bx_pages_analytics_posts') . '</span><strong>' . $iTotalPosts . '</strong></div>'
+                . '<div class="bx-pages-analytics-total"><span>' . _t('_bx_pages_analytics_leads') . '</span><strong>' . $iTotalLeads . '</strong></div>'
                 . '</div>'
                 . '<table class="bx-pages-analytics-table"><thead><tr>'
                 . '<th>' . _t('_bx_pages_title') . '</th>'
@@ -191,8 +235,38 @@ class BxPagesModule extends BxDolModule
                 . '<th>' . _t('_bx_pages_analytics_views') . '</th>'
                 . '<th>' . _t('_bx_pages_analytics_followers') . '</th>'
                 . '<th>' . _t('_bx_pages_analytics_posts') . '</th>'
+                . '<th>' . _t('_bx_pages_analytics_leads') . '</th>'
                 . '</tr></thead><tbody>' . $sRows . '</tbody></table>';
+
+            $aLeads = $this->_oDb->getRecentLeadsByOwner($iOwner, 20);
+            $sLeadRows = '';
+            foreach ($aLeads as $aLead) {
+                $sLeadRows .= '<tr>'
+                    . '<td><a href="' . $this->_viewUrl((int)$aLead['PageID']) . '">' . htmlspecialchars_adv($aLead['PageTitle']) . '</a></td>'
+                    . '<td>' . htmlspecialchars_adv($aLead['Name']) . '</td>'
+                    . '<td>' . htmlspecialchars_adv($aLead['Email']) . '</td>'
+                    . '<td class="bx-pages-lead-message">' . nl2br(htmlspecialchars_adv($aLead['Message'])) . '</td>'
+                    . '<td>' . getLocaleDate((int)$aLead['Date'], BX_DOL_LOCALE_DATE) . '</td>'
+                    . '</tr>';
+            }
+
+            $sContent .= '<h3 class="bx-pages-analytics-subtitle">' . _t('_bx_pages_analytics_recent_leads') . '</h3>';
+            if ($sLeadRows !== '') {
+                $sContent .= '<table class="bx-pages-analytics-table"><thead><tr>'
+                    . '<th>' . _t('_bx_pages_analytics_lead_page') . '</th>'
+                    . '<th>' . _t('_bx_pages_analytics_lead_from') . '</th>'
+                    . '<th>' . _t('_bx_pages_analytics_lead_email') . '</th>'
+                    . '<th>' . _t('_bx_pages_analytics_lead_message') . '</th>'
+                    . '<th>' . _t('_bx_pages_analytics_lead_date') . '</th>'
+                    . '</tr></thead><tbody>' . $sLeadRows . '</tbody></table>';
+            } else {
+                $sContent .= '<p class="bx-def-font-grayed">' . _t('_bx_pages_analytics_no_leads') . '</p>';
+            }
         }
+
+        $sAdStats = $this->_brandProAdStatsHtml($iOwner);
+        if ($sAdStats !== '')
+            $sContent = $sAdStats . $sContent;
 
         $sAdBenefit = $this->_brandProAdBenefitHtml();
         if ($sAdBenefit !== '')
@@ -223,12 +297,32 @@ class BxPagesModule extends BxDolModule
             return;
         }
 
+        $aLeadState = array('name' => '', 'email' => '', 'message' => '', 'error' => '', 'sent' => false);
+        if (isLogged()) {
+            $aProfile = getProfileInfo(getLoggedId());
+            if (is_array($aProfile)) {
+                $aLeadState['name'] = (string)($aProfile['NickName'] ?? '');
+                $aLeadState['email'] = (string)($aProfile['Email'] ?? '');
+            }
+        }
+
+        if ($aPage['Kind'] == 'business') {
+            if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['lead_submit']))
+                $this->_handleLeadPost($aPage, $aLeadState);
+
+            if (isset($_GET['lead_sent']) && (string)$_GET['lead_sent'] === '1')
+                $aLeadState['sent'] = true;
+        }
+
         $this->_oDb->addView($iId);
         $aPage['Views'] = (int)$aPage['Views'] + 1;
 
         $sLinks = '';
         if ($this->_isOwner($aPage) || isAdmin())
             $sLinks .= '<a class="bx-btn bx-btn-small" href="' . $this->_editUrl($iId) . '">' . _t('_bx_pages_edit') . '</a>';
+
+        if ($this->_isOwner($aPage) && $aPage['Kind'] == 'business' && $this->_isBrandPermissionAllowed((int)$aPage['Owner'], 'brand analytics'))
+            $sLinks .= '<a class="bx-btn bx-btn-small" href="' . $this->_analyticsUrl() . '">' . _t('_bx_pages_analytics') . '</a>';
 
         if (isAdmin())
             $sLinks .= '<a class="bx-btn bx-btn-small" href="' . $this->_deleteUrl($iId) . '" onclick="return confirm(\'' . bx_js_string(_t('_bx_pages_delete_confirm'), BX_ESCAPE_STR_APOS) . '\');">' . _t('_bx_pages_delete') . '</a>';
@@ -241,6 +335,10 @@ class BxPagesModule extends BxDolModule
             : '<span class="bx-def-font-grayed">' . _t('_bx_pages_description_empty') . '</span>';
 
         $sKindCaption = _t($aPage['Kind'] == 'band' ? '_bx_pages_kind_band' : '_bx_pages_kind_business');
+
+        $sContact = '';
+        if ($aPage['Kind'] == 'business')
+            $sContact = $this->_contactHtml($aPage, $aLeadState);
 
         $sContent = $this->_oTemplate->parseHtmlByName('view.html', array(
             'cover' => $this->_coverHtml($aPage),
@@ -256,6 +354,7 @@ class BxPagesModule extends BxDolModule
             'links' => $sLinks,
             'follow' => $this->_followHtml($aPage, $oSubscription),
             'follow_data' => $oSubscription->getData(),
+            'contact' => $sContact,
             'timeline_title' => _t('_bx_pages_timeline_title'),
             'timeline' => $this->_timelineHtml($aPage),
         ));
@@ -724,6 +823,138 @@ class BxPagesModule extends BxDolModule
     }
 
     //------------------------------------------------------------- helpers
+
+    /**
+     * Handle a business page lead form post.
+     */
+    function _handleLeadPost($aPage, &$aLeadState)
+    {
+        $sName = trim((string)($_POST['lead_name'] ?? ''));
+        $sEmail = strtolower(trim((string)($_POST['lead_email'] ?? '')));
+        $sMessage = trim((string)($_POST['lead_message'] ?? ''));
+
+        $aLeadState['name'] = $sName;
+        $aLeadState['email'] = $sEmail;
+        $aLeadState['message'] = $sMessage;
+
+        $sToken = (string)($_POST['csrf_token'] ?? '');
+        $sError = '';
+
+        if (!$this->_csrfValid($sToken))
+            $sError = _t('_bx_pages_lead_err_token');
+        elseif ($sName === '' || mb_strlen($sName) > 100)
+            $sError = _t('_bx_pages_lead_err_name');
+        elseif (!filter_var($sEmail, FILTER_VALIDATE_EMAIL) || mb_strlen($sEmail) > 254)
+            $sError = _t('_bx_pages_lead_err_email');
+        elseif ($sMessage === '' || mb_strlen($sMessage) > 2000)
+            $sError = _t('_bx_pages_lead_err_message');
+        else {
+            $iLeadId = $this->_oDb->addLead(
+                (int)$aPage['ID'],
+                isLogged() ? getLoggedId() : 0,
+                $sName,
+                $sEmail,
+                $sMessage
+            );
+
+            if (!$iLeadId) {
+                $sError = _t('_bx_pages_lead_err_save');
+            } else {
+                $aOwner = getProfileInfo((int)$aPage['Owner']);
+                $sOwnerEmail = is_array($aOwner) ? trim((string)($aOwner['Email'] ?? '')) : '';
+                if ($sOwnerEmail !== '') {
+                    try {
+                        bx_import('BxDolEmailTemplates');
+                        $oEmailTemplates = new BxDolEmailTemplates();
+                        $aTemplate = $oEmailTemplates->getTemplate('bx_pages_lead_notify');
+                        if (!empty($aTemplate['Subject']) && !empty($aTemplate['Body'])) {
+                            sendMail($sOwnerEmail, $aTemplate['Subject'], $aTemplate['Body'], (int)$aPage['Owner'], array(
+                                'OwnerName' => htmlspecialchars_adv(getNickName((int)$aPage['Owner'])),
+                                'PageTitle' => htmlspecialchars_adv($aPage['Title']),
+                                'SenderName' => htmlspecialchars_adv($sName),
+                                'SenderEmail' => htmlspecialchars_adv($sEmail),
+                                'Message' => nl2br(htmlspecialchars_adv($sMessage)),
+                                'PageLink' => $this->_viewUrl((int)$aPage['ID']),
+                                'AnalyticsLink' => $this->_analyticsUrl(),
+                            ));
+                        }
+                    } catch (Throwable $e) {
+                    }
+                }
+
+                header('Location: ' . $this->_viewUrl((int)$aPage['ID']) . '&lead_sent=1#bx-pages-contact');
+                exit;
+            }
+        }
+
+        $aLeadState['error'] = $sError;
+    }
+
+    /**
+     * Build the contact form card for a business page.
+     */
+    function _contactHtml($aPage, $aLeadState)
+    {
+        $sNotice = '';
+        if (!empty($aLeadState['sent']))
+            $sNotice = '<div class="bx-pages-lead-msg bx-pages-lead-ok">' . _t('_bx_pages_lead_sent') . '</div>';
+        elseif (!empty($aLeadState['error']))
+            $sNotice = '<div class="bx-pages-lead-msg bx-pages-lead-err">' . htmlspecialchars_adv($aLeadState['error']) . '</div>';
+
+        $sToken = $this->_csrfToken();
+        $sCsrf = $sToken !== ''
+            ? '<input type="hidden" name="csrf_token" value="' . htmlspecialchars_adv($sToken) . '">'
+            : '';
+
+        return $this->_oTemplate->parseHtmlByName('contact.html', array(
+            'title' => _t('_bx_pages_lead_title'),
+            'intro' => _t('_bx_pages_lead_intro'),
+            'notice' => $sNotice,
+            'action' => bx_html_attribute($this->_viewUrl((int)$aPage['ID']) . '#bx-pages-contact'),
+            'csrf' => $sCsrf,
+            'name_label' => _t('_bx_pages_lead_name'),
+            'email_label' => _t('_bx_pages_lead_email'),
+            'message_label' => _t('_bx_pages_lead_message'),
+            'submit' => _t('_bx_pages_lead_submit'),
+            'name' => htmlspecialchars_adv($aLeadState['name'] ?? ''),
+            'email' => htmlspecialchars_adv($aLeadState['email'] ?? ''),
+            'message' => htmlspecialchars_adv($aLeadState['message'] ?? ''),
+        ));
+    }
+
+    /**
+     * Return the site's form token, or an empty string when tokens are off.
+     */
+    function _csrfToken()
+    {
+        if ($GLOBALS['MySQL']->getParam('sys_security_form_token_enable') != 'on' || defined('BX_DOL_CRON_EXECUTE'))
+            return '';
+
+        bx_import('BxDolSession');
+        $oSession = BxDolSession::getInstance();
+        $iLifetime = (int)$GLOBALS['MySQL']->getParam('sys_security_form_token_lifetime');
+        $sToken = $oSession->getValue('csrf_token');
+        if ($sToken === false || ($iLifetime != 0 && time() - (int)$oSession->getValue('csrf_token_time') > $iLifetime)) {
+            $sToken = genRndPwd(32, false);
+            $oSession->setValue('csrf_token', $sToken);
+            $oSession->setValue('csrf_token_time', time());
+        }
+
+        return (string)$sToken;
+    }
+
+    /**
+     * Check the site's form token on a submitted lead form.
+     */
+    function _csrfValid($sToken)
+    {
+        if ($GLOBALS['MySQL']->getParam('sys_security_form_token_enable') != 'on' || defined('BX_DOL_CRON_EXECUTE'))
+            return true;
+
+        bx_import('BxDolForm');
+        $sExpected = (string)BxDolForm::getCsrfToken();
+        return $sExpected !== '' && $sToken !== '' && hash_equals($sExpected, $sToken);
+    }
 
     /**
      * Show the list of pages of one kind.

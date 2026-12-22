@@ -10,6 +10,7 @@ require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolModuleDb.php');
 
 define('BX_PAGES_TABLE', 'bx_pages_main');
 define('BX_PAGES_POSTS_TABLE', 'bx_pages_posts');
+define('BX_PAGES_LEADS_TABLE', 'bx_pages_leads');
 
 /**
  * Pages module data.
@@ -195,7 +196,115 @@ class BxPagesDb extends BxDolModuleDb
     }
 
     /**
-     * Delete a page, its pictures and its timeline.
+     * Add one lead from a business page contact form.
+     */
+    function addLead($iPageId, $iSenderProfileId, $sName, $sEmail, $sMessage)
+    {
+        $bResult = $this->query(
+            "INSERT INTO `" . BX_PAGES_LEADS_TABLE . "` (`PageID`, `SenderProfileID`, `Name`, `Email`, `Message`, `Date`) VALUES (?, ?, ?, ?, ?, ?)",
+            array((int)$iPageId, (int)$iSenderProfileId, (string)$sName, (string)$sEmail, (string)$sMessage, time())
+        );
+        return $bResult ? (int)$this->lastId() : 0;
+    }
+
+    /**
+     * Count the leads of one page.
+     */
+    function getLeadsCount($iPageId)
+    {
+        return (int)$this->getOne("SELECT COUNT(*) FROM `" . BX_PAGES_LEADS_TABLE . "` WHERE `PageID` = ?", array((int)$iPageId));
+    }
+
+    /**
+     * Get the latest leads for all pages of one owner.
+     */
+    function getRecentLeadsByOwner($iOwner, $iLimit = 20)
+    {
+        $iLimit = max(1, (int)$iLimit);
+        return $this->getAll(
+            "SELECT l.*, p.`Title` AS `PageTitle`, p.`Kind` AS `PageKind`
+             FROM `" . BX_PAGES_LEADS_TABLE . "` AS l
+             INNER JOIN `" . BX_PAGES_TABLE . "` AS p ON p.`ID` = l.`PageID`
+             WHERE p.`Owner` = ?
+             ORDER BY l.`Date` DESC, l.`ID` DESC
+             LIMIT " . $iLimit,
+            array((int)$iOwner)
+        );
+    }
+
+    /**
+     * Delete all leads of one page.
+     */
+    function deleteLeads($iPageId)
+    {
+        return $this->query("DELETE FROM `" . BX_PAGES_LEADS_TABLE . "` WHERE `PageID` = ?", array((int)$iPageId));
+    }
+
+    /**
+     * Ad impressions, clicks and active ads for the linked FM Ad Server account.
+     * Returns available=false when the ad server tables are missing.
+     */
+    function getFmadserverStatsForProfile($iProfileId, $sEmail = '')
+    {
+        try {
+            if (!$this->getOne("SHOW TABLES LIKE 'bx_fmadserver_users'")
+                || !$this->getOne("SHOW TABLES LIKE 'bx_fmadserver_ads'")
+                || !$this->getOne("SHOW TABLES LIKE 'bx_fmadserver_ad_events'")
+            ) {
+                return array('available' => false);
+            }
+
+            $iUserId = 0;
+            $iProfileId = (int)$iProfileId;
+            if ($iProfileId > 0 && $this->getOne("SHOW COLUMNS FROM `bx_fmadserver_users` LIKE 'profile_id'")) {
+                $iUserId = (int)$this->getOne(
+                    "SELECT `id` FROM `bx_fmadserver_users` WHERE `profile_id` = ? LIMIT 1",
+                    array($iProfileId)
+                );
+            }
+
+            $sEmail = strtolower(trim((string)$sEmail));
+            if (!$iUserId && $sEmail !== '') {
+                $iUserId = (int)$this->getOne(
+                    "SELECT `id` FROM `bx_fmadserver_users` WHERE LOWER(`email`) = ? LIMIT 1",
+                    array($sEmail)
+                );
+            }
+
+            if (!$iUserId)
+                return array('available' => true, 'linked' => false);
+
+            $iImpressions = (int)$this->getOne(
+                "SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
+                 INNER JOIN `bx_fmadserver_ads` AS a ON a.`id` = e.`ad_id`
+                 WHERE a.`owner_user_id` = ? AND e.`event_type` = 'impression'",
+                array($iUserId)
+            );
+            $iClicks = (int)$this->getOne(
+                "SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
+                 INNER JOIN `bx_fmadserver_ads` AS a ON a.`id` = e.`ad_id`
+                 WHERE a.`owner_user_id` = ? AND e.`event_type` = 'click'",
+                array($iUserId)
+            );
+            $iActiveAds = (int)$this->getOne(
+                "SELECT COUNT(*) FROM `bx_fmadserver_ads` WHERE `owner_user_id` = ? AND `status` = 'active'",
+                array($iUserId)
+            );
+
+            return array(
+                'available' => true,
+                'linked' => true,
+                'impressions' => $iImpressions,
+                'clicks' => $iClicks,
+                'active_ads' => $iActiveAds,
+            );
+        } catch (Throwable $e) {
+            return array('available' => false);
+        }
+    }
+
+    /**
+     * Delete a page, its pictures, timeline and leads.
      */
     function deletePage($iId)
     {
@@ -209,6 +318,7 @@ class BxPagesDb extends BxDolModuleDb
         }
 
         $this->deletePosts($iId);
+        $this->deleteLeads($iId);
         $this->deleteFollowers($iId);
 
         return $this->query("DELETE FROM `" . BX_PAGES_TABLE . "` WHERE `ID` = ? LIMIT 1", array((int)$iId));
