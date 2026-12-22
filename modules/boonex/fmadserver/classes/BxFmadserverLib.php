@@ -1422,6 +1422,8 @@ function fmads_pricing($pdo)
         'free_impressions' => 1000,
         'brand_pro_discount_percent' => 20,
         'brand_pro_monthly_credit_cents' => 500,
+        'low_budget_alert_percent' => 20,
+        'expiry_alert_days' => 3,
     );
 
     try {
@@ -1430,7 +1432,8 @@ function fmads_pricing($pdo)
              FROM `bx_fmadserver_settings`
              WHERE setting_key IN ('cpc_cents', 'cpm_cents', 'video_cpc_cents', 'video_cpm_cents',
                                    'free_impressions', 'brand_pro_discount_percent',
-                                   'brand_pro_monthly_credit_cents')"
+                                   'brand_pro_monthly_credit_cents',
+                                   'low_budget_alert_percent', 'expiry_alert_days')"
         );
         foreach ($stmt->fetchAll() as $row) {
             $key = (string)$row['setting_key'];
@@ -1447,7 +1450,7 @@ function fmads_pricing($pdo)
 /**
  * Save the ad prices.
  */
-function fmads_save_pricing($pdo, $cpcCents, $cpmCents, $freeImpressions, $videoCpcCents = 0, $videoCpmCents = 0, $brandDiscountPercent = 0, $brandCreditCents = 0)
+function fmads_save_pricing($pdo, $cpcCents, $cpmCents, $freeImpressions, $videoCpcCents = 0, $videoCpmCents = 0, $brandDiscountPercent = 0, $brandCreditCents = 0, $lowBudgetPercent = 20, $expiryAlertDays = 3)
 {
     fmads_setting_set($pdo, 'cpc_cents', (int)$cpcCents);
     fmads_setting_set($pdo, 'cpm_cents', (int)$cpmCents);
@@ -1456,6 +1459,8 @@ function fmads_save_pricing($pdo, $cpcCents, $cpmCents, $freeImpressions, $video
     fmads_setting_set($pdo, 'free_impressions', (int)$freeImpressions);
     fmads_setting_set($pdo, 'brand_pro_discount_percent', max(0, min(100, (int)$brandDiscountPercent)));
     fmads_setting_set($pdo, 'brand_pro_monthly_credit_cents', max(0, (int)$brandCreditCents));
+    fmads_setting_set($pdo, 'low_budget_alert_percent', max(0, min(100, (int)$lowBudgetPercent)));
+    fmads_setting_set($pdo, 'expiry_alert_days', max(0, min(365, (int)$expiryAlertDays)));
 }
 
 /**
@@ -1656,6 +1661,345 @@ function fmads_charge_wallet($pdo, $userId, $cents, $description)
         'currency'     => ADS_CURRENCY,
         'description'  => mb_substr((string)$description, 0, 255),
     ));
+}
+
+/**
+ * Read an optional end date typed by an advertiser. Empty means no end date.
+ * Returns YYYY-MM-DD, an empty string, or null when invalid or in the past.
+ */
+function fmads_expires_date_to_db($text)
+{
+    $text = trim((string)$text);
+    if ($text === '')
+        return '';
+
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $text))
+        return null;
+
+    try {
+        $date = new DateTimeImmutable($text);
+    } catch (Throwable $e) {
+        return null;
+    }
+
+    if ($date->format('Y-m-d') !== $text || $text < date('Y-m-d'))
+        return null;
+
+    return $text;
+}
+
+/**
+ * Budget, expiry, and pause state for one ad.
+ */
+function fmads_ad_alert_state($pricing, $ad, $totalSpent, $todaySpent, $today = '')
+{
+    $today = $today !== '' ? $today : date('Y-m-d');
+    $totalBudget = max(0, (int)($ad['total_budget_cents'] ?? 0));
+    $dailyBudget = max(0, (int)($ad['daily_budget_cents'] ?? 0));
+    $totalSpent = max(0, (int)$totalSpent);
+    $todaySpent = max(0, (int)$todaySpent);
+
+    $lowPercent = max(0, min(100, (int)($pricing['low_budget_alert_percent'] ?? 20)));
+    $expiryDays = max(0, min(365, (int)($pricing['expiry_alert_days'] ?? 3)));
+
+    $expiresAt = '';
+    if (!empty($ad['expires_at']) && (string)$ad['expires_at'] !== '0000-00-00')
+        $expiresAt = substr((string)$ad['expires_at'], 0, 10);
+
+    $daysLeft = null;
+    if ($expiresAt !== '') {
+        try {
+            $dateToday = new DateTimeImmutable($today);
+            $dateExpires = new DateTimeImmutable($expiresAt);
+            $daysLeft = (int)$dateToday->diff($dateExpires)->format('%r%a');
+        } catch (Throwable $e) {
+            $expiresAt = '';
+            $daysLeft = null;
+        }
+    }
+
+    $totalRemaining = $totalBudget > 0 ? max(0, $totalBudget - $totalSpent) : 0;
+    $dailyRemaining = $dailyBudget > 0 ? max(0, $dailyBudget - $todaySpent) : 0;
+    $totalThreshold = ($lowPercent > 0 && $totalBudget > 0) ? max(1, (int)round($totalBudget * $lowPercent / 100)) : 0;
+    $dailyThreshold = ($lowPercent > 0 && $dailyBudget > 0) ? max(1, (int)round($dailyBudget * $lowPercent / 100)) : 0;
+
+    return array(
+        'today' => $today,
+        'total_budget' => $totalBudget,
+        'daily_budget' => $dailyBudget,
+        'total_spent' => $totalSpent,
+        'today_spent' => $todaySpent,
+        'total_remaining' => $totalRemaining,
+        'daily_remaining' => $dailyRemaining,
+        'total_reached' => ($totalBudget > 0 && $totalSpent >= $totalBudget),
+        'daily_reached' => ($dailyBudget > 0 && $todaySpent >= $dailyBudget),
+        'expired' => ($expiresAt !== '' && $daysLeft !== null && $daysLeft < 0),
+        'expires_at' => $expiresAt,
+        'days_left' => $daysLeft,
+        'low_budget' => ($totalThreshold > 0 && $totalBudget > 0 && $totalRemaining > 0 && $totalRemaining <= $totalThreshold),
+        'low_daily_budget' => ($dailyThreshold > 0 && $dailyBudget > 0 && $dailyRemaining > 0 && $dailyRemaining <= $dailyThreshold),
+        'expiring' => ($expiresAt !== '' && $daysLeft !== null && $expiryDays > 0 && $daysLeft >= 0 && $daysLeft <= $expiryDays),
+        'low_budget_percent' => $lowPercent,
+        'expiry_alert_days' => $expiryDays,
+    );
+}
+
+/**
+ * Alert items for one ad: low budget, low daily budget, and ending soon.
+ */
+function fmads_ad_alert_items($pricing, $ad, $totalSpent, $todaySpent, $today = '')
+{
+    $state = fmads_ad_alert_state($pricing, $ad, $totalSpent, $todaySpent, $today);
+    $items = array();
+
+    if ($state['low_budget']) {
+        $items[] = array(
+            'type' => 'low_budget',
+            'key' => 'total:' . $state['total_budget'],
+            'top_up' => true,
+            'remaining' => $state['total_remaining'],
+            'budget' => $state['total_budget'],
+            'message' => 'Total budget is low: $' . fmads_dollars($state['total_remaining'])
+                . ' left of $' . fmads_dollars($state['total_budget']) . '.',
+        );
+    }
+
+    if ($state['low_daily_budget']) {
+        $items[] = array(
+            'type' => 'low_daily_budget',
+            'key' => 'daily:' . $state['today'] . ':' . $state['daily_budget'],
+            'top_up' => true,
+            'remaining' => $state['daily_remaining'],
+            'budget' => $state['daily_budget'],
+            'message' => 'Today\'s budget is low: $' . fmads_dollars($state['daily_remaining'])
+                . ' left of $' . fmads_dollars($state['daily_budget']) . '.',
+        );
+    }
+
+    if ($state['expiring']) {
+        $date = new DateTimeImmutable($state['expires_at']);
+        $expiresOn = $date->format('M j, Y');
+        $daysLeft = (int)$state['days_left'];
+        $expireText = $daysLeft === 0 ? 'today' : 'in ' . $daysLeft . ' day' . ($daysLeft === 1 ? '' : 's');
+        $items[] = array(
+            'type' => 'expiry',
+            'key' => 'expiry:' . $state['expires_at'],
+            'expires_on' => $expiresOn,
+            'expire_text' => $expireText,
+            'message' => $daysLeft === 0
+                ? 'This ad ends today and pauses after today.'
+                : 'This ad ends on ' . $expiresOn . ' (' . $daysLeft . ' day' . ($daysLeft === 1 ? '' : 's') . ' left).',
+        );
+    }
+
+    return array($state, $items);
+}
+
+/**
+ * Short text for a paused ad reason.
+ */
+function fmads_pause_reason_short($reason)
+{
+    switch ((string)$reason) {
+        case 'total_budget': return 'Total budget reached';
+        case 'daily_budget': return 'Daily budget reached (starts again tomorrow)';
+        case 'expiry': return 'End date passed';
+        default: return '';
+    }
+}
+
+/**
+ * Full text for a paused ad reason.
+ */
+function fmads_pause_reason_text($reason)
+{
+    switch ((string)$reason) {
+        case 'total_budget':
+            return 'This ad is paused because it reached its total budget. Raise the total budget and send the ad for review to start it again.';
+        case 'daily_budget':
+            return 'This ad is paused because it reached today\'s budget. It starts again tomorrow.';
+        case 'expiry':
+            return 'This ad is paused because its end date has passed. Change the end date and send the ad for review to start it again.';
+        default:
+            return 'This ad is paused, so it does not show on the site.';
+    }
+}
+
+/**
+ * Claim one alert before sending its email, to stop duplicate emails.
+ */
+function fmads_claim_ad_alert($pdo, $adId, $type, $key)
+{
+    $params = array(
+        'ad_id' => (int)$adId,
+        'type' => (string)$type,
+        'key' => (string)$key,
+    );
+
+    $check = $pdo->prepare(
+        'SELECT id FROM `bx_fmadserver_ad_alerts`
+         WHERE ad_id = :ad_id AND alert_type = :type AND alert_key = :key
+         LIMIT 1'
+    );
+    $check->execute($params);
+    if ($check->fetchColumn())
+        return false;
+
+    $stmt = $pdo->prepare(
+        "INSERT IGNORE INTO `bx_fmadserver_ad_alerts` (ad_id, alert_type, alert_key)
+         VALUES (:ad_id, :type, :key)"
+    );
+    $stmt->execute($params);
+    return true;
+}
+
+function fmads_release_ad_alert($pdo, $adId, $type, $key)
+{
+    $stmt = $pdo->prepare(
+        'DELETE FROM `bx_fmadserver_ad_alerts`
+         WHERE ad_id = :ad_id AND alert_type = :type AND alert_key = :key'
+    );
+    $stmt->execute(array(
+        'ad_id' => (int)$adId,
+        'type' => (string)$type,
+        'key' => (string)$key,
+    ));
+}
+
+/**
+ * Send one alert email through the Dolphin email helper.
+ */
+function fmads_send_ad_alert_email($oTemplates, $templateName, $to, $keys)
+{
+    if ($to === '')
+        return false;
+
+    $aTemplate = $oTemplates->parseTemplate($templateName, $keys, 0);
+    if (empty($aTemplate['subject']) || empty($aTemplate['body']))
+        return false;
+
+    return (bool)sendMail($to, $aTemplate['subject'], $aTemplate['body']);
+}
+
+/**
+ * Auto-pause ads for budget or expiry, resume daily pauses on the next day,
+ * and send low budget and ending-soon alerts once.
+ */
+function fmads_process_ad_alerts($pdo)
+{
+    $pricing = fmads_pricing($pdo);
+    $today = date('Y-m-d');
+
+    try {
+        $stmt = $pdo->query(
+            "SELECT a.id, a.owner_user_id, a.name, a.status, a.pause_reason,
+                    a.daily_budget_cents, a.total_budget_cents, a.expires_at,
+                    u.email AS owner_email, u.display_name AS owner_name, u.status AS owner_status
+             FROM `bx_fmadserver_ads` AS a
+             JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
+             WHERE a.status IN ('active', 'paused')"
+        );
+    } catch (Throwable $e) {
+        error_log('Ad alert scan failed: ' . $e->getMessage());
+        return 0;
+    }
+
+    $rows = $stmt->fetchAll();
+    if (!$rows)
+        return 0;
+
+    bx_import('BxDolEmailTemplates');
+    $oTemplates = new BxDolEmailTemplates();
+    $iSent = 0;
+
+    foreach ($rows as $ad) {
+        $iAdId = (int)$ad['id'];
+        $iTotalSpent = fmads_ad_spend_cents($pdo, $iAdId, false);
+        $iTodaySpent = fmads_ad_spend_cents($pdo, $iAdId, true);
+        list($state, $items) = fmads_ad_alert_items($pricing, $ad, $iTotalSpent, $iTodaySpent, $today);
+
+        $sStatus = (string)$ad['status'];
+        $sReason = (string)$ad['pause_reason'];
+
+        if ($sStatus === 'active') {
+            $sNewReason = '';
+            if ($state['expired'])
+                $sNewReason = 'expiry';
+            elseif ($state['total_reached'])
+                $sNewReason = 'total_budget';
+            elseif ($state['daily_reached'])
+                $sNewReason = 'daily_budget';
+
+            if ($sNewReason !== '') {
+                $update = $pdo->prepare(
+                    "UPDATE `bx_fmadserver_ads`
+                     SET status = 'paused', pause_reason = :reason
+                     WHERE id = :id AND status = 'active'"
+                );
+                $update->execute(array('reason' => $sNewReason, 'id' => $iAdId));
+                $sStatus = 'paused';
+                $sReason = $sNewReason;
+            }
+        } elseif ($sStatus === 'paused' && $sReason === 'daily_budget') {
+            if ($state['expired']) {
+                $update = $pdo->prepare("UPDATE `bx_fmadserver_ads` SET pause_reason = 'expiry' WHERE id = :id AND pause_reason = 'daily_budget'");
+                $update->execute(array('id' => $iAdId));
+                $sReason = 'expiry';
+            } elseif ($state['total_reached']) {
+                $update = $pdo->prepare("UPDATE `bx_fmadserver_ads` SET pause_reason = 'total_budget' WHERE id = :id AND pause_reason = 'daily_budget'");
+                $update->execute(array('id' => $iAdId));
+                $sReason = 'total_budget';
+            } elseif (!$state['daily_reached']) {
+                $update = $pdo->prepare(
+                    "UPDATE `bx_fmadserver_ads`
+                     SET status = 'active', pause_reason = ''
+                     WHERE id = :id AND status = 'paused' AND pause_reason = 'daily_budget'"
+                );
+                $update->execute(array('id' => $iAdId));
+                $sStatus = 'active';
+                $sReason = '';
+            }
+        }
+
+        if ($state['expired'])
+            continue;
+        if (!($sStatus === 'active' || ($sStatus === 'paused' && $sReason === 'daily_budget')))
+            continue;
+        if ((string)$ad['owner_status'] !== 'active' || (string)$ad['owner_email'] === '')
+            continue;
+
+        foreach ($items as $item) {
+            if (!fmads_claim_ad_alert($pdo, $iAdId, $item['type'], $item['key']))
+                continue;
+
+            $sTemplate = $item['type'] === 'expiry'
+                ? 'fmads_ad_expiry'
+                : ($item['type'] === 'low_daily_budget' ? 'fmads_ad_low_daily_budget' : 'fmads_ad_low_budget');
+
+            $aKeys = array(
+                'DisplayName' => (string)$ad['owner_name'],
+                'AdName' => (string)$ad['name'],
+                'AdLink' => fmads_url('ad', array('id' => $iAdId)),
+                'DashboardLink' => fmads_url('dashboard'),
+            );
+            if ($item['type'] === 'expiry') {
+                $aKeys['ExpiresOn'] = $item['expires_on'];
+                $aKeys['ExpireText'] = $item['expire_text'];
+            } else {
+                $aKeys['Remaining'] = '$' . fmads_dollars($item['remaining']);
+                $aKeys['Budget'] = '$' . fmads_dollars($item['budget']);
+                $aKeys['TopUpLink'] = fmads_url('topUp');
+            }
+            $aKeys = array_map('fmads_h', $aKeys);
+
+            if (!fmads_send_ad_alert_email($oTemplates, $sTemplate, (string)$ad['owner_email'], $aKeys))
+                fmads_release_ad_alert($pdo, $iAdId, $item['type'], $item['key']);
+            else
+                $iSent++;
+        }
+    }
+
+    return $iSent;
 }
 
 /**

@@ -25,6 +25,8 @@ $videoCpmText = fmads_dollars($pricing['video_cpm_cents']);
 $freeText     = (string)(int)$pricing['free_impressions'];
 $brandDiscountText = (string)(int)$pricing['brand_pro_discount_percent'];
 $brandCreditText   = fmads_dollars($pricing['brand_pro_monthly_credit_cents']);
+$lowBudgetPercentText = (string)(int)$pricing['low_budget_alert_percent'];
+$expiryAlertDaysText  = (string)(int)$pricing['expiry_alert_days'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!fmads_verify_csrf($_POST['csrf'] ?? null)) {
@@ -37,6 +39,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $freeText     = trim((string)($_POST['free_impressions'] ?? ''));
         $brandDiscountText = trim((string)($_POST['brand_pro_discount_percent'] ?? ''));
         $brandCreditText   = trim((string)($_POST['brand_pro_monthly_credit'] ?? ''));
+        $lowBudgetPercentText = trim((string)($_POST['low_budget_alert_percent'] ?? ''));
+        $expiryAlertDaysText  = trim((string)($_POST['expiry_alert_days'] ?? ''));
 
         $cpcCents      = fmads_dollars_to_cents($cpcText);
         $cpmCents      = fmads_dollars_to_cents($cpmText);
@@ -53,6 +57,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             array('options' => array('min_range' => 0, 'max_range' => 100))
         );
         $brandCreditCents = fmads_dollars_to_cents($brandCreditText);
+        $lowBudgetPercent = filter_var(
+            $lowBudgetPercentText,
+            FILTER_VALIDATE_INT,
+            array('options' => array('min_range' => 0, 'max_range' => 100))
+        );
+        $expiryAlertDays = filter_var(
+            $expiryAlertDaysText,
+            FILTER_VALIDATE_INT,
+            array('options' => array('min_range' => 0, 'max_range' => 365))
+        );
 
         if ($cpcCents === null) {
             $error = 'Enter an image click price from 0.00 to 1000.00.';
@@ -68,6 +82,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Enter a Brand Pro discount from 0 to 100.';
         } elseif ($brandCreditCents === null) {
             $error = 'Enter a Brand Pro monthly credit from 0.00 to 1000.00.';
+        } elseif ($lowBudgetPercent === false) {
+            $error = 'Enter a low budget alert percent from 0 to 100.';
+        } elseif ($expiryAlertDays === false) {
+            $error = 'Enter an expiry alert days value from 0 to 365.';
         } else {
             try {
                 fmads_save_pricing(
@@ -78,7 +96,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     $videoCpcCents,
                     $videoCpmCents,
                     (int)$brandDiscount,
-                    $brandCreditCents
+                    $brandCreditCents,
+                    (int)$lowBudgetPercent,
+                    (int)$expiryAlertDays
                 );
 
                 header('Location: ' . fmads_url('adminPricing', array('saved' => 1)));
@@ -168,6 +188,24 @@ fmads_page_start();
                value="<?= fmads_h($brandCreditText) ?>">
         <p class="note">Added to the wallet once each month when the member uses the ad server.
             0.00 turns off the credit.</p>
+
+        <h2>Budget and expiry alerts</h2>
+        <p class="note">The ad server checks active ads every 5 minutes. It sends a warning before
+            a budget runs out or an end date passes, and then it pauses the ad.</p>
+
+        <label for="low_budget_alert_percent">Low budget alert threshold (%)</label>
+        <input id="low_budget_alert_percent" type="number" name="low_budget_alert_percent"
+               min="0" max="100" step="1" required
+               value="<?= fmads_h($lowBudgetPercentText) ?>">
+        <p class="note">Send a low budget warning when less than this percent of the daily
+            or total budget is left. 20 means warn at 20% left. 0 turns off low budget alerts.</p>
+
+        <label for="expiry_alert_days">Expiry alert days</label>
+        <input id="expiry_alert_days" type="number" name="expiry_alert_days"
+               min="0" max="365" step="1" required
+               value="<?= fmads_h($expiryAlertDaysText) ?>">
+        <p class="note">Send an ending-soon warning this many days before the ad end date.
+            0 turns off expiry alerts. Expired ads are still paused.</p>
 
         <button type="submit">Save prices</button>
     </form>

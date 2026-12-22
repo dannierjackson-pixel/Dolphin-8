@@ -18,7 +18,7 @@ if (!$adId || $adId < 1)
 $stmt = $pdo->prepare(
     'SELECT id, owner_user_id, zone, name, ad_type, destination_url,
             image_path, video_path, duration_seconds, alt_text, status,
-            daily_budget_cents, total_budget_cents
+            daily_budget_cents, total_budget_cents, expires_at, pause_reason
      FROM `bx_fmadserver_ads`
      WHERE id = :id
      LIMIT 1'
@@ -65,6 +65,7 @@ $destinationUrl = (string)$ad['destination_url'];
 $altText        = (string)$ad['alt_text'];
 $dailyBudgetText = (int)$ad['daily_budget_cents'] > 0 ? fmads_dollars($ad['daily_budget_cents']) : '';
 $totalBudgetText = (int)$ad['total_budget_cents'] > 0 ? fmads_dollars($ad['total_budget_cents']) : '';
+$expiresText = !empty($ad['expires_at']) ? substr((string)$ad['expires_at'], 0, 10) : '';
 $hasCurrentImage = ($oldType === 'image' && $oldImage !== '');
 $hasCurrentVideo = ($oldType === 'video' && $oldVideo !== '');
 
@@ -76,8 +77,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $altText        = trim((string)($_POST['alt_text'] ?? ''));
     $dailyBudgetText = trim((string)($_POST['daily_budget'] ?? ''));
     $totalBudgetText = trim((string)($_POST['total_budget'] ?? ''));
+    $expiresText = trim((string)($_POST['expires_at'] ?? ''));
     $dailyBudgetCents = fmads_budget_to_cents($dailyBudgetText);
     $totalBudgetCents = fmads_budget_to_cents($totalBudgetText);
+    $expiresAt = fmads_expires_date_to_db($expiresText);
 
     $imageFile  = $_FILES['image'] ?? array();
     $imageSent  = ((int)($imageFile['error'] ?? UPLOAD_ERR_NO_FILE)) !== UPLOAD_ERR_NO_FILE;
@@ -106,6 +109,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = 'Enter a daily budget from 0.00 to 1000000.00, or leave it blank.';
     } elseif ($totalBudgetCents === null) {
         $error = 'Enter a total budget from 0.00 to 1000000.00, or leave it blank.';
+    } elseif ($expiresAt === null) {
+        $error = 'Enter today or a future end date, or leave it blank.';
     } elseif ($adType === 'image') {
         if ($imageSent) {
             $newImage = fmads_store_upload($imageFile, $error);
@@ -157,6 +162,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      alt_text = :alt_text,
                      daily_budget_cents = :daily_budget,
                      total_budget_cents = :total_budget,
+                     expires_at = :expires_at,
+                     pause_reason = '',
                      status = 'pending'
                  WHERE id = :id AND owner_user_id = :owner"
             );
@@ -171,6 +178,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'alt_text'         => $altText,
                 'daily_budget'     => $dailyBudgetCents,
                 'total_budget'     => $totalBudgetCents,
+                'expires_at'       => $expiresAt === '' ? null : $expiresAt,
                 'id'               => $adId,
                 'owner'            => (int)$user['id'],
             ));
@@ -298,6 +306,11 @@ fmads_page_start();
                placeholder="No limit" value="<?= fmads_h($totalBudgetText) ?>">
         <p class="note">The ad stops when total spending reaches this amount.
             Leave it blank for no limit.</p>
+
+        <label for="expires_at">End date (optional)</label>
+        <input id="expires_at" type="date" name="expires_at" min="<?= date('Y-m-d') ?>"
+               value="<?= fmads_h($expiresText) ?>">
+        <p class="note">The ad pauses after this date. Leave it blank for no end date.</p>
 
         <button type="submit">Save changes and send for review</button>
     </form>

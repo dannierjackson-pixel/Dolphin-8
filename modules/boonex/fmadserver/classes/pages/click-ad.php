@@ -29,6 +29,7 @@ $stmt = $pdo->prepare(
      FROM `bx_fmadserver_ads` AS a
      JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
      WHERE a.id = :id AND a.status = 'active' AND u.status = 'active'
+       AND (a.expires_at IS NULL OR a.expires_at >= :today)
      LIMIT 1"
 );
 $stmt->execute(array('id' => $adId, 'today' => $today));

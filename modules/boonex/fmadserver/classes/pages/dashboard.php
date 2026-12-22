@@ -17,6 +17,10 @@ $stmt = $pdo->prepare(
          a.ad_type,
          a.zone,
          a.status,
+         a.pause_reason,
+         a.daily_budget_cents,
+         a.total_budget_cents,
+         a.expires_at,
          a.created_at,
          COALESCE(SUM(CASE WHEN e.event_type = 'impression' THEN 1 ELSE 0 END), 0)
              AS impressions,
@@ -25,7 +29,8 @@ $stmt = $pdo->prepare(
      FROM `bx_fmadserver_ads` AS a
      LEFT JOIN `bx_fmadserver_ad_events` AS e ON e.ad_id = a.id
      WHERE a.owner_user_id = :owner_id
-     GROUP BY a.id, a.name, a.ad_type, a.zone, a.status, a.created_at
+     GROUP BY a.id, a.name, a.ad_type, a.zone, a.status, a.pause_reason,
+              a.daily_budget_cents, a.total_budget_cents, a.expires_at, a.created_at
      ORDER BY a.created_at DESC"
 );
 $stmt->execute(array('owner_id' => $user['id']));
@@ -33,15 +38,31 @@ $ads = $stmt->fetchAll();
 
 $totalImpressions = 0;
 $totalClicks = 0;
+$pricing = fmads_pricing($pdo);
+$aUserAlerts = array();
 
 foreach ($ads as $ad) {
     $totalImpressions += (int)$ad['impressions'];
     $totalClicks += (int)$ad['clicks'];
+
+    $todaySpent = fmads_ad_spend_cents($pdo, (int)$ad['id'], true);
+    $totalSpent = fmads_ad_spend_cents($pdo, (int)$ad['id'], false);
+    list($alertState, $alertItems) = fmads_ad_alert_items($pricing, $ad, $totalSpent, $todaySpent);
+
+    if ($ad['status'] === 'active' || ($ad['status'] === 'paused' && $ad['pause_reason'] === 'daily_budget')) {
+        foreach ($alertItems as $item) {
+            $aUserAlerts[] = array(
+                'id' => (int)$ad['id'],
+                'name' => (string)$ad['name'],
+                'message' => (string)$item['message'],
+                'top_up' => !empty($item['top_up']),
+            );
+        }
+    }
 }
 
 $isAdmin = ($user['role'] ?? '') === 'admin';
 $balance = fmads_wallet_balance($pdo, (int)$user['id']);
-$pricing = fmads_pricing($pdo);
 $isBrandPro = fmads_is_brand_pro_user($pdo, $user);
 $brandProText = fmads_brand_pro_benefit_text($pricing, $isBrandPro);
 
@@ -76,6 +97,26 @@ fmads_page_start();
         </div>
     <?php endif; ?>
 
+    <?php if ($aUserAlerts): ?>
+        <div class="wait">
+            <p><strong>Ad alerts</strong></p>
+            <ul>
+                <?php foreach ($aUserAlerts as $aAlert): ?>
+                    <li>
+                        <a href="<?= fmads_h(fmads_url('ad', array('id' => $aAlert['id']))) ?>"><?= fmads_h($aAlert['name']) ?></a>:
+                        <?= fmads_h($aAlert['message']) ?>
+                        <?php if ($aAlert['top_up']): ?>
+                            <a href="<?= fmads_h(fmads_url('topUp')) ?>">Add funds</a>
+                        <?php endif; ?>
+                        <a href="<?= fmads_h(fmads_url('editAd', array('id' => $aAlert['id']))) ?>">Edit ad</a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            <p class="note">Edit the ad to add budget or change the end date. A paused ad starts
+                again after an admin approves the change. A daily budget pause starts again tomorrow.</p>
+        </div>
+    <?php endif; ?>
+
     <h2>Your ads</h2>
     <p class="note"><a href="<?= fmads_h(fmads_url('ads')) ?>">Search your ads, open one full size, or change it</a></p>
     <p class="note"><?= fmads_h(fmads_pricing_summary($pricing, $isBrandPro)) ?></p>
@@ -104,6 +145,9 @@ fmads_page_start();
                         <td><?= fmads_h($ad['zone']) ?></td>
                         <td class="status-<?= fmads_h($ad['status']) ?>">
                             <?= fmads_h($ad['status']) ?>
+                            <?php if ($ad['status'] === 'paused' && (string)$ad['pause_reason'] !== ''): ?>
+                                <div class="note"><?= fmads_h(fmads_pause_reason_short($ad['pause_reason'])) ?></div>
+                            <?php endif; ?>
                         </td>
                         <td><?= (int)$ad['impressions'] ?></td>
                         <td class="num"><?= (int)$ad['clicks'] ?></td>

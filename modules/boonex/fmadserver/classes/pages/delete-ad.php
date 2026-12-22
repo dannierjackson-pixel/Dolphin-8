@@ -48,6 +48,9 @@ if (!$isAdmin && (int)$ad['owner_user_id'] !== (int)$user['id']) {
 try {
     $pdo->beginTransaction();
 
+    $alerts = $pdo->prepare('DELETE FROM `bx_fmadserver_ad_alerts` WHERE ad_id = :id');
+    $alerts->execute(array('id' => $adId));
+
     $events = $pdo->prepare('DELETE FROM `bx_fmadserver_ad_events` WHERE ad_id = :id');
     $events->execute(array('id' => $adId));
 

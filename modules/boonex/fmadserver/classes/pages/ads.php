@@ -81,6 +81,7 @@ $sql = "SELECT a.id,
                a.name,
                a.zone,
                a.status,
+               a.pause_reason,
                a.ad_type,
                a.image_path,
                a.video_path,
@@ -99,7 +100,7 @@ $sql = "SELECT a.id,
         JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
         LEFT JOIN `bx_fmadserver_ad_events` AS e ON e.ad_id = a.id
         {$sqlWhere}
-        GROUP BY a.id, a.name, a.zone, a.status, a.ad_type, a.image_path,
+        GROUP BY a.id, a.name, a.zone, a.status, a.pause_reason, a.ad_type, a.image_path,
                  a.video_path, a.duration_seconds, a.alt_text,
                  a.created_at, a.updated_at, u.id, u.display_name, u.email
         ORDER BY a.created_at DESC, a.id DESC
@@ -225,6 +226,9 @@ fmads_page_start();
                         <?php endif; ?>
                         <td class="status-<?= fmads_h($ad['status']) ?>">
                             <?= fmads_h(ucfirst($ad['status'])) ?>
+                            <?php if ($ad['status'] === 'paused' && (string)$ad['pause_reason'] !== ''): ?>
+                                <div class="note"><?= fmads_h(fmads_pause_reason_short($ad['pause_reason'])) ?></div>
+                            <?php endif; ?>
                         </td>
                         <td class="num"><?= (int)$ad['impressions'] ?></td>
                         <td class="num"><?= (int)$ad['clicks'] ?></td>

@@ -46,7 +46,8 @@ $stmt = $pdo->prepare(
      JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
      WHERE a.zone = :zone
        AND a.status = 'active'
-       AND u.status = 'active'"
+       AND u.status = 'active'
+       AND (a.expires_at IS NULL OR a.expires_at >= :today)"
 );
 $stmt->execute(array('zone' => $zone, 'today' => $today));
 $rows = $stmt->fetchAll();

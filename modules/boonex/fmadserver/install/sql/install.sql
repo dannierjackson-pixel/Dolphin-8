@@ -30,8 +30,10 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]ads` (
   `duration_seconds` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
   `daily_budget_cents` BIGINT UNSIGNED NOT NULL DEFAULT 0,
   `total_budget_cents` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `expires_at` DATE NULL DEFAULT NULL,
   `alt_text` VARCHAR(255) NOT NULL DEFAULT '',
   `status` ENUM('pending', 'active', 'paused', 'rejected') NOT NULL DEFAULT 'pending',
+  `pause_reason` VARCHAR(32) NOT NULL DEFAULT '',
   `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
@@ -62,6 +64,19 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]ad_daily_stats` (
   PRIMARY KEY (`ad_id`, `stat_date`),
   KEY `idx_fmadserver_daily_date` (`stat_date`),
   CONSTRAINT `fk_fmadserver_daily_ad` FOREIGN KEY (`ad_id`) REFERENCES `[db_prefix]ads` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- ad_alerts (sent low budget and expiry warnings)
+CREATE TABLE IF NOT EXISTS `[db_prefix]ad_alerts` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `ad_id` BIGINT UNSIGNED NOT NULL,
+  `alert_type` VARCHAR(32) NOT NULL,
+  `alert_key` VARCHAR(128) NOT NULL,
+  `sent_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_fmadserver_ad_alert` (`ad_id`, `alert_type`, `alert_key`),
+  KEY `idx_fmadserver_ad_alerts_ad` (`ad_id`),
+  CONSTRAINT `fk_fmadserver_ad_alerts_ad` FOREIGN KEY (`ad_id`) REFERENCES `[db_prefix]ads` (`id`) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- wallet_transactions
@@ -115,7 +130,7 @@ CREATE TABLE IF NOT EXISTS `[db_prefix]ad_stats` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 -- default pricing settings
-INSERT IGNORE INTO `[db_prefix]settings` (`setting_key`, `setting_value`) VALUES ('free_impressions', '1000'), ('cpm_cents', '0'), ('cpc_cents', '0'), ('video_cpm_cents', '0'), ('video_cpc_cents', '0'), ('articles_iframe_enabled', '0'), ('brand_pro_discount_percent', '20'), ('brand_pro_monthly_credit_cents', '500');
+INSERT IGNORE INTO `[db_prefix]settings` (`setting_key`, `setting_value`) VALUES ('free_impressions', '1000'), ('cpm_cents', '0'), ('cpc_cents', '0'), ('video_cpm_cents', '0'), ('video_cpc_cents', '0'), ('articles_iframe_enabled', '0'), ('brand_pro_discount_percent', '20'), ('brand_pro_monthly_credit_cents', '500'), ('low_budget_alert_percent', '20'), ('expiry_alert_days', '3');
 
 -- Quick Links item for member.php
 INSERT INTO `sys_menu_top` (`Parent`, `Name`, `Caption`, `Link`, `Order`, `Visible`, `Target`, `Onclick`, `Check`, `Movable`, `Clonable`, `Editable`, `Deletable`, `Active`, `Type`, `Picture`, `Icon`, `BQuickLink`, `Statistics`) VALUES (0, 'FMAdServer', '_bx_fmadserver_menu', 'modules/?r=fmadserver/', 99, 'memb', '', '', '', 0, 0, 1, 1, 1, 'custom', '', 'link', 1, '');
@@ -123,3 +138,21 @@ INSERT INTO `sys_menu_top` (`Parent`, `Name`, `Caption`, `Link`, `Order`, `Visib
 -- admin menu item
 SET @iFMAdsAdmOrder := (SELECT MAX(`order`) FROM `sys_menu_admin` WHERE `parent_id` = '2');
 INSERT IGNORE INTO `sys_menu_admin` (`parent_id`, `name`, `title`, `url`, `description`, `icon`, `order`) VALUES (2, 'bx_fmadserver', '_bx_fmadserver_admin_menu', '{siteUrl}modules/?r=fmadserver/administration/', 'FM Ad Server module', 'link', IFNULL(@iFMAdsAdmOrder, 0) + 1);
+
+-- alert email templates
+INSERT INTO `sys_email_templates` (`Name`, `Subject`, `Body`, `Desc`, `LangID`)
+SELECT 'fmads_ad_low_budget', 'Your ad budget is low', '<bx_include_auto:_email_header.html />\r\n\r\n<p><b>Hello <DisplayName></b>,</p>\r\n\r\n<p>Your ad <b><AdName></b> has <Remaining> left in its total budget of <Budget>.</p>\r\n\r\n<p>When the budget reaches zero, the ad pauses and stops showing.</p>\r\n\r\n<p><a href="<TopUpLink>">Add funds to your wallet</a></p>\r\n\r\n<p><a href="<AdLink>">Open your ad</a></p>\r\n\r\n<bx_include_auto:_email_footer.html />', 'FM Ad Server low total budget alert', 0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_email_templates` WHERE `Name` = 'fmads_ad_low_budget' AND `LangID` = 0);
+
+INSERT INTO `sys_email_templates` (`Name`, `Subject`, `Body`, `Desc`, `LangID`)
+SELECT 'fmads_ad_low_daily_budget', 'Today\'s ad budget is low', '<bx_include_auto:_email_header.html />\r\n\r\n<p><b>Hello <DisplayName></b>,</p>\r\n\r\n<p>Your ad <b><AdName></b> has <Remaining> left in today\'s budget of <Budget>.</p>\r\n\r\n<p>When today\'s budget reaches zero, the ad pauses for the rest of the day and starts again tomorrow.</p>\r\n\r\n<p><a href="<TopUpLink>">Add funds to your wallet</a></p>\r\n\r\n<p><a href="<AdLink>">Open your ad</a></p>\r\n\r\n<bx_include_auto:_email_footer.html />', 'FM Ad Server low daily budget alert', 0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_email_templates` WHERE `Name` = 'fmads_ad_low_daily_budget' AND `LangID` = 0);
+
+INSERT INTO `sys_email_templates` (`Name`, `Subject`, `Body`, `Desc`, `LangID`)
+SELECT 'fmads_ad_expiry', 'Your ad ends soon', '<bx_include_auto:_email_header.html />\r\n\r\n<p><b>Hello <DisplayName></b>,</p>\r\n\r\n<p>Your ad <b><AdName></b> ends on <ExpiresOn> (<ExpireText>).</p>\r\n\r\n<p>When it ends, the ad pauses and stops showing.</p>\r\n\r\n<p><a href="<AdLink>">Open your ad</a></p>\r\n\r\n<bx_include_auto:_email_footer.html />', 'FM Ad Server ad ending soon alert', 0
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_email_templates` WHERE `Name` = 'fmads_ad_expiry' AND `LangID` = 0);
+
+-- cron job: check budgets and expiry every 5 minutes
+INSERT INTO `sys_cron_jobs` (`name`, `time`, `class`, `file`, `eval`)
+SELECT 'FMAdServer', '*/5 * * * *', 'BxFmadserverCron', 'modules/boonex/fmadserver/classes/BxFmadserverCron.php', ''
+FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `sys_cron_jobs` WHERE `name` = 'FMAdServer');

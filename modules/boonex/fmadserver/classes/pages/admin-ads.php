@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     $stmt = $pdo->prepare(
         "UPDATE `bx_fmadserver_ads`
-         SET status = :status
+         SET status = :status, pause_reason = ''
          WHERE id = :id AND status = 'pending'"
     );
     $stmt->execute(array('status' => $newStatus, 'id' => $adId));
@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $stmt = $pdo->query(
     "SELECT a.id, a.name, a.zone, a.ad_type, a.destination_url, a.image_path,
-            a.video_path, a.duration_seconds, a.alt_text, a.created_at,
+            a.video_path, a.duration_seconds, a.alt_text, a.created_at, a.expires_at,
             u.email, u.display_name
      FROM `bx_fmadserver_ads` AS a
      JOIN `bx_fmadserver_users` AS u ON u.id = a.owner_user_id
@@ -74,6 +74,9 @@ fmads_page_start();
                     : 'Image' ?></p>
                 <p>Zone: <?= fmads_h($ad['zone']) ?></p>
                 <p>Submitted: <?= fmads_h($ad['created_at']) ?></p>
+                <?php if (!empty($ad['expires_at'])): ?>
+                    <p>End date: <?= fmads_h($ad['expires_at']) ?></p>
+                <?php endif; ?>
                 <p>
                     <a href="<?= fmads_h(fmads_url('ad', array('id' => (int)$ad['id']))) ?>">
                         <?php if (($ad['ad_type'] ?? 'image') === 'video'): ?>

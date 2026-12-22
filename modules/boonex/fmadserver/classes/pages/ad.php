@@ -21,7 +21,7 @@ if (!$adId || $adId < 1)
 $stmt = $pdo->prepare(
     "SELECT a.id, a.owner_user_id, a.zone, a.name, a.ad_type, a.destination_url,
             a.image_path, a.video_path, a.duration_seconds,
-            a.daily_budget_cents, a.total_budget_cents,
+            a.daily_budget_cents, a.total_budget_cents, a.expires_at, a.pause_reason,
             a.alt_text, a.status, a.created_at, a.updated_at,
             u.display_name, u.email, u.status AS owner_status,
             (SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
@@ -52,7 +52,7 @@ if ($ad['status'] === 'pending') {
 } elseif ($ad['status'] === 'rejected') {
     $statusNote = 'This ad was rejected. Change the ad or the image and send it for review again.';
 } elseif ($ad['status'] === 'paused') {
-    $statusNote = 'This ad is paused, so it does not show on the site.';
+    $statusNote = fmads_pause_reason_text((string)$ad['pause_reason']);
 } elseif ($ad['owner_status'] !== 'active') {
     $statusNote = 'The advertiser account is suspended, so this ad does not show on the site.';
 }
@@ -67,6 +67,8 @@ $dailyBudget = max(0, (int)($ad['daily_budget_cents'] ?? 0));
 $totalBudget = max(0, (int)($ad['total_budget_cents'] ?? 0));
 $todaySpent  = fmads_ad_spend_cents($pdo, (int)$ad['id'], true);
 $totalSpent  = fmads_ad_spend_cents($pdo, (int)$ad['id'], false);
+list($alertState, $alertItems) = fmads_ad_alert_items($pricing, $ad, $totalSpent, $todaySpent);
+$bShowTopUpLink = false;
 
 if ($statusNote === '' && $ad['status'] === 'active') {
     $ownerBalance  = fmads_wallet_balance($pdo, (int)$ad['owner_user_id']);
@@ -74,14 +76,25 @@ if ($statusNote === '' && $ad['status'] === 'active') {
     $rates = fmads_ad_rates($pricing, $adType, $ownerBrandPro);
     $hasPrices = ($rates['cpm_cents'] > 0 || $rates['cpc_cents'] > 0);
 
-    if ($totalBudget > 0 && $totalSpent >= $totalBudget) {
+    if ($alertState['expired']) {
+        $statusNote = 'This ad passed its end date, so it does not show on the site.';
+    } elseif ($alertState['total_reached']) {
         $statusNote = 'This ad reached its total budget, so it does not show on the site.';
-    } elseif ($dailyBudget > 0 && $todaySpent >= $dailyBudget) {
+    } elseif ($alertState['daily_reached']) {
         $statusNote = 'This ad reached its daily budget today, so it does not show again until tomorrow.';
     } elseif ($hasPrices && (int)$ad['impressions'] >= max(0, (int)$pricing['free_impressions'])
         && $ownerBalance <= 0 && !$ownerBrandPro
     ) {
         $statusNote = 'This ad is not showing because the wallet is empty. Add funds to start it again.';
+        $bShowTopUpLink = true;
+    }
+}
+
+if ($ad['status'] === 'active' || ($ad['status'] === 'paused' && $ad['pause_reason'] === 'daily_budget')) {
+    foreach ($alertItems as $item) {
+        $statusNote = trim($statusNote . ' ' . $item['message']);
+        if (!empty($item['top_up']))
+            $bShowTopUpLink = true;
     }
 }
 
@@ -104,7 +117,11 @@ fmads_page_start();
     <?php endif; ?>
 
     <?php if ($statusNote !== ''): ?>
-        <p class="wait"><?= fmads_h($statusNote) ?></p>
+        <p class="wait"><?= fmads_h($statusNote) ?>
+            <?php if ($bShowTopUpLink): ?>
+                <a href="<?= fmads_h(fmads_url('topUp')) ?>">Add funds</a>
+            <?php endif; ?>
+        </p>
     <?php endif; ?>
 
     <h2>Preview</h2>
@@ -193,6 +210,15 @@ fmads_page_start();
                     <span class="note">· spent so far: $<?= fmads_h(fmads_dollars($totalSpent)) ?></span>
                 <?php else: ?>
                     <span class="note">No limit</span>
+                <?php endif; ?>
+            </dd>
+
+            <dt>End date</dt>
+            <dd>
+                <?php if ($alertState['expires_at'] !== ''): ?>
+                    <?= fmads_h($alertState['expires_at']) ?>
+                <?php else: ?>
+                    <span class="note">No end date</span>
                 <?php endif; ?>
             </dd>
 
