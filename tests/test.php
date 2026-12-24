@@ -139,6 +139,16 @@ if (!is_dir($root . '/install')) {
         strpos($installPage, '(`NickName`, `Email`, `Password`, `Salt`, `Status`, `Role`, `DateReg`)') !== false &&
         strpos($installPage, '[$sAdminNameDB, $sSiteEmail, $sAdminPasswordDB, $sSaltDB') !== false);
 
+    // Test setup for the installer HTTPS URL check:
+    // 1. Upload Dolphin 8 and open the installer through HTTPS, for example:
+    //    https://your-site.example/install/
+    // 2. On the Paths Check step, confirm the Site URL field starts with https://.
+    // 3. Confirm the page shows the note: "The Site URL must begin with https:// when your site runs on HTTPS."
+    // 4. Enter an http:// URL and continue. The installer must change it to https://
+    //    before it writes inc/header.inc.php.
+    // 5. After install, confirm inc/header.inc.php has $site['url'] = "https://...";
+    // 6. Run: php tests/test.php --url=https://your-site.example
+    // Local http installs such as http://localhost/dolph8 keep the http:// URL.
     check('installer detects HTTPS and defaults to an HTTPS site URL',
         strpos($installPage, 'function installRequestIsHttps()') !== false &&
         strpos($installPage, '$sScheme = installRequestIsHttps() ? \'https\' : \'http\';') !== false);
@@ -290,6 +300,14 @@ if ($baseUrl === '' && defined('BX_DOL_URL_ROOT'))
 if ($baseUrl === '') {
     skip('HTTP checks', 'no site URL; pass --url=http://your-site/');
 } else {
+    if (stripos($baseUrl, 'https://') === 0) {
+        $headerErr = '';
+        $headerSrc = readSource($root . '/inc/header.inc.php', $headerErr);
+        check('installed site URL uses https when the site runs on HTTPS',
+            $headerSrc !== '' && (bool)preg_match('/\$site\[\'url\'\]\s*=\s*["\']https:\/\//i', $headerSrc),
+            $headerErr !== '' ? $headerErr : 'set $site[\'url\'] to https:// in inc/header.inc.php');
+    }
+
     $pages = array(
         '/' => array(200),
         '/member.php' => array(200),
