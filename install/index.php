@@ -313,16 +313,19 @@ $confFirst['dir_php']   = array(
     'def'     => "/usr/local/bin/php",
     'def_exp' => function () {
             if ( defined('PHP_BINARY') && PHP_BINARY && @file_exists(PHP_BINARY) ) return PHP_BINARY;
+            if ( defined('PHP_BINDIR') && PHP_BINDIR && @file_exists(PHP_BINDIR . '/php') ) return PHP_BINDIR . '/php';
             if ( file_exists("/usr/local/bin/php") ) return "/usr/local/bin/php";
             if ( file_exists("/usr/bin/php") ) return "/usr/bin/php";
-            $fp = @popen ( "whereis php", "r");
-            if ( $fp ) {
-                $s = fgets($fp);
-                pclose($fp);
-                if ( is_string($s) && '' != trim($s) ) {
-                    $aParts = sscanf($s, "php: %s");
-                    if ( is_array($aParts) && !empty($aParts[0]) && @file_exists($aParts[0]) )
-                        return $aParts[0];
+            if ( function_exists('popen') ) {
+                $fp = @popen ( "whereis php", "r");
+                if ( $fp ) {
+                    $s = fgets($fp);
+                    pclose($fp);
+                    if ( is_string($s) && '' != trim($s) ) {
+                        $aParts = sscanf($s, "php: %s");
+                        if ( is_array($aParts) && !empty($aParts[0]) && @file_exists($aParts[0]) )
+                            return $aParts[0];
+                    }
                 }
             }
             return '';
@@ -638,7 +641,8 @@ function genInstallationProcessPage($sErrorMessage = '')
     if ($fp) {
         fputs($fp, $aConf['headerTempl']);
         fclose($fp);
-        chmod($aConf['dolFile'], 0666);
+        if (function_exists('chmod'))
+            @chmod($aConf['dolFile'], 0666);
     } else {
         $trans = get_html_translation_table(HTML_ENTITIES);
         $templ = strtr($aConf['headerTempl'], $trans);
