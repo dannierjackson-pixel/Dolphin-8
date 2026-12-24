@@ -341,10 +341,10 @@ function getMemberLoginFormCode($sID = 'member_login_form', $sParams = '')
             'onsubmit' => "validateLoginForm(this); return false;",
         ),
         'inputs' => array(
-            'nickname' => array(
-                'type' => 'text',
+            'email' => array(
+                'type' => 'email',
                 'name' => 'ID',
-                'caption' => _t('_NickName'),
+                'caption' => _t('_Email'),
             ),
             'password' => array(
                 'type' => 'password',

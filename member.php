@@ -49,7 +49,7 @@ if ( !( isset($_POST['ID']) && $_POST['ID'] && isset($_POST['Password']) && $_PO
         $oZ = new BxDolAlerts('profile', 'before_login', 0, 0, array('login' => $member['ID'], 'password' => $member['Password'], 'ip' => getVisitorIP()));
         $oZ->alert();
 
-        $member['ID'] = getID($member['ID']);
+        $member['ID'] = getIDByEmail($member['ID']);
 
         // Ajaxy check
         if ($bAjxMode) {

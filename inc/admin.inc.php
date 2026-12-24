@@ -160,14 +160,24 @@ function getID( $str, $with_email = 1 )
     return $iID;
 }
 
+// Find a profile ID by email only (member login).
+function getIDByEmail( $str )
+{
+    $str = trim((string)$str);
+    if ($str === '' || strpos($str, '@') === false)
+        return 0;
+    return (int)db_value( "SELECT `ID` FROM `Profiles` WHERE LOWER(`Email`) = LOWER(?)", [$str] );
+}
+
 // check encrypted password (ex., from Cookie)
 function check_login($ID, $passwd, $iRole = BX_DOL_ROLE_MEMBER, $error_handle = true)
 {
     $ID = (int)$ID;
+    $sLoginErrKey = BX_DOL_ROLE_MEMBER == $iRole ? '_MEMBER_LOGIN_ERR' : '_PROFILE_ERR';
 
     if (!$ID) {
         if ($error_handle)
-            login_form(_t("_PROFILE_ERR"), $member);
+            login_form(_t($sLoginErrKey), BX_DOL_ROLE_ADMIN == $iRole ? 1 : 0);
         return false;
     }
 
@@ -181,7 +191,7 @@ function check_login($ID, $passwd, $iRole = BX_DOL_ROLE_MEMBER, $error_handle = 
     // If no such members
     if (!$aProfile) {
         if ($error_handle)
-            login_form(_t("_PROFILE_ERR"), $member);
+            login_form(_t($sLoginErrKey), $member);
         return false;
     }
 

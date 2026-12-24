@@ -1913,6 +1913,8 @@ INSERT INTO `sys_profile_fields` VALUES (72,'BrandName','text',NULL,'',NULL,100,
 INSERT INTO `sys_profile_fields` VALUES (73,'BrandCategory','text',NULL,'',NULL,64,'','LKey','',0,'',0,1,0,17,8,17,9,17,9,17,9,17,31,17,31,17,31,17,31,'',0,NULL,0,NULL,0,NULL,0,0);
 INSERT INTO `sys_profile_fields` VALUES (74,'BrandWebsite','text',NULL,'',NULL,200,'','LKey','',0,'',0,1,0,17,9,17,10,17,10,17,10,17,32,17,32,17,32,17,32,'',0,NULL,0,NULL,0,NULL,0,0);
 INSERT INTO `sys_profile_fields` VALUES (75,'BrandAbout','area',NULL,'',NULL,1000,'','LKey','',0,'',0,1,0,17,10,17,11,17,11,17,11,17,33,17,33,17,33,17,33,'',0,NULL,0,NULL,0,NULL,0,0);
+INSERT INTO `sys_profile_fields` VALUES (76,'SignupIP','system',NULL,'',NULL,NULL,'','LKey','',0,'',0,0,0,0,NULL,0,NULL,0,NULL,0,NULL,0,NULL,21,3,21,3,0,NULL,'',0,NULL,0,NULL,0,NULL,0,0);
+INSERT INTO `sys_profile_fields` VALUES (77,'LastLoginIP','system',NULL,'',NULL,NULL,'','LKey','',0,'',0,0,0,0,NULL,0,NULL,0,NULL,0,NULL,0,NULL,21,5,21,5,0,NULL,'',0,NULL,0,NULL,0,NULL,0,0);
 
 
 -- --------------------------------------------------------
@@ -1962,6 +1964,8 @@ CREATE TABLE `Profiles` (
   `DateLastEdit` datetime NOT NULL default '0000-00-00 00:00:00',
   `DateLastLogin` datetime NOT NULL default '0000-00-00 00:00:00',
   `DateLastNav` datetime NOT NULL default '0000-00-00 00:00:00',
+  `SignupIP` varchar(45) NOT NULL default '',
+  `LastLoginIP` varchar(45) NOT NULL default '',
   `aff_num` int(10) unsigned NOT NULL default '0',
   `Tags` varchar(255) NOT NULL default '',
   `zip` varchar(255) NOT NULL,

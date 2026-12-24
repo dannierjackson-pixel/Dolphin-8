@@ -75,6 +75,7 @@ if(file_exists(BX_DIRECTORY_PATH_ROOT . 'modules/boonex/fmadserver/js/ad-slot.js
 $oSysTemplate->addJsTranslation(array(
     '_Counter',
     '_PROFILE_ERR',
+    '_MEMBER_LOGIN_ERR',
     '_sys_txt_btn_loading',
     '_Errors in join form',
 ));

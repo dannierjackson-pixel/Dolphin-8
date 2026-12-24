@@ -6,8 +6,10 @@ function validateLoginForm(eForm) {
         success: function(sResponce) {
             if(sResponce == 'OK')
                 eForm.submit();
-            else
-                alert(_t('_PROFILE_ERR'));
+            else {
+                var sErrKey = $(eForm).hasClass('admin_login_form') ? '_PROFILE_ERR' : '_MEMBER_LOGIN_ERR';
+                alert(_t(sErrKey));
+            }
         }
     });
 }

@@ -1092,6 +1092,7 @@ function StartInstall()
 
 <div class="bx-install-step-startInstall-text bx-def-font-large bx-def-margin-top">
     Dolphin 8 by Dannie Ray Jackson
+    <div style="font-size: 13px; font-weight: normal; margin-top: 4px;">Dolphin 8 Phoenix</div>
 </div>
 
 EOF;
