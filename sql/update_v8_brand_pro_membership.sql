@@ -1,5 +1,5 @@
 -- Brand Pro paid membership preset.
--- Run on an existing Dolphin database after update_v8_brand_accounts.sql.
+-- Run on an existing Dolphin database after sql/update_v8_brand_accounts.sql.
 -- Safe to run again: level, permissions, and prices are reset to this preset.
 -- Then clear the cache from Admin -> Tools -> Cache (or clear cache/).
 --

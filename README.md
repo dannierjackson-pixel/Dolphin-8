@@ -56,6 +56,12 @@ Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section b
 
 The files here are not installed. They have no database settings and no site data.
 
+## Database updates
+
+SQL update files for existing sites are in `sql/`. Run them in phpMyAdmin or
+the MySQL command line, one file at a time, in the order in the file notes.
+Clear the cache after each update. New SQL update files go in `sql/`.
+
 ## Themes
 
 - `templates/tmpl_evo` - the default theme

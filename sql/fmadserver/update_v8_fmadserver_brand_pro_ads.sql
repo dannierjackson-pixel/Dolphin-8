@@ -1,5 +1,5 @@
 -- FM Ad Server: Brand Pro ad benefit (rate discount and monthly free credit).
--- Run once on an existing Dolphin database after update_v8_brand_pro_membership.sql.
+-- Run once on an existing Dolphin database after sql/update_v8_brand_pro_membership.sql.
 -- Then clear the cache.
 -- Safe to run again: settings and language keys are kept.
 

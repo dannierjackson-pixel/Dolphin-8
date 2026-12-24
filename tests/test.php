@@ -104,6 +104,15 @@ foreach (array('inc', 'administration', 'modules/boonex', 'templates', 'plugins'
 foreach (array('index.php', 'member.php', 'profile.php', 'join.php', 'administration/profiles.php') as $file)
     check("file exists: $file", is_file($root . '/' . $file));
 
+// SQL update files for existing sites live in sql/, not in the site root.
+// Put each new SQL update file in sql/ and add a setup note here when the
+// update needs one. Run the update on a test site and clear the cache.
+check('SQL update folder exists: sql', is_dir($root . '/sql'));
+$rootSqlFiles = glob($root . '/*.sql');
+check('no SQL update files in the site root', empty($rootSqlFiles),
+    implode(', ', array_map('basename', (array)$rootSqlFiles)));
+check('SQL update folder has update files', count((array)glob($root . '/sql/*.sql')) > 0);
+
 // ---------------------------------------------------------------------------
 // 2. Install page text and fresh install SQL.
 // The install folder is often removed from a live site.
