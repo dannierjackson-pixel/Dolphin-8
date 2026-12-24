@@ -321,7 +321,13 @@ $confFirst['site_url']  = array(
             $str = $sScheme . "://".$_SERVER['HTTP_HOST'].$_SERVER['PHP_SELF'];
             return preg_replace("/install\/(index\.php$)/", "", $str);
     },
-    'check'   => function ($arg0) { return strlen($arg0) >= 10 ? true : false; }
+    'check'   => function ($arg0) {
+            if (strlen($arg0) < 10 || !preg_match('#^https?://#i', $arg0))
+                return false;
+            if (installRequestIsHttps() && 0 !== stripos($arg0, 'https://'))
+                return false;
+            return true;
+    }
 );
 $confFirst['dir_root']  = array(
     'name'    => "Directory root",
@@ -995,6 +1001,10 @@ function genPathCheckingConfig($sErrorMessage = '')
 
 <div class="bx-install-header-text bx-def-font-large bx-def-font-grayed bx-def-margin-bottom">
     Dolphin checks general script paths.
+</div>
+
+<div class="bx-install-header-text bx-def-font-grayed bx-def-margin-bottom">
+    Note: The Site URL must begin with https:// when your site runs on HTTPS. An http:// URL makes the browser block the styles and scripts.
 </div>
 
 {$sError}

@@ -145,6 +145,10 @@ if (!is_dir($root . '/install')) {
     check('installer upgrades an http site URL to https on HTTPS requests',
         strpos($installPage, '0 === stripos($_POST[\'site_url\'], \'http://\')') !== false &&
         strpos($installPage, '$_POST[\'site_url\'] = \'https://\' . substr($_POST[\'site_url\'], 7);') !== false);
+    check('installer checks that the site URL begins with https on HTTPS requests',
+        strpos($installPage, "installRequestIsHttps() && 0 !== stripos(\$arg0, 'https://')") !== false);
+    check('installer shows a note about the https site URL',
+        strpos($installPage, 'The Site URL must begin with https:// when your site runs on HTTPS.') !== false);
 
     $err = '';
     $langEn = readSource($root . '/install/langs/lang-en.php', $err);
