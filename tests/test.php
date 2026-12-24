@@ -227,6 +227,55 @@ check('membership install SQL can run again after a failed install',
     strpos($membershipSql, 'WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose`') !== false &&
     strpos($membershipSql, 'SET @iHandlerId = (SELECT `id` FROM `sys_alerts_handlers`') !== false, $err);
 
+// Test setup for the Brand Pro membership level:
+// 1. Fresh install: install/sql/v74.sql creates Brand Pro as a system level.
+// 2. Existing install without Brand Pro: run sql/update_v8_brand_pro_membership.sql,
+//    or reinstall the Membership module.
+// 3. Confirm Admin -> Settings -> Membership Levels lists Brand Pro under System.
+// 4. Clear the cache after the update.
+check('membership install SQL creates the Brand Pro system level',
+    $membershipSql !== '' &&
+    strpos($membershipSql, "'Brand Pro', 'member.png', 'Brands Pro membership level.', 'yes', 'yes', 'no', 4") !== false &&
+    strpos($membershipSql, "SET `Active` = 'yes', `Purchasable` = 'yes', `Removable` = 'no'") !== false, $err);
+check('membership install SQL finds private forum actions by name for Brand Pro',
+    $membershipSql !== '' &&
+    strpos($membershipSql, "a.`Name` IN ('forum private read', 'forum private post')") !== false &&
+    strpos($membershipSql, '`IDAction` IN (28, 29)') === false, $err);
+check('membership install SQL adds Brand Pro prices',
+    $membershipSql !== '' &&
+    strpos($membershipSql, 'SELECT `ID`, 30, 4.99 FROM `sys_acl_levels`') !== false &&
+    strpos($membershipSql, 'SELECT `ID`, 365, 49.99 FROM `sys_acl_levels`') !== false, $err);
+check('installer syncs Brand Pro permissions after a module install',
+    strpos($installerSrc, 'function _syncBrandProPermissions()') !== false &&
+    strpos($installerSrc, '$this->_syncBrandProPermissions();') !== false &&
+    strpos($installerSrc, "a.`Name` IN ('forum private read', 'forum private post')") !== false, $err);
+
+$err = '';
+$brandProUpdateSql = readSource($root . '/sql/update_v8_brand_pro_membership.sql', $err);
+check('Brand Pro update SQL makes Brand Pro a system level',
+    $brandProUpdateSql !== '' &&
+    strpos($brandProUpdateSql, "'Brand Pro', 'member.png', 'Brands Pro membership level.', 'yes', 'yes', 'no', 4") !== false &&
+    strpos($brandProUpdateSql, '`Removable` = \'no\'') !== false, $err);
+check('Brand Pro update SQL finds private forum actions by name',
+    $brandProUpdateSql !== '' &&
+    strpos($brandProUpdateSql, "a.`Name` IN ('forum private read', 'forum private post')") !== false &&
+    strpos($brandProUpdateSql, '`IDAction` IN (28, 29)') === false, $err);
+
+if (is_file($root . '/install/sql/v74.sql')) {
+    $err = '';
+    $freshInstallSql = readSource($root . '/install/sql/v74.sql', $err);
+    check('fresh install SQL creates the Brand Pro system level',
+        $freshInstallSql !== '' &&
+        strpos($freshInstallSql, "'Brand Pro', 'member.png', 'Brands Pro membership level.', 'yes', 'yes', 'no', 4") !== false &&
+        strpos($freshInstallSql, "a.`Name` IN ('forum private read', 'forum private post')") !== false, $err);
+    check('fresh install SQL adds Brand Pro prices',
+        $freshInstallSql !== '' &&
+        strpos($freshInstallSql, 'SELECT `ID`, 30, 4.99 FROM `sys_acl_levels`') !== false &&
+        strpos($freshInstallSql, 'SELECT `ID`, 365, 49.99 FROM `sys_acl_levels`') !== false, $err);
+} else {
+    skip('fresh install SQL Brand Pro checks', 'install folder was removed from this site');
+}
+
 // ---------------------------------------------------------------------------
 // Member login by email, username still required at join.
 // ---------------------------------------------------------------------------

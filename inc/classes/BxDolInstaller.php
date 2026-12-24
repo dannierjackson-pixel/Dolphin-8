@@ -172,6 +172,8 @@ class BxDolInstaller extends BxDolInstallerUtils
         //--- Check actions ---//
         $aResult = $this->_perform('install', 'Installation');
         if($aResult['result']) {
+            $this->_syncBrandProPermissions();
+
             $sDependencies = "";
             if(isset($this->_aConfig['install']['check_dependencies']) && (int)$this->_aConfig['install']['check_dependencies'] == 1 && isset($this->_aConfig['dependencies']) && is_array($this->_aConfig['dependencies']))
                 $sDependencies = implode(',', array_keys($this->_aConfig['dependencies']));
@@ -193,6 +195,31 @@ class BxDolInstaller extends BxDolInstallerUtils
 
         $aResult['operation_title'] = $sTitle;
         return $aResult;
+    }
+    function _syncBrandProPermissions()
+    {
+        $iBrandPro = (int)$GLOBALS['MySQL']->getOne("SELECT `ID` FROM `sys_acl_levels` WHERE `Name` = 'Brand Pro' LIMIT 1");
+        $iStandard = (int)$GLOBALS['MySQL']->getOne("SELECT `ID` FROM `sys_acl_levels` WHERE `Name` = 'Standard' LIMIT 1");
+        if(!$iBrandPro || !$iStandard)
+            return;
+
+        $GLOBALS['MySQL']->query("
+            INSERT IGNORE INTO `sys_acl_matrix`
+            (`IDLevel`, `IDAction`, `AllowedCount`, `AllowedPeriodLen`, `AllowedPeriodStart`, `AllowedPeriodEnd`, `AdditionalParamValue`)
+            SELECT " . $iBrandPro . ", m.`IDAction`, m.`AllowedCount`, m.`AllowedPeriodLen`, m.`AllowedPeriodStart`, m.`AllowedPeriodEnd`, m.`AdditionalParamValue`
+            FROM `sys_acl_matrix` m
+            WHERE m.`IDLevel` = " . $iStandard . "
+        ");
+
+        $GLOBALS['MySQL']->query("
+            INSERT IGNORE INTO `sys_acl_matrix`
+            (`IDLevel`, `IDAction`, `AllowedCount`, `AllowedPeriodLen`, `AllowedPeriodStart`, `AllowedPeriodEnd`, `AdditionalParamValue`)
+            SELECT " . $iBrandPro . ", m.`IDAction`, m.`AllowedCount`, m.`AllowedPeriodLen`, m.`AllowedPeriodStart`, m.`AllowedPeriodEnd`, m.`AdditionalParamValue`
+            FROM `sys_acl_matrix` m
+            JOIN `sys_acl_actions` a ON a.`ID` = m.`IDAction`
+            WHERE m.`IDLevel` = (SELECT `ID` FROM `sys_acl_levels` WHERE `Name` = 'Promotion' LIMIT 1)
+              AND a.`Name` IN ('forum private read', 'forum private post')
+        ");
     }
     function uninstall($aParams)
     {

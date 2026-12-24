@@ -1,29 +1,30 @@
 -- Brand Pro paid membership preset.
 -- Run on an existing Dolphin database after sql/update_v8_brand_accounts.sql.
+-- New installs get this preset from install/sql/v74.sql and from the
+-- Membership module install SQL.
 -- Safe to run again: level, permissions, and prices are reset to this preset.
 -- Then clear the cache from Admin -> Tools -> Cache (or clear cache/).
 --
 -- Result:
---   Level: Brand Pro (active, purchasable, removable, order 4)
---   Permissions: 48 Standard actions + 2 private forum actions (28, 29)
+--   Level: Brand Pro (system level, active, purchasable, order 4)
+--   Permissions: Standard actions + 2 private forum actions
 --                + 2 brand-only actions (brand analytics, brand unlimited pages)
 --   Prices: 30 days = 4.99, 365 days = 49.99
 --
--- Uses subqueries instead of session variables, so each statement can be
--- run on its own without a "Column 'IDLevel' cannot be null" warning.
+-- Uses action names, not fixed action IDs, so it works on new and old sites.
 
 SET SESSION sql_mode = '';
 
--- 1. Create the Brand Pro level if it is missing.
+-- 1. Create the Brand Pro level as a system level if it is missing.
 INSERT INTO `sys_acl_levels`
 (`Name`, `Icon`, `Description`, `Active`, `Purchasable`, `Removable`, `Order`)
 SELECT
-  'Brand Pro', 'member.png', 'Brands Pro membership level.', 'yes', 'yes', 'yes', 4
+  'Brand Pro', 'member.png', 'Brands Pro membership level.', 'yes', 'yes', 'no', 4
 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `sys_acl_levels` WHERE `Name` = 'Brand Pro');
 
 UPDATE `sys_acl_levels`
-SET `Active` = 'yes', `Purchasable` = 'yes'
+SET `Active` = 'yes', `Purchasable` = 'yes', `Removable` = 'no'
 WHERE `Name` = 'Brand Pro';
 
 -- 2. Add the two brand-only actions if they are missing.
@@ -35,7 +36,7 @@ INSERT INTO `sys_acl_actions` (`Name`)
 SELECT 'brand unlimited pages' FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `sys_acl_actions` WHERE `Name` = 'brand unlimited pages');
 
--- 3. Reset Brand Pro permissions to Standard, plus the two private forum actions.
+-- 3. Reset Brand Pro permissions to Standard, plus the private forum actions.
 DELETE FROM `sys_acl_matrix`
 WHERE `IDLevel` = (
   SELECT `ID` FROM `sys_acl_levels` WHERE `Name` = 'Brand Pro' LIMIT 1
@@ -62,13 +63,32 @@ SELECT
 FROM `sys_acl_matrix` m
 WHERE m.`IDLevel` = (
   SELECT `ID` FROM `sys_acl_levels` WHERE `Name` = 'Standard' LIMIT 1
-)
-OR (
-  m.`IDLevel` = (
-    SELECT `ID` FROM `sys_acl_levels` WHERE `Name` = 'Promotion' LIMIT 1
-  )
-  AND m.`IDAction` IN (28, 29)
 );
+
+INSERT IGNORE INTO `sys_acl_matrix`
+(
+  `IDLevel`,
+  `IDAction`,
+  `AllowedCount`,
+  `AllowedPeriodLen`,
+  `AllowedPeriodStart`,
+  `AllowedPeriodEnd`,
+  `AdditionalParamValue`
+)
+SELECT
+  (SELECT `ID` FROM `sys_acl_levels` WHERE `Name` = 'Brand Pro' LIMIT 1),
+  m.`IDAction`,
+  m.`AllowedCount`,
+  m.`AllowedPeriodLen`,
+  m.`AllowedPeriodStart`,
+  m.`AllowedPeriodEnd`,
+  m.`AdditionalParamValue`
+FROM `sys_acl_matrix` m
+JOIN `sys_acl_actions` a ON a.`ID` = m.`IDAction`
+WHERE m.`IDLevel` = (
+  SELECT `ID` FROM `sys_acl_levels` WHERE `Name` = 'Promotion' LIMIT 1
+)
+AND a.`Name` IN ('forum private read', 'forum private post');
 
 -- Grant the two brand-only actions to Brand Pro.
 INSERT IGNORE INTO `sys_acl_matrix` (`IDLevel`, `IDAction`)
