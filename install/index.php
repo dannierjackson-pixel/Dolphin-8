@@ -284,14 +284,41 @@ MAILTO=%site_email%<br />
 * * * * * cd %dir_root%periodic; %dir_php% -q cron.php<br />
 EOS;
 
+/**
+ * True when the installer request came over HTTPS.
+ */
+function installRequestIsHttps()
+{
+    if (!empty($_SERVER['HTTPS']) && 'off' != strtolower($_SERVER['HTTPS']))
+        return true;
+    if (isset($_SERVER['HTTP_X_FORWARDED_PROTO'])) {
+        $aProto = explode(',', strtolower($_SERVER['HTTP_X_FORWARDED_PROTO']));
+        if ('https' == trim($aProto[0]))
+            return true;
+    }
+    if (isset($_SERVER['SERVER_PORT']) && 443 == (int)$_SERVER['SERVER_PORT'])
+        return true;
+    if (isset($_SERVER['REQUEST_SCHEME']) && 'https' == strtolower($_SERVER['REQUEST_SCHEME']))
+        return true;
+
+    return false;
+}
+
+// An HTTPS site must store an HTTPS URL. Otherwise the browser blocks CSS and JS as mixed content.
+if (installRequestIsHttps() && !empty($_POST['site_url']) && 0 === stripos($_POST['site_url'], 'http://')) {
+    $_POST['site_url'] = 'https://' . substr($_POST['site_url'], 7);
+    $_REQUEST['site_url'] = $_POST['site_url'];
+}
+
 $confFirst              = array();
 $confFirst['site_url']  = array(
     'name'    => "Site URL",
-    'ex'      => "http://www.mydomain.com/path/",
-    'desc'    => "Your site URL (slash at the end is required)",
+    'ex'      => "https://www.mydomain.com/path/",
+    'desc'    => "Your site URL (slash at the end is required). Use https:// when your site runs on HTTPS.",
     'def'     => "http://",
     'def_exp' => function () {
-            $str = "http://".$_SERVER['HTTP_HOST'].$_SERVER['PHP_SELF'];
+            $sScheme = installRequestIsHttps() ? 'https' : 'http';
+            $str = $sScheme . "://".$_SERVER['HTTP_HOST'].$_SERVER['PHP_SELF'];
             return preg_replace("/install\/(index\.php$)/", "", $str);
     },
     'check'   => function ($arg0) { return strlen($arg0) >= 10 ? true : false; }

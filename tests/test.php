@@ -139,6 +139,13 @@ if (!is_dir($root . '/install')) {
         strpos($installPage, '(`NickName`, `Email`, `Password`, `Salt`, `Status`, `Role`, `DateReg`)') !== false &&
         strpos($installPage, '[$sAdminNameDB, $sSiteEmail, $sAdminPasswordDB, $sSaltDB') !== false);
 
+    check('installer detects HTTPS and defaults to an HTTPS site URL',
+        strpos($installPage, 'function installRequestIsHttps()') !== false &&
+        strpos($installPage, '$sScheme = installRequestIsHttps() ? \'https\' : \'http\';') !== false);
+    check('installer upgrades an http site URL to https on HTTPS requests',
+        strpos($installPage, '0 === stripos($_POST[\'site_url\'], \'http://\')') !== false &&
+        strpos($installPage, '$_POST[\'site_url\'] = \'https://\' . substr($_POST[\'site_url\'], 7);') !== false);
+
     $err = '';
     $langEn = readSource($root . '/install/langs/lang-en.php', $err);
     check('language file has SignupIP label', strpos($langEn, '_FieldCaption_SignupIP_View') !== false, $err);
