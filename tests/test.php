@@ -132,6 +132,13 @@ if (!is_dir($root . '/install')) {
     check('fresh install SQL adds SignupIP profile field', (bool)preg_match("/INSERT INTO `sys_profile_fields` VALUES \(\d+,'SignupIP'/", $installSql));
     check('fresh install SQL adds LastLoginIP profile field', (bool)preg_match("/INSERT INTO `sys_profile_fields` VALUES \(\d+,'LastLoginIP'/", $installSql));
 
+    check('fresh install SQL has no member profiles', !preg_match('/INSERT INTO `Profiles`/i', $installSql));
+    check('installer creates admin from submitted username and password',
+        strpos($installPage, '$_REQUEST[\'admin_username\']') !== false &&
+        strpos($installPage, '$_REQUEST[\'admin_password\']') !== false &&
+        strpos($installPage, '(`NickName`, `Email`, `Password`, `Salt`, `Status`, `Role`, `DateReg`)') !== false &&
+        strpos($installPage, '[$sAdminNameDB, $sSiteEmail, $sAdminPasswordDB, $sSaltDB') !== false);
+
     $err = '';
     $langEn = readSource($root . '/install/langs/lang-en.php', $err);
     check('language file has SignupIP label', strpos($langEn, '_FieldCaption_SignupIP_View') !== false, $err);
