@@ -73,7 +73,11 @@ class BxDolCacheFile extends BxDolCache
     function delData($sKey)
     {
         $sFile = $this->sPath . $sKey;
-        return !file_exists($sFile) || @unlink($sFile);
+        if (!file_exists($sFile) || @unlink($sFile))
+            return true;
+
+        // Some hosts disable unlink(). Mark the cache file as empty instead.
+        return @file_put_contents($sFile, '<?php $mixedData=null; ?>') !== false;
     }
 
     /**

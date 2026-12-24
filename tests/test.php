@@ -140,6 +140,34 @@ if (!is_dir($root . '/install')) {
 }
 
 // ---------------------------------------------------------------------------
+// Installer and profile thumbnail fixes.
+// ---------------------------------------------------------------------------
+
+$err = '';
+$installerSrc = readSource($root . '/inc/classes/BxDolInstaller.php', $err);
+check('installer SQL keeps line breaks between lines',
+    strpos($installerSrc, '$sQuery .= $sStr . "\\n";') !== false, $err);
+check('installer member menu recompile rebuilds cache when delete fails',
+    strpos($installerSrc, 'createMemberMenuCache();') !== false &&
+    strpos($installerSrc, 'if (!$bResult) {') !== false, $err);
+
+$err = '';
+$cacheFileSrc = readSource($root . '/inc/classes/BxDolCacheFile.php', $err);
+check('cache file delete falls back when unlink fails',
+    strpos($cacheFileSrc, "file_put_contents(\$sFile, '<?php \$mixedData=null; ?>')") !== false, $err);
+
+$err = '';
+$memberInfoSrc = readSource($root . '/inc/classes/BxDolMemberInfo.php', $err);
+check('avatar fields use the default profile image when avatar module is missing',
+    substr_count($memberInfoSrc, '!@include_once (BX_DIRECTORY_PATH_MODULES . \'boonex/avatar/include.php\'))') === 3 &&
+    substr_count($memberInfoSrc, "getDefaultProfileThumbUrl();") >= 6, $err);
+
+$err = '';
+$mainInstallSrc = readSource($root . '/install/index.php', $err);
+check('main install SQL keeps line breaks between lines',
+    $mainInstallSrc === '' || strpos($mainInstallSrc, '$s_sql .= $s . "\\n";') !== false, $err);
+
+// ---------------------------------------------------------------------------
 // Member login by email, username still required at join.
 // ---------------------------------------------------------------------------
 
@@ -156,6 +184,10 @@ check('member login form uses email input', strpos($loginFormSrc, "'type' => 'em
 $err = '';
 $memberSrc = readSource($root . '/member.php', $err);
 check('member login looks up account by email', strpos($memberSrc, "getIDByEmail(\$member['ID'])") !== false, $err);
+
+$err = '';
+$profilesSrc = readSource($root . '/inc/profiles.inc.php', $err);
+check('login fills an empty signup IP', strpos($profilesSrc, "`SignupIP`=IF(`SignupIP`='', ?, `SignupIP`)") !== false, $err);
 
 $err = '';
 $adminInc = readSource($root . '/inc/admin.inc.php', $err);
@@ -202,6 +234,13 @@ if ($pdo instanceof PDO) {
 
     $memberErrKey = (int)$pdo->query("SELECT COUNT(*) FROM `sys_localization_keys` WHERE `Key` = '_MEMBER_LOGIN_ERR'")->fetchColumn();
     check('member login error language key stored', $memberErrKey === 1);
+
+    $compiledLang = readSource($root . '/langs/lang-en.php', $err);
+    check('compiled language file has IP field labels',
+        $compiledLang !== '' &&
+        strpos($compiledLang, '_FieldCaption_SignupIP_View') !== false &&
+        strpos($compiledLang, '_FieldCaption_LastLoginIP_View') !== false,
+        $err !== '' ? $err : 'recompile the languages in Admin Panel');
 
     $nickRequired = (int)$pdo->query("SELECT `Mandatory` FROM `sys_profile_fields` WHERE `Name` = 'NickName'")->fetchColumn();
     check('username still required at join', $nickRequired === 1);

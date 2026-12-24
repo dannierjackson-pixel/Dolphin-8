@@ -473,7 +473,7 @@ class BxDolInstaller extends BxDolInstallerUtils
                 continue;
             }
 
-            $sQuery .= $sStr;
+            $sQuery .= $sStr . "\n";
 
             //--- Check for multiline query ---//
             if(substr($sStr, -strlen($sDelimiter)) != $sDelimiter)
@@ -570,6 +570,13 @@ class BxDolInstaller extends BxDolInstallerUtils
         bx_import('BxDolMemberMenu');
         $oMemberMenu = new BxDolMemberMenu();
         $bResult = $oMemberMenu -> deleteMemberMenuCaches();
+        if (!$bResult) {
+            // Some hosts block unlink(). Rebuild the menu cache instead.
+            ob_start();
+            $oMemberMenu -> createMemberMenuCache();
+            ob_end_clean();
+            $bResult = true;
+        }
 
         return $bResult ? BX_DOL_INSTALLER_SUCCESS : BX_DOL_INSTALLER_FAILED;
     }

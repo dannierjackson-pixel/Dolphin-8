@@ -573,7 +573,7 @@ function bx_login($iId, $bRememberMe = false, $bAlert = true)
     setcookie("memberPassword", $sPassword, $iCookieTime, $sPath, $sHost, false, true /* http only */);
     $_COOKIE['memberPassword'] = $sPassword;
 
-    db_res("UPDATE `Profiles` SET `DateLastLogin`=NOW(), `DateLastNav`=NOW(), `LastLoginIP`=? WHERE `ID`=?", array(getVisitorIP(), (int)$iId));
+    db_res("UPDATE `Profiles` SET `DateLastLogin`=NOW(), `DateLastNav`=NOW(), `LastLoginIP`=?, `SignupIP`=IF(`SignupIP`='', ?, `SignupIP`) WHERE `ID`=?", array(getVisitorIP(), getVisitorIP(), (int)$iId));
     createUserDataFile($iId);
 
     if($bAlert) {

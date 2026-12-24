@@ -99,18 +99,18 @@ class BxDolMemberInfo
 
 			case 'sys_avatar_2x':
 	            if (!$aData || !@include_once (BX_DIRECTORY_PATH_MODULES . 'boonex/avatar/include.php'))
-	                return false;
+	                return getDefaultProfileThumbUrl();
 	            return $aData['Avatar'] ? BX_AVA_URL_USER_AVATARS . $aData['Avatar'] . 'b' . BX_AVA_EXT : getDefaultProfileThumbUrl();
 
 	        case 'sys_avatar':
 	        case 'sys_avatar_icon_2x':
 	            if (!$aData || !@include_once (BX_DIRECTORY_PATH_MODULES . 'boonex/avatar/include.php'))
-	                return false;
+	                return getDefaultProfileThumbUrl();
 	            return $aData['Avatar'] ? BX_AVA_URL_USER_AVATARS . $aData['Avatar'] . BX_AVA_EXT : getDefaultProfileThumbUrl();
 
 	        case 'sys_avatar_icon':
 	            if (!$aData || !@include_once (BX_DIRECTORY_PATH_MODULES . 'boonex/avatar/include.php'))
-	                return false;
+	                return getDefaultProfileThumbUrl();
 	            return $aData['Avatar'] ? BX_AVA_URL_USER_AVATARS . $aData['Avatar'] . 'i' . BX_AVA_EXT : getDefaultProfileThumbUrl();
         }
     }

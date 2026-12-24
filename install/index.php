@@ -1348,7 +1348,7 @@ function RunSQL($sAdminName, $sAdminPassword)
             continue;
         }
 
-        $s_sql .= $s;
+        $s_sql .= $s . "\n";
 
         if (mb_substr($s, -1) != ';') {
             continue;
