@@ -464,7 +464,7 @@ class BxDolInstaller extends BxDolInstallerUtils
         while(!feof($rHandler)) {
             $sStr = trim(fgets($rHandler));
 
-            if(empty($sStr) || $sStr[0] == "" || $sStr[0] == "#" || ($sStr[0] == "-" && $sStr[1] == "-"))
+            if($sStr === '' || $sStr[0] == "#" || ($sStr[0] == "-" && substr($sStr, 0, 2) == "--"))
                 continue;
 
             //--- Change delimiter ---//
@@ -502,7 +502,7 @@ class BxDolInstaller extends BxDolInstallerUtils
         $sResult = '<br />-- -- ' . _t('_adm_txt_modules_wrong_mysql_query') . '<br />';
         foreach($mixedResult['content'] as $aQuery) {
             $sResult .= '-- -- ' . _t('_adm_txt_modules_wrong_mysql_query_msg', $aQuery['error']) . '<br />';
-            $sResult .= '<pre>' . $aQuery['query'] . '</pre>';
+            $sResult .= '<pre>' . htmlspecialchars($aQuery['query']) . '</pre>';
         }
         return $sResult;
     }
