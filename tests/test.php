@@ -175,6 +175,18 @@ $err = '';
 $installerSrc = readSource($root . '/inc/classes/BxDolInstaller.php', $err);
 check('installer SQL keeps line breaks between lines',
     strpos($installerSrc, '$sQuery .= $sStr . "\\n";') !== false, $err);
+check('installer SQL does not skip a line that contains only 0',
+    strpos($installerSrc, 'if($sStr === \'\' ||') !== false &&
+    strpos($installerSrc, 'if(empty($sStr)') === false, $err);
+
+// Test setup for the module install SQL line with value 0:
+// 1. Update inc/classes/BxDolInstaller.php from this download.
+// 2. In Admin -> Modules, install Membership (one module at a time).
+// 3. Confirm the install ends without "Installation of: Membership Failed".
+// 4. Run: SELECT * FROM sys_email_templates WHERE Name = 't_BrandProExpire';
+//    It must return one row with LangID 0.
+// 5. If an earlier install failed partway, run the Membership install again.
+//    The install SQL now keeps existing rows and adds only the missing ones.
 check('installer member menu recompile rebuilds cache when delete fails',
     strpos($installerSrc, 'createMemberMenuCache();') !== false &&
     strpos($installerSrc, 'if (!$bResult) {') !== false, $err);
@@ -194,6 +206,17 @@ $err = '';
 $mainInstallSrc = readSource($root . '/install/index.php', $err);
 check('main install SQL keeps line breaks between lines',
     $mainInstallSrc === '' || strpos($mainInstallSrc, '$s_sql .= $s . "\\n";') !== false, $err);
+
+$err = '';
+$membershipSql = readSource($root . '/modules/boonex/membership/install/sql/install.sql', $err);
+check('membership install SQL adds the Brand Pro email template with LangID 0',
+    $membershipSql !== '' && preg_match("/'t_BrandProExpire'.*?'Brand Pro renewal reminder',\\s*0\\s*FROM DUAL/s", $membershipSql) === 1, $err);
+check('membership install SQL can run again after a failed install',
+    $membershipSql !== '' &&
+    strpos($membershipSql, 'INSERT IGNORE INTO `sys_options`') !== false &&
+    strpos($membershipSql, 'WHERE NOT EXISTS (SELECT 1 FROM `sys_menu_top`') !== false &&
+    strpos($membershipSql, 'WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose`') !== false &&
+    strpos($membershipSql, 'SET @iHandlerId = (SELECT `id` FROM `sys_alerts_handlers`') !== false, $err);
 
 // ---------------------------------------------------------------------------
 // Member login by email, username still required at join.
