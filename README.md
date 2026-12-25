@@ -50,7 +50,7 @@ Dolphin 7.4.2 is by the BoonEx Group. See `license.txt` and the credit section b
 ## Install
 
 1. Copy these files to your web server folder.
-2. Make `cache/`, `cache_public/`, `tmp/`, `backup/` and `media/` writable.
+2. Make `cache/`, `cache_public/`, `tmp/`, `backup/`, `logs/` and `media/` writable.
 3. Open `http://your-site/install/` in a browser and follow the steps.
 4. Delete the `install/` folder when the install is done.
 
@@ -65,6 +65,21 @@ Clear the cache after each update. New SQL update files go in `sql/`.
 - `sql/update_v8_moderation.sql` - Moderator system membership, reports,
   private profile notes, temporary suspensions and additional staff profiles.
   Fresh installs already include this update.
+- `sql/update_v8_firewall.sql` - Firewall and Honeypot Traps under Admin ->
+  Settings. Fresh installs already include this update.
+
+## Firewall and honeypot
+
+- The firewall is in `firewall/`. It is a GPL derivative of NinjaFirewall.
+  Its GPL license is in `firewall/license.txt` and the changes are listed in
+  `firewall/NOTICE.txt`.
+- Open Admin -> Settings -> Firewall to initialize it, set the administrator
+  IP whitelist, and install the `.htaccess` or `.user.ini` loader. Test the
+  firewall after installing or removing a loader.
+- Open Admin -> Settings -> Honeypot Traps to see probes to decoy paths such
+  as `/.env`, `/.git/config`, `/wp-login.php` and `/phpmyadmin`.
+- Honeypot logs are in `logs/`. Web access to `logs/` is blocked by
+  `logs/.htaccess`.
 
 ## Themes
 

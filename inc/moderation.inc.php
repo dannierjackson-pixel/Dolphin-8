@@ -13,6 +13,26 @@ if (!defined('BX_MOD_REPORT_TYPES')) {
     define('BX_MOD_REPORT_TYPES', 1);
 }
 
+// Labels for the moderation actions. They are added to the compiled language
+// array too, so existing sites show the labels before the next language compile.
+if (isset($GLOBALS['LANG']) && is_array($GLOBALS['LANG'])) {
+    $aBxModLangFallback = array(
+        '_mma_report_content' => 'report content',
+        '_mma_moderator_access' => 'moderator access',
+        '_mma_moderator_notes' => 'moderator notes',
+        '_mma_edit_any_profile' => 'edit any profile',
+        '_mma_create_additional_profile' => 'create additional profile',
+        '_mma_suspend_members' => 'suspend members',
+        '_mma_suspend_send_email' => 'suspend and email member',
+        '_mma_comments_edit_any' => 'edit any comment',
+        '_mma_comments_remove_any' => 'delete any comment',
+    );
+    foreach ($aBxModLangFallback as $sBxLangKey => $sBxLangValue) {
+        if (!isset($GLOBALS['LANG'][$sBxLangKey]))
+            $GLOBALS['LANG'][$sBxLangKey] = $sBxLangValue;
+    }
+}
+
 function bx_mod_esc($sValue)
 {
     return htmlspecialchars((string)$sValue, ENT_QUOTES, 'UTF-8');

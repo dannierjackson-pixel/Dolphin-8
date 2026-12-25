@@ -13,6 +13,7 @@ require_once( BX_DIRECTORY_PATH_INC . 'images.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'params.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'tags.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'moderation.inc.php' );
+require_once( BX_DIRECTORY_PATH_INC . 'firewall.inc.php' );
 
 // user roles
 define('BX_DOL_ROLE_GUEST',     0);
@@ -535,15 +536,54 @@ function getNickNameWithBrandBadge($iProfileId)
     return getNickName($iProfileId) . getBrandBadge($iProfileId);
 }
 
+function getProfileUrlSlug($sNickName)
+{
+    $s = trim((string)$sNickName);
+    if ($s === '')
+        return '';
+    if (function_exists('mb_strtolower'))
+        $s = mb_strtolower($s, 'UTF-8');
+    else
+        $s = strtolower($s);
+    $s = preg_replace('/[\s_]+/u', '-', $s);
+    $s = preg_replace('/[^\p{L}\p{N}-]+/u', '', $s);
+    $s = preg_replace('/-+/', '-', $s);
+    return trim($s, '-');
+}
+
+function getProfileIdBySlug($sSlug)
+{
+    $sSlug = getProfileUrlSlug($sSlug);
+    if ($sSlug === '')
+        return 0;
+
+    $sFirst = mb_substr($sSlug, 0, 1, 'UTF-8');
+    $sFirstSql = $GLOBALS['MySQL']->escape($sFirst, false);
+    $aRows = $GLOBALS['MySQL']->getAll("SELECT `ID`, `NickName` FROM `Profiles` WHERE LOWER(`NickName`) LIKE '" . $sFirstSql . "%'");
+    foreach ($aRows as $aRow) {
+        if (getProfileUrlSlug($aRow['NickName']) === $sSlug)
+            return (int)$aRow['ID'];
+    }
+
+    $aRows = $GLOBALS['MySQL']->getAll("SELECT `ID`, `NickName` FROM `Profiles`");
+    foreach ($aRows as $aRow) {
+        if (getProfileUrlSlug($aRow['NickName']) === $sSlug)
+            return (int)$aRow['ID'];
+    }
+    return 0;
+}
+
 function getProfileLink( $iID, $sLinkAdd = '' )
 {
     $aProfInfo = getProfileInfo($iID);
     $iID = $aProfInfo['Couple'] > 0 && $aProfInfo['ID'] > $aProfInfo['Couple'] ? $aProfInfo['Couple'] : $iID;
 
     $sLink = '';
-    if(getParam('enable_modrewrite') == 'on')
-        $sLink = rawurlencode(getUsername($iID)) . ($sLinkAdd ? '?' . $sLinkAdd : '');
-    else
+    if(getParam('enable_modrewrite') == 'on') {
+        $sName = (string)getUsername($iID);
+        $sSlug = getProfileUrlSlug($sName);
+        $sLink = rawurlencode($sSlug !== '' ? $sSlug : $sName) . ($sLinkAdd ? '?' . $sLinkAdd : '');
+    } else
         $sLink = 'profile.php?ID=' . $iID . ($sLinkAdd ? '&' . $sLinkAdd : '');
 
     return BX_DOL_URL_ROOT . $sLink;

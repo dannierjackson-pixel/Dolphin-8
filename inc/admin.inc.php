@@ -140,6 +140,13 @@ function mem_expiration_letter( $ID, $membership_name, $expire_days )
 
 function getID( $str, $with_email = 1 )
 {
+    $str = trim(rawurldecode((string)$str));
+    if ($str === '')
+        return 0;
+
+    if (ctype_digit($str))
+        return (int)$str;
+
     if ( $with_email ) {
         bx_import('BxDolForm');
         if (BxDolFormCheckerHelper::checkEmail($str)) {
@@ -150,8 +157,11 @@ function getID( $str, $with_email = 1 )
             }
         }
     }
-    
+
     $iID = (int)db_value( "SELECT `ID` FROM `Profiles` WHERE `NickName` = ?", [$str]);
+
+    if(!$iID && function_exists('getProfileIdBySlug'))
+        $iID = (int)getProfileIdBySlug($str);
 
     if(!$iID) {
         $aProfile = getProfileInfo($str);

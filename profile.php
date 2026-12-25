@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['mod_action']) && bx_mo
     } elseif ($sModAction == 'unsuspend') {
         bx_mod_unsuspend($profileID);
     }
-    header('Location: ' . getProfileLink($profileID) . '&mod_done=1');
+    header('Location: ' . getProfileLink($profileID, 'mod_done=1'));
     exit;
 }
 
