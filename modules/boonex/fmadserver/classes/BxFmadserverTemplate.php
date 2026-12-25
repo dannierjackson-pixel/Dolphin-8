@@ -179,6 +179,10 @@ class BxFmadserverTemplate extends BxDolModuleTemplate
         $sScript = '<script src="' . fmads_h(fmads_module_asset('js/ad-slot.js')) . '" defer></script>';
         $sArticlesIframe = fmads_articles_iframe_html();
         $sArticlesChecked = !empty($aData['articles_iframe_enabled']) ? ' checked' : '';
+        $sGeoSource = (($aData['geo_source'] ?? 'traffic') === 'local') ? 'local' : 'traffic';
+        $sGeoTrafficChecked = $sGeoSource === 'local' ? '' : ' checked';
+        $sGeoLocalChecked = $sGeoSource === 'local' ? ' checked' : '';
+        $sGeoStatus = (string)($aData['geo_status'] ?? '');
 
         return '<style>'
             . '.bx-fmadm{max-width:860px;font-size:14px;line-height:1.5;}'
@@ -246,6 +250,22 @@ class BxFmadserverTemplate extends BxDolModuleTemplate
             . '<span>' . fmads_h(_t('_bx_fmadserver_articles_enable')) . '</span></label>'
             . '<p class="bx-fmadm-note">' . fmads_h(_t('_bx_fmadserver_articles_note')) . '</p>'
             . '<div class="bx-fmadm-code">' . fmads_h($sArticlesIframe) . '</div>'
+            . '</div>'
+
+            . '<div class="bx-fmadm-section">'
+            . '<h2>' . fmads_h(_t('_bx_fmadserver_geo_section')) . '</h2>'
+            . '<p class="bx-fmadm-note">' . fmads_h(_t('_bx_fmadserver_geo_desc')) . '</p>'
+            . '<label>' . fmads_h(_t('_bx_fmadserver_geo_source')) . '</label>'
+            . '<label class="bx-fmadm-check" for="fmads_geo_source_traffic">'
+            . '<input id="fmads_geo_source_traffic" type="radio" name="geo_source" value="traffic"' . $sGeoTrafficChecked . '>'
+            . '<span>' . fmads_h(_t('_bx_fmadserver_geo_source_traffic')) . '</span></label>'
+            . '<label class="bx-fmadm-check" for="fmads_geo_source_local">'
+            . '<input id="fmads_geo_source_local" type="radio" name="geo_source" value="local"' . $sGeoLocalChecked . '>'
+            . '<span>' . fmads_h(_t('_bx_fmadserver_geo_source_local')) . '</span></label>'
+            . '<label for="fmads_geo_file">' . fmads_h(_t('_bx_fmadserver_geo_file')) . '</label>'
+            . '<input id="fmads_geo_file" type="text" name="geo_file" maxlength="191" value="' . fmads_h((string)($aData['geo_file'] ?? '')) . '">'
+            . '<p class="bx-fmadm-note">' . fmads_h(_t('_bx_fmadserver_geo_file_desc')) . '</p>'
+            . ($sGeoStatus !== '' ? '<p class="bx-fmadm-note">' . fmads_h($sGeoStatus) . '</p>' : '')
             . '</div>'
 
             . '<button type="submit" class="bx-btn bx-btn-primary bx-fmadm-btn">' . fmads_h(_t('_bx_fmadserver_admin_save')) . '</button>'

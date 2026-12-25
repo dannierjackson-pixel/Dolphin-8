@@ -1009,7 +1009,8 @@ class BxPagesModule extends BxDolModule
         $sFollow = '<a class="bx-btn bx-btn-small bx-pages-follow" href="javascript:void(0);" onclick="javascript:' . bx_html_attribute($aButton['script']) . '; return false;"><i class="sys-icon ' . $sIcon . '"></i>' . $sLabel . '</a>';
 
         $iFollowers = $this->_oDb->getFollowersCount((int)$aPage['ID']);
-        return $sFollow . '<span class="bx-pages-followers bx-def-font-small">' . _t('_bx_pages_followers', $iFollowers) . '</span>';
+        return '<div class="bx-pages-follow-box">' . $sFollow
+            . '<span class="bx-pages-followers bx-def-font-small">' . _t('_bx_pages_followers', $iFollowers) . '</span></div>';
     }
 
     /**

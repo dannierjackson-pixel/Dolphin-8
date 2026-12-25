@@ -421,14 +421,16 @@ class BxBaseCmtsView extends BxDolCmts
 
 		//--- The picture button is for a new comment only. An edited comment keeps the picture inside its text.
 		//--- A guest cannot upload, so a guest does not see the button.
-		//--- The file box is hidden. The "Add Photo" button opens it. It stands to the right of the Post button.
-		//--- The address of the chosen file shows after the "Add Photo" button.
+		//--- The file box is hidden. The "Add Photo" button opens it. It sits in the same row as the Post button.
+		//--- The address of the chosen file and its preview show beneath both buttons.
 		$sImageBox = '';
+		$sImageExtra = '';
 		if($sType != 'edit' && $this->_getAuthorId()) {
 			$sImageBox = '
 					<input type="hidden" name="CmtImage" value="" />
 					<input type="file" class="cmt-image-file" id="' . $sTextareaId . '_file" accept="image/*" style="display:none;" onchange="' . $this->_sJsObjName . '.uploadImage(this);" />
-					<label class="cmt-image-add bx-btn bx-btn-small" for="' . $sTextareaId . '_file"><i class="sys-icon picture-o"></i> ' . _t('_Add Photo') . '</label>
+					<label class="cmt-image-add bx-btn bx-btn-small" for="' . $sTextareaId . '_file"><i class="sys-icon picture-o"></i> ' . _t('_Add Photo') . '</label>';
+			$sImageExtra = '
 					<span class="cmt-image-name"></span>
 					<div class="cmt-image-preview"></div>';
 		}
@@ -441,8 +443,7 @@ class BxBaseCmtsView extends BxDolCmts
 					<textarea class="cmt-text-' . $sType . ' bx-def-round-corners-with-border" id="' . $sTextareaId . '" name="CmtText">' . $sCmtText . '</textarea>
 				</div>
 				<div class="cmt-post-reply-video">' . $sVideoRecorder . '</div>
-				<div class="cmt-post-reply-post"><button class="bx-btn bx-btn-small" type="submit">' . _t('_Submit Comment') . '</button>' . $sImageBox . '</div>
-				' . $sMood . '
+								<div class="cmt-post-reply-post"><div class="cmt-post-reply-actions"><button class="bx-btn bx-btn-small" type="submit">' . _t('_Submit Comment') . '</button>' . $sImageBox . '</div>' . $sImageExtra . '</div>' . $sMood . '
 			</form>';
 
 		//--- Phone view: a plain text box is easier to use. The rich editor stays on PC.

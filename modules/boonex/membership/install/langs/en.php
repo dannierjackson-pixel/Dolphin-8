@@ -41,5 +41,6 @@ $aLangContent = array(
 	'_membership_smenu_item_join' => 'Join',
 	'_membership_btn_pay' => 'Checkout',
 	'_membership_btn_select' => 'Select',
-    '_membership_btn_renew_brand_pro' => 'Renew Brand Pro'
+    '_membership_btn_renew_brand_pro' => 'Renew Brand Pro',
+    '_membership_bcaption_brand_pro' => 'Brand Pro'
 );

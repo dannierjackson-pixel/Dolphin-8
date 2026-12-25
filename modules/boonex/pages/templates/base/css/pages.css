@@ -23,7 +23,8 @@
 }
 
 .bx-pages-ad-stats-links .bx-btn {
-    margin-right: 6px;
+    display: inline-block;
+    margin: 0 8px 6px 0;
 }
 
 .bx-pages-unit {
@@ -127,13 +128,15 @@
 }
 
 .bx-pages-view-links a {
-    margin-right: 8px;
+    display: inline-block;
+    margin: 0 8px 6px 0;
 }
 
 .bx-pages-view-follow {
     margin-top: 8px;
 }
 
+.bx-pages-follow-box .bx-btn,
 .bx-pages-view-follow .bx-btn {
     display: inline-block;
     float: none;
@@ -141,10 +144,10 @@
 }
 
 .bx-pages-followers {
-    display: inline-block;
-    margin-left: 10px;
+    display: block;
+    margin: 8px 0 0 0;
     color: #777777;
-    vertical-align: middle;
+    vertical-align: baseline;
 }
 
 /*--- Light cards for the page text and the timeline ---*/

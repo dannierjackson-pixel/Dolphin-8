@@ -1010,6 +1010,510 @@ function fmads_setting_set($pdo, $key, $value)
 }
 
 /**
+ * Geo targeting helpers.
+ * Local mode reads a MaxMind DB (.mmdb) file on this server and never sends
+ * the visitor IP to another server. Traffic mode reuses the Traffic Stats
+ * location source and its cache.
+ */
+function fmads_require_traffic_helpers()
+{
+    if (!defined('BX_DIRECTORY_PATH_INC'))
+        return;
+
+    $sTraffic = BX_DIRECTORY_PATH_INC . 'traffic.inc.php';
+    if (!function_exists('bx_traffic_geo_resolve') && is_file($sTraffic))
+        require_once($sTraffic);
+
+    $sReader = BX_DIRECTORY_PATH_INC . 'traffic_geoip.inc.php';
+    if (!class_exists('BxTrafficGeoIpReader') && is_file($sReader))
+        require_once($sReader);
+}
+
+/**
+ * Empty geo answer.
+ */
+function fmads_geo_empty()
+{
+    return array(
+        'country_code' => '',
+        'country_name' => '',
+        'region_code' => '',
+        'region_name' => '',
+    );
+}
+
+/**
+ * ISO 3166-1 alpha-2 country codes and English names.
+ */
+function fmads_countries()
+{
+    return array(
+        'AD' => 'Andorra', 'AE' => 'United Arab Emirates', 'AF' => 'Afghanistan',
+        'AG' => 'Antigua and Barbuda', 'AI' => 'Anguilla', 'AL' => 'Albania',
+        'AM' => 'Armenia', 'AO' => 'Angola', 'AQ' => 'Antarctica', 'AR' => 'Argentina',
+        'AS' => 'American Samoa', 'AT' => 'Austria', 'AU' => 'Australia', 'AW' => 'Aruba',
+        'AX' => 'Aland Islands', 'AZ' => 'Azerbaijan', 'BA' => 'Bosnia and Herzegovina',
+        'BB' => 'Barbados', 'BD' => 'Bangladesh', 'BE' => 'Belgium', 'BF' => 'Burkina Faso',
+        'BG' => 'Bulgaria', 'BH' => 'Bahrain', 'BI' => 'Burundi', 'BJ' => 'Benin',
+        'BL' => 'Saint Barthelemy', 'BM' => 'Bermuda', 'BN' => 'Brunei',
+        'BO' => 'Bolivia', 'BQ' => 'Caribbean Netherlands', 'BR' => 'Brazil',
+        'BS' => 'Bahamas', 'BT' => 'Bhutan', 'BV' => 'Bouvet Island', 'BW' => 'Botswana',
+        'BY' => 'Belarus', 'BZ' => 'Belize', 'CA' => 'Canada', 'CC' => 'Cocos (Keeling) Islands',
+        'CD' => 'DR Congo', 'CF' => 'Central African Republic', 'CG' => 'Congo',
+        'CH' => 'Switzerland', 'CI' => 'Ivory Coast', 'CK' => 'Cook Islands', 'CL' => 'Chile',
+        'CM' => 'Cameroon', 'CN' => 'China', 'CO' => 'Colombia', 'CR' => 'Costa Rica',
+        'CU' => 'Cuba', 'CV' => 'Cape Verde', 'CW' => 'Curacao', 'CX' => 'Christmas Island',
+        'CY' => 'Cyprus', 'CZ' => 'Czechia', 'DE' => 'Germany', 'DJ' => 'Djibouti',
+        'DK' => 'Denmark', 'DM' => 'Dominica', 'DO' => 'Dominican Republic', 'DZ' => 'Algeria',
+        'EC' => 'Ecuador', 'EE' => 'Estonia', 'EG' => 'Egypt', 'EH' => 'Western Sahara',
+        'ER' => 'Eritrea', 'ES' => 'Spain', 'ET' => 'Ethiopia', 'FI' => 'Finland',
+        'FJ' => 'Fiji', 'FK' => 'Falkland Islands', 'FM' => 'Micronesia',
+        'FO' => 'Faroe Islands', 'FR' => 'France', 'GA' => 'Gabon', 'GB' => 'United Kingdom',
+        'GD' => 'Grenada', 'GE' => 'Georgia', 'GF' => 'French Guiana', 'GG' => 'Guernsey',
+        'GH' => 'Ghana', 'GI' => 'Gibraltar', 'GL' => 'Greenland', 'GM' => 'Gambia',
+        'GN' => 'Guinea', 'GP' => 'Guadeloupe', 'GQ' => 'Equatorial Guinea', 'GR' => 'Greece',
+        'GS' => 'South Georgia and the South Sandwich Islands', 'GT' => 'Guatemala',
+        'GU' => 'Guam', 'GW' => 'Guinea-Bissau', 'GY' => 'Guyana', 'HK' => 'Hong Kong',
+        'HM' => 'Heard Island and McDonald Islands', 'HN' => 'Honduras', 'HR' => 'Croatia',
+        'HT' => 'Haiti', 'HU' => 'Hungary', 'ID' => 'Indonesia', 'IE' => 'Ireland',
+        'IL' => 'Israel', 'IM' => 'Isle of Man', 'IN' => 'India',
+        'IO' => 'British Indian Ocean Territory', 'IQ' => 'Iraq', 'IR' => 'Iran',
+        'IS' => 'Iceland', 'IT' => 'Italy', 'JE' => 'Jersey', 'JM' => 'Jamaica',
+        'JO' => 'Jordan', 'JP' => 'Japan', 'KE' => 'Kenya', 'KG' => 'Kyrgyzstan',
+        'KH' => 'Cambodia', 'KI' => 'Kiribati', 'KM' => 'Comoros',
+        'KN' => 'Saint Kitts and Nevis', 'KP' => 'North Korea', 'KR' => 'South Korea',
+        'KW' => 'Kuwait', 'KY' => 'Cayman Islands', 'KZ' => 'Kazakhstan', 'LA' => 'Laos',
+        'LB' => 'Lebanon', 'LC' => 'Saint Lucia', 'LI' => 'Liechtenstein', 'LK' => 'Sri Lanka',
+        'LR' => 'Liberia', 'LS' => 'Lesotho', 'LT' => 'Lithuania', 'LU' => 'Luxembourg',
+        'LV' => 'Latvia', 'LY' => 'Libya', 'MA' => 'Morocco', 'MC' => 'Monaco',
+        'MD' => 'Moldova', 'ME' => 'Montenegro', 'MF' => 'Saint Martin', 'MG' => 'Madagascar',
+        'MH' => 'Marshall Islands', 'MK' => 'North Macedonia', 'ML' => 'Mali',
+        'MM' => 'Myanmar', 'MN' => 'Mongolia', 'MO' => 'Macao',
+        'MP' => 'Northern Mariana Islands', 'MQ' => 'Martinique', 'MR' => 'Mauritania',
+        'MS' => 'Montserrat', 'MT' => 'Malta', 'MU' => 'Mauritius', 'MV' => 'Maldives',
+        'MW' => 'Malawi', 'MX' => 'Mexico', 'MY' => 'Malaysia', 'MZ' => 'Mozambique',
+        'NA' => 'Namibia', 'NC' => 'New Caledonia', 'NE' => 'Niger', 'NF' => 'Norfolk Island',
+        'NG' => 'Nigeria', 'NI' => 'Nicaragua', 'NL' => 'Netherlands', 'NO' => 'Norway',
+        'NP' => 'Nepal', 'NR' => 'Nauru', 'NU' => 'Niue', 'NZ' => 'New Zealand', 'OM' => 'Oman',
+        'PA' => 'Panama', 'PE' => 'Peru', 'PF' => 'French Polynesia', 'PG' => 'Papua New Guinea',
+        'PH' => 'Philippines', 'PK' => 'Pakistan', 'PL' => 'Poland',
+        'PM' => 'Saint Pierre and Miquelon', 'PN' => 'Pitcairn Islands', 'PR' => 'Puerto Rico',
+        'PS' => 'Palestine', 'PT' => 'Portugal', 'PW' => 'Palau', 'PY' => 'Paraguay',
+        'QA' => 'Qatar', 'RE' => 'Reunion', 'RO' => 'Romania', 'RS' => 'Serbia',
+        'RU' => 'Russia', 'RW' => 'Rwanda', 'SA' => 'Saudi Arabia', 'SB' => 'Solomon Islands',
+        'SC' => 'Seychelles', 'SD' => 'Sudan', 'SE' => 'Sweden', 'SG' => 'Singapore',
+        'SH' => 'Saint Helena', 'SI' => 'Slovenia', 'SJ' => 'Svalbard and Jan Mayen',
+        'SK' => 'Slovakia', 'SL' => 'Sierra Leone', 'SM' => 'San Marino', 'SN' => 'Senegal',
+        'SO' => 'Somalia', 'SR' => 'Suriname', 'SS' => 'South Sudan',
+        'ST' => 'Sao Tome and Principe', 'SV' => 'El Salvador', 'SX' => 'Sint Maarten',
+        'SY' => 'Syria', 'SZ' => 'Eswatini', 'TC' => 'Turks and Caicos Islands',
+        'TD' => 'Chad', 'TF' => 'French Southern Territories', 'TG' => 'Togo',
+        'TH' => 'Thailand', 'TJ' => 'Tajikistan', 'TK' => 'Tokelau', 'TL' => 'Timor-Leste',
+        'TM' => 'Turkmenistan', 'TN' => 'Tunisia', 'TO' => 'Tonga', 'TR' => 'Turkey',
+        'TT' => 'Trinidad and Tobago', 'TV' => 'Tuvalu', 'TW' => 'Taiwan',
+        'TZ' => 'Tanzania', 'UA' => 'Ukraine', 'UG' => 'Uganda',
+        'UM' => 'United States Minor Outlying Islands', 'US' => 'United States', 'UY' => 'Uruguay',
+        'UZ' => 'Uzbekistan', 'VA' => 'Vatican City', 'VC' => 'Saint Vincent and the Grenadines',
+        'VE' => 'Venezuela', 'VG' => 'British Virgin Islands', 'VI' => 'U.S. Virgin Islands',
+        'VN' => 'Vietnam', 'VU' => 'Vanuatu', 'WF' => 'Wallis and Futuna', 'WS' => 'Samoa',
+        'YE' => 'Yemen', 'YT' => 'Mayotte', 'ZA' => 'South Africa', 'ZM' => 'Zambia',
+        'ZW' => 'Zimbabwe',
+    );
+}
+
+/**
+ * Country name for an ISO code, or the code itself when it is unknown.
+ */
+function fmads_country_name($sCode)
+{
+    $sCode = strtoupper(trim((string)$sCode));
+    if ($sCode === '')
+        return '';
+    $aCountries = fmads_countries();
+    return isset($aCountries[$sCode]) ? $aCountries[$sCode] : $sCode;
+}
+
+/**
+ * US states and Canadian provinces/territories as country-region options.
+ */
+function fmads_region_options()
+{
+    fmads_require_traffic_helpers();
+
+    $aStates = function_exists('bx_traffic_us_states') ? bx_traffic_us_states() : array();
+    $aProvinces = function_exists('bx_traffic_ca_provinces') ? bx_traffic_ca_provinces() : array();
+
+    if (empty($aStates)) {
+        $aStates = array(
+            'AL' => 'Alabama', 'AK' => 'Alaska', 'AZ' => 'Arizona', 'AR' => 'Arkansas',
+            'CA' => 'California', 'CO' => 'Colorado', 'CT' => 'Connecticut', 'DE' => 'Delaware',
+            'DC' => 'District of Columbia', 'FL' => 'Florida', 'GA' => 'Georgia', 'HI' => 'Hawaii',
+            'ID' => 'Idaho', 'IL' => 'Illinois', 'IN' => 'Indiana', 'IA' => 'Iowa',
+            'KS' => 'Kansas', 'KY' => 'Kentucky', 'LA' => 'Louisiana', 'ME' => 'Maine',
+            'MD' => 'Maryland', 'MA' => 'Massachusetts', 'MI' => 'Michigan', 'MN' => 'Minnesota',
+            'MS' => 'Mississippi', 'MO' => 'Missouri', 'MT' => 'Montana', 'NE' => 'Nebraska',
+            'NV' => 'Nevada', 'NH' => 'New Hampshire', 'NJ' => 'New Jersey', 'NM' => 'New Mexico',
+            'NY' => 'New York', 'NC' => 'North Carolina', 'ND' => 'North Dakota', 'OH' => 'Ohio',
+            'OK' => 'Oklahoma', 'OR' => 'Oregon', 'PA' => 'Pennsylvania', 'RI' => 'Rhode Island',
+            'SC' => 'South Carolina', 'SD' => 'South Dakota', 'TN' => 'Tennessee', 'TX' => 'Texas',
+            'UT' => 'Utah', 'VT' => 'Vermont', 'VA' => 'Virginia', 'WA' => 'Washington',
+            'WV' => 'West Virginia', 'WI' => 'Wisconsin', 'WY' => 'Wyoming',
+        );
+    }
+    if (empty($aProvinces)) {
+        $aProvinces = array(
+            'AB' => 'Alberta', 'BC' => 'British Columbia', 'MB' => 'Manitoba',
+            'NB' => 'New Brunswick', 'NL' => 'Newfoundland and Labrador', 'NS' => 'Nova Scotia',
+            'NT' => 'Northwest Territories', 'NU' => 'Nunavut', 'ON' => 'Ontario',
+            'PE' => 'Prince Edward Island', 'QC' => 'Quebec', 'SK' => 'Saskatchewan',
+            'YT' => 'Yukon',
+        );
+    }
+
+    $aOptions = array();
+    foreach ($aStates as $sCode => $sName)
+        $aOptions['US-' . strtoupper($sCode)] = $sName . ' (US-' . strtoupper($sCode) . ')';
+    foreach ($aProvinces as $sCode => $sName)
+        $aOptions['CA-' . strtoupper($sCode)] = $sName . ' (CA-' . strtoupper($sCode) . ')';
+
+    return $aOptions;
+}
+
+/**
+ * Region name for a country and region code.
+ */
+function fmads_region_name($sCountry, $sRegion, $sFallback = '')
+{
+    $sCountry = strtoupper(trim((string)$sCountry));
+    $sRegion = strtoupper(trim((string)$sRegion));
+    if ($sCountry === '' || $sRegion === '')
+        return (string)$sFallback;
+
+    $aOptions = fmads_region_options();
+    $sKey = $sCountry . '-' . $sRegion;
+    if (isset($aOptions[$sKey])) {
+        $sName = $aOptions[$sKey];
+        $iPos = strrpos($sName, ' (');
+        return $iPos === false ? $sName : substr($sName, 0, $iPos);
+    }
+    return $sFallback !== '' ? (string)$sFallback : $sRegion;
+}
+
+/**
+ * Normalize selected target codes from an array or comma/newline string.
+ */
+function fmads_normalize_target_list($mixed, $allowed, $maxLen = 0)
+{
+    $aAllowed = array();
+    foreach ((array)$allowed as $mKey => $mValue) {
+        if (is_int($mKey))
+            $aAllowed[strtoupper(trim((string)$mValue))] = true;
+        else
+            $aAllowed[strtoupper(trim((string)$mKey))] = true;
+    }
+
+    if (is_array($mixed)) {
+        $aRaw = $mixed;
+    } else {
+        $aRaw = preg_split('/[\s,;]+/', (string)$mixed, -1, PREG_SPLIT_NO_EMPTY);
+    }
+
+    $aOut = array();
+    foreach ($aRaw as $mValue) {
+        if (is_array($mValue))
+            continue;
+        $sCode = strtoupper(trim((string)$mValue));
+        if ($sCode === '' || !isset($aAllowed[$sCode]) || in_array($sCode, $aOut, true))
+            continue;
+        if ($maxLen > 0) {
+            $sCandidate = implode(',', array_merge($aOut, array($sCode)));
+            if (strlen($sCandidate) > $maxLen)
+                continue;
+        }
+        $aOut[] = $sCode;
+    }
+    return implode(',', $aOut);
+}
+
+/**
+ * True when an ad's location targets match the visitor location.
+ */
+function fmads_ad_matches_geo($targetCountries, $targetRegions, $geo)
+{
+    $sCountries = trim((string)$targetCountries);
+    $sRegions = trim((string)$targetRegions);
+    if ($sCountries === '' && $sRegions === '')
+        return true;
+
+    if (!is_array($geo))
+        $geo = fmads_geo_empty();
+    $sCountry = strtoupper(trim((string)($geo['country_code'] ?? '')));
+    if ($sCountry === '')
+        return false;
+
+    $aCountries = $sCountries === '' ? array() : array_filter(array_map('trim', explode(',', strtoupper($sCountries))));
+    if (in_array($sCountry, $aCountries, true))
+        return true;
+
+    $sRegion = strtoupper(trim((string)($geo['region_code'] ?? '')));
+    if ($sRegion === '' || $sRegions === '')
+        return false;
+    $aRegions = array_filter(array_map('trim', explode(',', strtoupper($sRegions))));
+    return in_array($sCountry . '-' . $sRegion, $aRegions, true);
+}
+
+/**
+ * Human readable text for an ad's location targets.
+ */
+function fmads_targeting_text($targetCountries, $targetRegions)
+{
+    $aCountries = array_filter(array_map('trim', explode(',', strtoupper((string)$targetCountries))));
+    $aRegions = array_filter(array_map('trim', explode(',', strtoupper((string)$targetRegions))));
+    if (empty($aCountries) && empty($aRegions))
+        return 'All locations';
+
+    $aRegionOptions = fmads_region_options();
+    $aParts = array();
+    if (!empty($aCountries)) {
+        $aNames = array();
+        foreach ($aCountries as $sCode)
+            $aNames[] = fmads_country_name($sCode) . ' (' . $sCode . ')';
+        $aParts[] = 'Countries: ' . implode(', ', $aNames);
+    }
+    if (!empty($aRegions)) {
+        $aNames = array();
+        foreach ($aRegions as $sKey)
+            $aNames[] = isset($aRegionOptions[$sKey]) ? $aRegionOptions[$sKey] : $sKey;
+        $aParts[] = 'Regions: ' . implode(', ', $aNames);
+    }
+    return implode('; ', $aParts);
+}
+
+/**
+ * Resolve a local GeoIP database file path.
+ */
+function fmads_geo_local_path($sFile)
+{
+    $sFile = trim((string)$sFile);
+    if ($sFile === '')
+        return '';
+
+    fmads_require_traffic_helpers();
+    if (function_exists('bx_traffic_geo_local_path'))
+        return bx_traffic_geo_local_path($sFile);
+
+    if ($sFile[0] === '/' || substr($sFile, 0, 2) === '\\\\')
+        return $sFile;
+    if (strlen($sFile) > 2 && ctype_alpha($sFile[0]) && $sFile[1] === ':' && ($sFile[2] === '\\' || $sFile[2] === '/'))
+        return $sFile;
+
+    $sRoot = defined('BX_DIRECTORY_PATH_ROOT') ? BX_DIRECTORY_PATH_ROOT : dirname(__DIR__, 4) . DIRECTORY_SEPARATOR;
+    $sRelative = str_replace(array('/', '\\'), DIRECTORY_SEPARATOR, $sFile);
+    return rtrim($sRoot, '/\\') . DIRECTORY_SEPARATOR . ltrim($sRelative, '/\\');
+}
+
+/**
+ * Validate a local GeoIP database file and return its details.
+ */
+function fmads_geo_local_validate($sFile)
+{
+    $sFile = trim((string)$sFile);
+    $sPath = fmads_geo_local_path($sFile);
+    if ($sFile === '')
+        return array('ok' => false, 'path' => '', 'desc' => '', 'build' => 0, 'error' => 'Enter the server path of the GeoIP database file.');
+    if ($sPath === '' || !is_file($sPath) || !is_readable($sPath))
+        return array('ok' => false, 'path' => $sPath, 'desc' => '', 'build' => 0, 'error' => 'The GeoIP database file was not found or is not readable: ' . $sPath);
+
+    fmads_require_traffic_helpers();
+    if (!class_exists('BxTrafficGeoIpReader'))
+        return array('ok' => false, 'path' => $sPath, 'desc' => '', 'build' => 0, 'error' => 'The local GeoIP reader is not available.');
+
+    try {
+        $oReader = new BxTrafficGeoIpReader($sPath);
+        $aMeta = $oReader->getMetadata();
+        return array(
+            'ok' => true,
+            'path' => $sPath,
+            'desc' => (string)$oReader->getDescription(),
+            'build' => (int)($aMeta['build_epoch'] ?? 0),
+            'error' => '',
+        );
+    } catch (Throwable $e) {
+        return array('ok' => false, 'path' => $sPath, 'desc' => '', 'build' => 0, 'error' => $e->getMessage());
+    }
+}
+
+/**
+ * Convert an MMDB record into the geo array used by the module.
+ */
+function fmads_geo_from_mmdb_record($aRecord)
+{
+    if (!is_array($aRecord))
+        return fmads_geo_empty();
+
+    fmads_require_traffic_helpers();
+    if (function_exists('bx_traffic_geo_from_mmdb_record'))
+        return bx_traffic_geo_from_mmdb_record($aRecord);
+
+    $aGeo = fmads_geo_empty();
+    foreach (array('country', 'registered_country') as $sKey) {
+        if (!empty($aRecord[$sKey]['iso_code'])) {
+            $aGeo['country_code'] = strtoupper(substr((string)$aRecord[$sKey]['iso_code'], 0, 2));
+            $aGeo['country_name'] = fmads_country_name($aGeo['country_code']);
+            break;
+        }
+    }
+    if ($aGeo['country_code'] === '')
+        return fmads_geo_empty();
+    if (!empty($aRecord['subdivisions'][0]['iso_code'])) {
+        $aGeo['region_code'] = strtoupper(substr((string)$aRecord['subdivisions'][0]['iso_code'], 0, 16));
+        $aGeo['region_name'] = fmads_region_name($aGeo['country_code'], $aGeo['region_code']);
+    }
+    return $aGeo;
+}
+
+/**
+ * Look up one visitor IP in a local MaxMind DB file. Never uses the network.
+ */
+function fmads_local_geo_lookup($sIp, $sFile)
+{
+    $aEmpty = fmads_geo_empty();
+    $sPath = fmads_geo_local_path($sFile);
+    if ($sPath === '' || !is_file($sPath) || !is_readable($sPath))
+        return $aEmpty;
+
+    fmads_require_traffic_helpers();
+    if (!class_exists('BxTrafficGeoIpReader'))
+        return $aEmpty;
+
+    try {
+        $oReader = new BxTrafficGeoIpReader($sPath);
+        $aRecord = $oReader->lookup($sIp);
+    } catch (Throwable $e) {
+        return $aEmpty;
+    }
+    if (!is_array($aRecord))
+        return $aEmpty;
+    return fmads_geo_from_mmdb_record($aRecord);
+}
+
+/**
+ * Visitor IP address (Cloudflare header first).
+ */
+function fmads_client_ip()
+{
+    $aCandidates = array();
+    if (!empty($_SERVER['HTTP_CF_CONNECTING_IP']))
+        $aCandidates[] = $_SERVER['HTTP_CF_CONNECTING_IP'];
+    if (!empty($_SERVER['REMOTE_ADDR']))
+        $aCandidates[] = $_SERVER['REMOTE_ADDR'];
+    foreach ($aCandidates as $sIp) {
+        $sIp = trim((string)$sIp);
+        if (filter_var($sIp, FILTER_VALIDATE_IP))
+            return $sIp;
+    }
+    return '';
+}
+
+function fmads_is_public_ip($sIp)
+{
+    $sIp = trim((string)$sIp);
+    if ($sIp === '')
+        return false;
+    if (function_exists('bx_traffic_is_public_ip'))
+        return bx_traffic_is_public_ip($sIp);
+    return filter_var($sIp, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+}
+
+/**
+ * Country/region from Cloudflare or server GeoIP headers, or null when absent.
+ */
+function fmads_geo_from_headers()
+{
+    $sCountry = strtoupper(trim((string)($_SERVER['HTTP_CF_IPCOUNTRY'] ?? $_SERVER['GEOIP_COUNTRY_CODE'] ?? '')));
+    $sRegion = strtoupper(trim((string)($_SERVER['HTTP_CF_REGION'] ?? $_SERVER['GEOIP_REGION'] ?? '')));
+    if ($sCountry === '' || $sCountry === 'XX' || $sCountry === 'T1')
+        return null;
+    if (in_array($sCountry, array('US', 'CA'), true) && $sRegion === '')
+        return null;
+    return array(
+        'country_code' => $sCountry,
+        'country_name' => fmads_country_name($sCountry),
+        'region_code' => substr($sRegion, 0, 16),
+        'region_name' => fmads_region_name($sCountry, $sRegion),
+    );
+}
+
+/**
+ * Resolve the current visitor location for ad targeting.
+ */
+function fmads_visitor_geo($pdo = null)
+{
+    $aEmpty = fmads_geo_empty();
+    fmads_require_traffic_helpers();
+
+    $sIp = fmads_client_ip();
+    if ($sIp === '' || !fmads_is_public_ip($sIp))
+        return $aEmpty;
+
+    $aHeaders = fmads_geo_from_headers();
+    if (is_array($aHeaders))
+        return $aHeaders;
+
+    if ($pdo === null) {
+        if (!empty($GLOBALS['fmads_pdo']))
+            $pdo = $GLOBALS['fmads_pdo'];
+        elseif (!empty($GLOBALS['MySQL']) && is_object($GLOBALS['MySQL']))
+            $pdo = $GLOBALS['MySQL']->getLink();
+    }
+
+    $sSource = $pdo ? fmads_setting_get($pdo, 'geo_source', 'traffic') : 'traffic';
+    $sFile = $pdo ? fmads_setting_get($pdo, 'geo_file', '') : '';
+
+    if ($sSource === 'local') {
+        // Local mode never falls back to an online lookup.
+        return fmads_local_geo_lookup($sIp, $sFile);
+    }
+
+    if (function_exists('bx_traffic_tables_exist') && bx_traffic_tables_exist() && function_exists('bx_traffic_geo_for_visitor'))
+        return bx_traffic_geo_for_visitor($sIp);
+    if (function_exists('bx_traffic_geo_resolve'))
+        return bx_traffic_geo_resolve($sIp);
+    return $aEmpty;
+}
+
+/**
+ * Status text for the Ad Server admin GeoIP section.
+ */
+function fmads_geo_admin_status($pdo, $sSource, $sFile)
+{
+    fmads_require_traffic_helpers();
+
+    if ($sSource === 'local') {
+        $aCheck = fmads_geo_local_validate($sFile);
+        if (empty($aCheck['ok']))
+            return 'Local GeoIP problem: ' . $aCheck['error'] . ' Locations stay Unknown and geo-targeted ads are not served. No online lookup is used.';
+        return 'Current file: ' . $aCheck['path'] . ' (' . $aCheck['desc']
+            . (!empty($aCheck['build']) ? ', built ' . date('Y-m-d', (int)$aCheck['build']) : '')
+            . '). Local mode never sends a visitor IP to another server.';
+    }
+
+    if (function_exists('bx_traffic_geo_settings')) {
+        $aTraffic = bx_traffic_geo_settings(true);
+        if (($aTraffic['source'] ?? 'online') === 'local') {
+            $aCheck = fmads_geo_local_validate((string)($aTraffic['file'] ?? ''));
+            if (empty($aCheck['ok']))
+                return 'Traffic Stats uses a local GeoIP file, but it has a problem: ' . $aCheck['error'] . ' Locations stay Unknown and geo-targeted ads are not served.';
+            return 'Traffic Stats local GeoIP file: ' . $aCheck['path'] . ' (' . $aCheck['desc']
+                . (!empty($aCheck['build']) ? ', built ' . date('Y-m-d', (int)$aCheck['build']) : '')
+                . '). No visitor IP is sent to another server.';
+        }
+    }
+
+    return 'Traffic Stats location source is online (ipwho.is lookup). Geo-targeted ads use the same location answers. Choose the local GeoIP option to keep visitor IPs on this server.';
+}
+
+/**
  * Check whether the Articles iframe is enabled for blog posts.
  */
 function fmads_articles_iframe_enabled($pdo = null)

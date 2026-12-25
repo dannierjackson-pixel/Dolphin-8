@@ -22,7 +22,8 @@ $stmt = $pdo->prepare(
     "SELECT a.id, a.owner_user_id, a.zone, a.name, a.ad_type, a.destination_url,
             a.image_path, a.video_path, a.duration_seconds,
             a.daily_budget_cents, a.total_budget_cents, a.expires_at, a.pause_reason,
-            a.alt_text, a.status, a.created_at, a.updated_at,
+            a.alt_text, a.target_countries, a.target_regions,
+            a.status, a.created_at, a.updated_at,
             u.display_name, u.email, u.profile_id, u.status AS owner_status,
             (SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
               WHERE e.ad_id = a.id AND e.event_type = 'impression') AS impressions,
@@ -177,6 +178,9 @@ fmads_page_start();
                     ? fmads_h($ad['alt_text'])
                     : '<span class="note">Not set</span>' ?>
             </dd>
+
+            <dt>Location targeting</dt>
+            <dd><?= fmads_h(fmads_targeting_text((string)($ad['target_countries'] ?? ''), (string)($ad['target_regions'] ?? ''))) ?></dd>
 
             <?php if ($isAdmin): ?>
                 <dt>Advertiser</dt>

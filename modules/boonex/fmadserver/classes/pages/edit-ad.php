@@ -17,7 +17,8 @@ if (!$adId || $adId < 1)
 
 $stmt = $pdo->prepare(
     'SELECT id, owner_user_id, zone, name, ad_type, destination_url,
-            image_path, video_path, duration_seconds, alt_text, status,
+            image_path, video_path, duration_seconds, alt_text,
+            target_countries, target_regions, status,
             daily_budget_cents, total_budget_cents, expires_at, pause_reason
      FROM `bx_fmadserver_ads`
      WHERE id = :id
@@ -52,6 +53,8 @@ if (!$isOwner) {
 }
 
 $allowedZones = fmads_zones();
+$countries  = fmads_countries();
+$regions    = fmads_region_options();
 $oldType    = in_array((string)$ad['ad_type'], array('image', 'video'), true) ? (string)$ad['ad_type'] : 'image';
 $oldImage   = (string)$ad['image_path'];
 $oldVideo   = (string)$ad['video_path'];
@@ -63,6 +66,8 @@ $adType         = $oldType;
 $zone           = (string)$ad['zone'];
 $destinationUrl = (string)$ad['destination_url'];
 $altText        = (string)$ad['alt_text'];
+$targetCountries = (string)($ad['target_countries'] ?? '');
+$targetRegions   = (string)($ad['target_regions'] ?? '');
 $dailyBudgetText = (int)$ad['daily_budget_cents'] > 0 ? fmads_dollars($ad['daily_budget_cents']) : '';
 $totalBudgetText = (int)$ad['total_budget_cents'] > 0 ? fmads_dollars($ad['total_budget_cents']) : '';
 $expiresText = !empty($ad['expires_at']) ? substr((string)$ad['expires_at'], 0, 10) : '';
@@ -75,6 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $zone           = (string)($_POST['zone'] ?? '');
     $destinationUrl = trim((string)($_POST['destination_url'] ?? ''));
     $altText        = trim((string)($_POST['alt_text'] ?? ''));
+    $targetCountries = fmads_normalize_target_list($_POST['target_countries'] ?? array(), $countries, 500);
+    $targetRegions   = fmads_normalize_target_list($_POST['target_regions'] ?? array(), $regions, 1000);
     $dailyBudgetText = trim((string)($_POST['daily_budget'] ?? ''));
     $totalBudgetText = trim((string)($_POST['total_budget'] ?? ''));
     $expiresText = trim((string)($_POST['expires_at'] ?? ''));
@@ -160,6 +167,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      video_path = :video_path,
                      duration_seconds = :duration_seconds,
                      alt_text = :alt_text,
+                     target_countries = :target_countries,
+                     target_regions = :target_regions,
                      daily_budget_cents = :daily_budget,
                      total_budget_cents = :total_budget,
                      expires_at = :expires_at,
@@ -176,6 +185,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'video_path'       => $finalVideo,
                 'duration_seconds' => $finalDuration,
                 'alt_text'         => $altText,
+                'target_countries' => $targetCountries,
+                'target_regions'   => $targetRegions,
                 'daily_budget'     => $dailyBudgetCents,
                 'total_budget'     => $totalBudgetCents,
                 'expires_at'       => $expiresAt === '' ? null : $expiresAt,
@@ -209,6 +220,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $currentImageUrl = $hasCurrentImage ? fmads_image_url($oldImage) : '';
 $currentVideoUrl = $hasCurrentVideo ? fmads_upload_url_for($oldVideo) : '';
 $formDuration = $oldType === 'video' ? $oldDuration : 0;
+$aSelectedCountries = $targetCountries === '' ? array() : explode(',', $targetCountries);
+$aSelectedRegions = $targetRegions === '' ? array() : explode(',', $targetRegions);
 
 $pageTitle  = 'Edit ad: ' . (string)$ad['name'];
 $activePage = 'ads.php';
@@ -267,6 +280,25 @@ fmads_page_start();
         <input id="destination_url" type="url" name="destination_url" maxlength="2048"
                placeholder="https://example.com/" required
                value="<?= fmads_h($destinationUrl) ?>">
+
+        <fieldset>
+            <legend>Location targeting (optional)</legend>
+            <label for="target_countries">Target countries</label>
+            <select id="target_countries" name="target_countries[]" multiple size="8">
+                <?php foreach ($countries as $sCode => $sName): ?>
+                    <option value="<?= fmads_h($sCode) ?>"<?= in_array($sCode, $aSelectedCountries, true) ? ' selected' : '' ?>><?= fmads_h($sName . ' (' . $sCode . ')') ?></option>
+                <?php endforeach; ?>
+            </select>
+            <p class="note">Select one or more countries. Leave this list empty to show the ad in all countries.</p>
+
+            <label for="target_regions">Target regions (optional)</label>
+            <select id="target_regions" name="target_regions[]" multiple size="8">
+                <?php foreach ($regions as $sKey => $sLabel): ?>
+                    <option value="<?= fmads_h($sKey) ?>"<?= in_array($sKey, $aSelectedRegions, true) ? ' selected' : '' ?>><?= fmads_h($sLabel) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <p class="note">Select US states or Canadian provinces. Countries and regions are added together: the ad shows when the visitor matches a selected country or region. Leave both lists empty to show the ad everywhere.</p>
+        </fieldset>
 
         <div id="fm-type-image"<?= $adType === 'video' ? ' style="display:none"' : '' ?>>
             <label for="image"><?= $hasCurrentImage && $oldType === 'image' ? 'Replace the image (optional)' : 'Image (JPEG, PNG, GIF, or WebP; maximum 2 MB)' ?></label>

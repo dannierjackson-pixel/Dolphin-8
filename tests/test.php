@@ -256,6 +256,44 @@ check('membership install SQL adds Brand Pro prices',
     $membershipSql !== '' &&
     strpos($membershipSql, 'SELECT `ID`, 30, 4.99 FROM `sys_acl_levels`') !== false &&
     strpos($membershipSql, 'SELECT `ID`, 365, 49.99 FROM `sys_acl_levels`') !== false, $err);
+check('membership install SQL adds the Brand Pro profile block',
+    $membershipSql !== '' &&
+    strpos($membershipSql, "'Brand Pro badge', '_membership_bcaption_brand_pro', 3, 0, 'PHP'") !== false &&
+    strpos($membershipSql, "''brand_pro_block''") !== false &&
+    strpos($membershipSql, "'Membership status', '_membership_bcaption_profile_status', 2, 0, 'PHP'") !== false, $err);
+
+$err = '';
+$mbpTemplateSrc = readSource($root . '/modules/boonex/membership/classes/BxMbpTemplate.php', $err);
+$mbpModuleSrc = readSource($root . '/modules/boonex/membership/classes/BxMbpModule.php', $err);
+check('Brand Pro levels use the Brands-Pro.png thumbnail',
+    $mbpTemplateSrc !== '' &&
+    strpos($mbpTemplateSrc, "templates/dolphin-8/images/Brands-Pro.png") !== false &&
+    strpos($mbpTemplateSrc, 'function _getLevelIconUrl(') !== false &&
+    strpos($mbpTemplateSrc, 'function displayBrandProBlock(') !== false &&
+    $mbpModuleSrc !== '' &&
+    strpos($mbpModuleSrc, 'function serviceBrandProBlock(') !== false &&
+    strpos($mbpModuleSrc, "is_brand_account(\$iProfileId)") !== false, $err);
+check('Brand Pro thumbnail image exists in the dolphin-8 template',
+    is_file($root . '/templates/dolphin-8/images/Brands-Pro.png'));
+check('Brand Pro page block template exists',
+    is_file($root . '/modules/boonex/membership/templates/base/brand_pro_block.html'));
+$err = '';
+$mbpEnLang = readSource($root . '/modules/boonex/membership/install/langs/en.php', $err);
+$mbpRuLang = readSource($root . '/modules/boonex/membership/install/langs/ru.php', $err);
+check('Brand Pro page block has a language key',
+    $mbpEnLang !== '' && strpos($mbpEnLang, "'_membership_bcaption_brand_pro' => 'Brand Pro'") !== false &&
+    $mbpRuLang !== '' && strpos($mbpRuLang, "'_membership_bcaption_brand_pro' => 'Brand Pro'") !== false, $err);
+
+$err = '';
+$layoutSql = readSource($root . '/sql/update_v8_page_layout.sql', $err);
+check('page layout update SQL sets Homepage and Profile defaults and removes BoonEx News',
+    $layoutSql !== '' &&
+    strpos($layoutSql, "DELETE FROM `sys_page_compose` WHERE `Page` = 'index' AND `Caption` = '_BoonEx News'") !== false &&
+    strpos($layoutSql, "`Caption` = '_membership_bcaption_brand_pro'") !== false &&
+    strpos($layoutSql, "`Desc` = 'Home Timeline: Post'") !== false &&
+    strpos($layoutSql, "`Desc` = 'Profile Timeline: Post'") !== false &&
+    strpos($layoutSql, "`Func` = 'PFBlock' AND `Content` = '21'") !== false &&
+    strpos($layoutSql, "`Func` = 'Cover'") !== false, $err);
 check('installer syncs Brand Pro permissions after a module install',
     strpos($installerSrc, 'function _syncBrandProPermissions()') !== false &&
     strpos($installerSrc, '$this->_syncBrandProPermissions();') !== false &&
@@ -283,6 +321,12 @@ if (is_file($root . '/install/sql/v74.sql')) {
         $freshInstallSql !== '' &&
         strpos($freshInstallSql, 'SELECT `ID`, 30, 4.99 FROM `sys_acl_levels`') !== false &&
         strpos($freshInstallSql, 'SELECT `ID`, 365, 49.99 FROM `sys_acl_levels`') !== false, $err);
+    check('fresh install SQL has the Brand Pro profile layout without BoonEx News',
+        $freshInstallSql !== '' &&
+        strpos($freshInstallSql, "'_BoonEx News'") === false &&
+        strpos($freshInstallSql, "('profile', '1200px', 'Profile cover', '_sys_bcpt_profile_cover', 1, 0, 'Cover'") !== false &&
+        strpos($freshInstallSql, "('profile', '1200px', 'Profile description block', '_Description', 2, 1, 'Description'") !== false &&
+        strpos($freshInstallSql, "('profile', '1200px', 'Profile actions', '_Actions', 3, 2, 'ActionsMenu'") !== false, $err);
 } else {
     skip('fresh install SQL Brand Pro checks', 'install folder was removed from this site');
 }
@@ -518,10 +562,15 @@ check('member login error key is set in script', strpos($loginJs, '_MEMBER_LOGIN
 // 5. Run: php tests/test.php --url=http://localhost/dolph8/
 $err = '';
 $modulesPage = readSource($root . '/administration/templates/base/page_7.html', $err);
-check('Modules page has the install note in smaller text',
+$adminSubHeader = readSource($root . '/administration/templates/base/_sub_header.html', $err);
+$adminTemplateSrc = readSource($root . '/inc/classes/BxDolTemplateAdmin.php', $err);
+$adminModulesSrc = readSource($root . '/administration/modules.php', $err);
+check('Modules install note is inside the page header bar',
     $modulesPage !== '' &&
-    strpos($modulesPage, 'Installing multiple modules at once does not always work in which case, add one at a time. And Recompile Languages to refresh the list of installed modules.') !== false &&
-    strpos($modulesPage, 'font-size:12px') !== false, $err);
+    strpos($modulesPage, 'Installing multiple modules at once does not always work') === false &&
+    $adminSubHeader !== '' && strpos($adminSubHeader, '__page_header__') !== false && strpos($adminSubHeader, '__page_header_note__') !== false &&
+    $adminTemplateSrc !== '' && strpos($adminTemplateSrc, "case 'page_header_note':") !== false &&
+    $adminModulesSrc !== '' && strpos($adminModulesSrc, "'header_note' => 'Installing multiple modules at once does not always work in which case, add one at a time. And Recompile Languages to refresh the list of installed modules.'") !== false, $err);
 
 $err = '';
 $moderationSrc = readSource($root . '/inc/moderation.inc.php', $err);
@@ -699,6 +748,11 @@ check('Traffic Stats page has 1-4 week, month, year, location, export and cleanu
     strpos($trafficPageSrc, 'trafficChart') !== false, $err);
 
 $err = '';
+check('Traffic Stats page content has a small margin inside the white box',
+    $trafficPageSrc !== '' &&
+    strpos($trafficPageSrc, 'padding:5px 8px;height:auto;overflow:visible;') !== false, $err);
+
+$err = '';
 check('Traffic Stats page has a local GeoIP database location source option',
     $trafficPageSrc !== '' &&
     strpos($trafficPageSrc, "['traffic_action'] === 'geo_settings'") !== false &&
@@ -716,6 +770,47 @@ check('traffic update SQL creates tables and renames the empty Builders row',
     strpos($trafficSql, "SET `name` = 'traffic_stats'") !== false &&
     strpos($trafficSql, "`title` = '_adm_mmi_builders'") !== false &&
     strpos($trafficSql, "'_adm_mmi_traffic_stats'") !== false, $err);
+
+// ---------------------------------------------------------------------------
+// FM Ad Server geo-targeting and local GeoIP option.
+// ---------------------------------------------------------------------------
+
+$err = '';
+$fmadsLib = readSource($root . '/modules/boonex/fmadserver/classes/BxFmadserverLib.php', $err);
+$fmadsModule = readSource($root . '/modules/boonex/fmadserver/classes/BxFmadserverModule.php', $err);
+$fmadsTemplate = readSource($root . '/modules/boonex/fmadserver/classes/BxFmadserverTemplate.php', $err);
+$fmadsServe = readSource($root . '/modules/boonex/fmadserver/classes/pages/serve-ad.php', $err);
+$fmadsCreate = readSource($root . '/modules/boonex/fmadserver/classes/pages/create-ad.php', $err);
+$fmadsEdit = readSource($root . '/modules/boonex/fmadserver/classes/pages/edit-ad.php', $err);
+$fmadsGeoSql = readSource($root . '/sql/fmadserver/update_v8_fmadserver_geo_targeting.sql', $err);
+check('FM Ad Server geo targeting has local and traffic location sources',
+    $fmadsLib !== '' &&
+    strpos($fmadsLib, 'function fmads_geo_local_validate(') !== false &&
+    strpos($fmadsLib, 'function fmads_local_geo_lookup(') !== false &&
+    strpos($fmadsLib, 'function fmads_visitor_geo(') !== false &&
+    strpos($fmadsLib, 'function fmads_ad_matches_geo(') !== false &&
+    strpos($fmadsLib, "\$sSource === 'local'") !== false &&
+    strpos($fmadsLib, 'BxTrafficGeoIpReader') !== false, $err);
+check('FM Ad Server admin form saves the GeoIP source and file',
+    $fmadsModule !== '' && strpos($fmadsModule, "fmads_setting_set(\$pdo, 'geo_source'") !== false &&
+    strpos($fmadsModule, "fmads_setting_set(\$pdo, 'geo_file'") !== false &&
+    $fmadsTemplate !== '' && strpos($fmadsTemplate, 'name="geo_source"') !== false &&
+    strpos($fmadsTemplate, 'name="geo_file"') !== false, $err);
+check('FM Ad Server ad forms and serve page use country and region targeting',
+    $fmadsServe !== '' && strpos($fmadsServe, 'a.target_countries, a.target_regions') !== false &&
+    strpos($fmadsServe, 'fmads_ad_matches_geo(') !== false &&
+    $fmadsCreate !== '' && strpos($fmadsCreate, 'name="target_countries[]"') !== false &&
+    strpos($fmadsCreate, 'name="target_regions[]"') !== false &&
+    $fmadsEdit !== '' && strpos($fmadsEdit, 'name="target_countries[]"') !== false &&
+    strpos($fmadsEdit, 'name="target_regions[]"') !== false, $err);
+check('FM Ad Server geo update SQL is portable and keeps existing data',
+    $fmadsGeoSql !== '' &&
+    strpos($fmadsGeoSql, 'target_countries') !== false &&
+    strpos($fmadsGeoSql, 'target_regions') !== false &&
+    strpos($fmadsGeoSql, "'geo_source', 'traffic'") !== false &&
+    strpos($fmadsGeoSql, "'geo_file', ''") !== false &&
+    strpos($fmadsGeoSql, 'information_schema') !== false &&
+    strpos($fmadsGeoSql, 'PREPARE stmt') !== false, $err);
 
 // ---------------------------------------------------------------------------
 // 3. Installed site checks.
@@ -817,6 +912,25 @@ if ($pdo instanceof PDO) {
 
     $trafficLangCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_localization_keys` WHERE `Key` = '_adm_mmi_traffic_stats'")->fetchColumn();
     check('language key stored for Traffic Stats menu item', $trafficLangCount === 1, "found $trafficLangCount");
+
+    $brandProBlockCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_page_compose` WHERE `Page` = 'profile' AND `Caption` = '_membership_bcaption_brand_pro' AND `Func` = 'PHP' AND `Column` = 3 AND `Order` = 0")->fetchColumn();
+    check('profile page has the Brand Pro block in the right column', $brandProBlockCount === 1, "found $brandProBlockCount");
+
+    $brandProKeyCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_localization_keys` WHERE `Key` = '_membership_bcaption_brand_pro'")->fetchColumn();
+    check('language key stored for the Brand Pro page block', $brandProKeyCount === 1, "found $brandProKeyCount");
+
+    $boonexNewsCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_page_compose` WHERE `Page` = 'index' AND `Caption` = '_BoonEx News'")->fetchColumn();
+    check('BoonEx News block is removed from the Homepage', $boonexNewsCount === 0, "found $boonexNewsCount");
+
+    $adsGeoTable = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'bx_fmadserver_ads'")->fetchColumn();
+    if ($adsGeoTable > 0) {
+        $adsGeoColumns = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'bx_fmadserver_ads' AND column_name IN ('target_countries','target_regions')")->fetchColumn();
+        check('FM Ad Server ads table has geo target columns', $adsGeoColumns === 2, "found $adsGeoColumns of 2");
+        $adsGeoSettings = (int)$pdo->query("SELECT COUNT(*) FROM `bx_fmadserver_settings` WHERE `setting_key` IN ('geo_source','geo_file')")->fetchColumn();
+        check('FM Ad Server geo settings exist', $adsGeoSettings === 2, "found $adsGeoSettings of 2");
+    } else {
+        skip('FM Ad Server geo database checks', 'bx_fmadserver_ads table not found');
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -857,6 +971,7 @@ if ($baseUrl === '') {
     $res = httpGet($baseUrl . '/firewall/install.php');
     check('HTTP /firewall/install.php is blocked or missing',
         in_array($res['status'], array(403, 404), true), 'status ' . $res['status']);
+
 }
 
 echo "\nResult: $passed passed, $failed failed, $skipped skipped\n";

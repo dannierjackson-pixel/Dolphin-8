@@ -17,7 +17,7 @@ DELETE FROM `sys_menu_admin` WHERE `name`=@sModuleName;
 
 -- pages and blocks
 DELETE FROM `sys_page_compose_pages` WHERE `Name` IN ('bx_mbp_my_membership', 'bx_mbp_join');
-DELETE FROM `sys_page_compose` WHERE `Page` IN ('bx_mbp_my_membership', 'bx_mbp_join') OR (`Page` = 'profile' AND `Caption` = '_membership_bcaption_profile_status');
+DELETE FROM `sys_page_compose` WHERE `Page` IN ('bx_mbp_my_membership', 'bx_mbp_join') OR (`Page` = 'profile' AND `Caption` IN ('_membership_bcaption_profile_status', '_membership_bcaption_brand_pro'));
 
 
 -- Brand Pro renewal reminders

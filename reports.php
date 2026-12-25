@@ -50,11 +50,11 @@ if ($sMsg !== '')
     $sHtml .= $sMsg;
 
 $sHtml .= '<div class="bx-def-bc-margin bx-def-padding bx-def-border bx-def-round-corners" style="background:#fff;">'
-    . '<div style="margin-bottom:10px;"><b>Report pages:</b> '
-    . '<a class="bx-btn bx-btn-small' . ($sKind === '' ? ' bx-btn-primary' : '') . '" href="reports.php">All reports</a> ';
+    . '<div style="margin-bottom:10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;"><b>Report pages:</b> '
+    . '<a class="bx-btn bx-btn-small' . ($sKind === '' ? ' bx-btn-primary' : '') . '" href="reports.php">All reports</a>';
 foreach ($aTypes as $sKey => $sLabel) {
     $sHtml .= '<a class="bx-btn bx-btn-small' . ($sKind === $sKey ? ' bx-btn-primary' : '') . '" href="reports.php?kind='
-        . rawurlencode($sKey) . '">' . bx_mod_esc($sLabel) . '</a> ';
+        . rawurlencode($sKey) . '">' . bx_mod_esc($sLabel) . '</a>';
 }
 $sHtml .= '</div>';
 
@@ -136,8 +136,8 @@ if (empty($aReports)) {
                 $sHtml .= '</select></label> '
                     . '<label>or <input type="number" name="custom_days" min="1" max="3650" placeholder="other days" style="width:95px;" /></label> '
                     . '<input type="text" name="reason" placeholder="Reason (optional)" style="width:240px;max-width:100%;" /> '
-                    . '<label><input type="checkbox" name="send_email" value="1" checked="checked" /> Send email</label> '
-                    . '<button type="submit" class="bx-btn bx-btn-small">Suspend and email</button>'
+                    . '<label><input type="checkbox" name="send_email" value="1" checked="checked" /> Send email</label>'
+                    . '<div style="margin-top:8px;"><button type="submit" class="bx-btn bx-btn-small">Suspend and email</button></div>'
                     . '</form>';
             }
         }

@@ -53,9 +53,15 @@ FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'bx_mbp_my_membership' AND `Func` = 'Available');
 
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`)
-SELECT 'profile', '1200px', 'Membership status', '_membership_bcaption_profile_status', 3, 0, 'PHP', 'return BxDolService::call(''membership'', ''profile_block'', array($this->oProfileGen->_iProfileID));', 1, 25.1, 'non,memb', 0
+SELECT 'profile', '1200px', 'Membership status', '_membership_bcaption_profile_status', 2, 0, 'PHP', 'return BxDolService::call(''membership'', ''profile_block'', array($this->oProfileGen->_iProfileID));', 1, 71.9, 'non,memb', 0
 FROM DUAL
 WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'profile' AND `Caption` = '_membership_bcaption_profile_status');
+
+INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`)
+SELECT 'profile', '1200px', 'Brand Pro badge', '_membership_bcaption_brand_pro', 3, 0, 'PHP', 'return BxDolService::call(''membership'', ''brand_pro_block'', array($this->oProfileGen->_iProfileID));', 11, 28.1, 'non,memb', 0
+FROM DUAL
+WHERE NOT EXISTS (SELECT 1 FROM `sys_page_compose` WHERE `Page` = 'profile' AND (`Caption` = '_membership_bcaption_brand_pro' OR (`Caption` = 'Brand Pro' AND `Func` = 'Echo')));
+
 
 
 -- Brand Pro renewal reminders

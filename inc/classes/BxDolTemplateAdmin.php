@@ -69,6 +69,13 @@ class BxDolTemplateAdmin extends BxDolTemplate
 
                 $sRet = process_line_output($sRet);
                 break;
+            case 'page_header_note':
+                if(!empty($GLOBALS['_page']['header_note'])) {
+                    $sNote = process_line_output($GLOBALS['_page']['header_note']);
+                    if($sNote !== '')
+                        $sRet = '<div class="adm-page-header-note">' . $sNote . '</div>';
+                }
+                break;
             case 'page_header_text':
                 if(!empty($GLOBALS[$this->_sPrefix . 'PageMainBoxTitle']))
                     $sRet = process_line_output($GLOBALS[$this->_sPrefix . 'PageMainBoxTitle']);

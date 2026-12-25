@@ -191,6 +191,15 @@ div.adm-page-header {
 	font-weight: bold;
 	font-size: 30px;
 }
+div.adm-page-header div.adm-page-header-note {
+    margin-top: 6px;
+
+    text-transform: none;
+    font-size: 12px;
+    font-weight: normal;
+    line-height: 1.45;
+    color: #555555;
+}
 div.adm-page-content {
 	margin: 0px 0px 0px 20px;
 }

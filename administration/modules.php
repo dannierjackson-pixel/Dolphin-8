@@ -88,7 +88,8 @@ $_page = array(
     'name_index' => $iNameIndex,
     'css_name' => array('forms_adv.css', 'modules.css'),
     'js_name' => array('modules.js'),
-    'header' => _t('_adm_page_cpt_manage_modules')
+    'header' => _t('_adm_page_cpt_manage_modules'),
+    'header_note' => 'Installing multiple modules at once does not always work in which case, add one at a time. And Recompile Languages to refresh the list of installed modules.'
 );
 $_page_cont[$iNameIndex] = array(
     'page_code_results' => !empty($sResult) ? DesignBoxAdmin(_t('_adm_box_cpt_operation_results'), $sResult, '', '', 11) : '',

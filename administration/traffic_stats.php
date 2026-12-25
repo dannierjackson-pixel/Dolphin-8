@@ -482,6 +482,7 @@ $_page = array(
     'js_name' => array(),
     'header' => 'Traffic Stats',
 );
+$sHtml = '<div style="margin:5px;padding:5px 8px;height:auto;overflow:visible;box-sizing:border-box;">' . $sHtml . '</div>';
 $_page_cont[$iNameIndex]['page_main_code'] = DesignBoxAdmin('Traffic Stats', $sHtml);
 
 PageCodeAdmin();

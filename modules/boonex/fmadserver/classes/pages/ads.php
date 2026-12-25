@@ -154,7 +154,7 @@ fmads_page_start();
         <button type="submit">Search</button>
 
         <?php if ($q !== '' || $status !== ''): ?>
-            <a class="note" href="<?= fmads_h(fmads_url('ads', $ownerFilter > 0 ? array('user' => $ownerFilter) : array())) ?>">Clear</a>
+            <div style="flex-basis:100%;margin-top:6px;"><a class="note" href="<?= fmads_h(fmads_url('ads', $ownerFilter > 0 ? array('user' => $ownerFilter) : array())) ?>">Clear search</a></div>
         <?php endif; ?>
     </form>
 

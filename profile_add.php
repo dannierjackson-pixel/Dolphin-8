@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     $aRes = bx_mod_create_extra_profile($iMemberId, $_POST);
     if (!empty($aRes['ok'])) {
         $sMsg = MsgBox('The new profile was created. It has the same Admin or Moderator status as this profile.')
-            . '<div style="margin:8px 0;"><a class="bx-btn" href="' . bx_mod_esc(getProfileLink($aRes['id'])) . '">Open new profile</a> '
+            . '<div style="margin:8px 0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;"><a class="bx-btn" href="' . bx_mod_esc(getProfileLink($aRes['id'])) . '">Open new profile</a>'
             . '<a class="bx-btn bx-btn-small" href="' . bx_mod_esc(BX_DOL_URL_ROOT . 'member.php') . '">Back to My Account</a></div>';
     } else {
         $sError = isset($aRes['error']) ? $aRes['error'] : 'The profile could not be created.';
@@ -72,9 +72,10 @@ if ($sMsg === '') {
         . '<div style="margin-bottom:8px;"><label><b>Date of birth:</b><br /><input type="date" name="dob" value="1990-01-01" /></label></div>'
         . '<div style="margin-bottom:8px;"><label><b>City:</b><br /><input type="text" name="city" style="width:100%;" /></label></div>'
         . '<div style="margin-bottom:8px;"><label><b>Description:</b><br /><textarea name="description" rows="4" style="width:100%;"></textarea></label></div>'
-        . '<button type="submit" class="bx-btn">Create profile</button> '
+        . '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">'
+        . '<button type="submit" class="bx-btn">Create profile</button>'
         . '<a class="bx-btn bx-btn-small" href="' . bx_mod_esc(BX_DOL_URL_ROOT . 'member.php') . '">Cancel</a>'
-        . '</form></div>';
+        . '</div></form></div>';
 }
 
 $_page_cont[81]['page_main_code'] = $sHtml;

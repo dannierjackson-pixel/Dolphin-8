@@ -32,7 +32,8 @@ $today     = date('Y-m-d');
 
 $stmt = $pdo->prepare(
     "SELECT a.id, a.owner_user_id, a.ad_type, a.image_path, a.video_path,
-            a.duration_seconds, a.alt_text, u.email AS owner_email,
+            a.duration_seconds, a.alt_text, a.target_countries, a.target_regions,
+            u.email AS owner_email,
             u.profile_id AS owner_profile_id,
             a.daily_budget_cents, a.total_budget_cents,
             (SELECT COUNT(*) FROM `bx_fmadserver_ad_events` AS e
@@ -53,6 +54,16 @@ $stmt = $pdo->prepare(
 $stmt->execute(array('zone' => $zone, 'today' => $today, 'today2' => $today));
 $rows = $stmt->fetchAll();
 
+// Resolve the visitor location once, and only when an ad has location targets.
+$bNeedsGeo = false;
+foreach ($rows as $row) {
+    if (trim((string)($row['target_countries'] ?? '')) !== '' || trim((string)($row['target_regions'] ?? '')) !== '') {
+        $bNeedsGeo = true;
+        break;
+    }
+}
+$aVisitorGeo = $bNeedsGeo ? fmads_visitor_geo($pdo) : fmads_geo_empty();
+
 $eligible = array();
 foreach ($rows as $row) {
     $adType = (string)($row['ad_type'] ?? 'image');
@@ -63,6 +74,10 @@ foreach ($rows as $row) {
         if ($adType !== 'image' || (string)$row['image_path'] === '')
             continue;
     }
+
+    // Skip geo-targeted ads that do not match this visitor.
+    if (!fmads_ad_matches_geo((string)($row['target_countries'] ?? ''), (string)($row['target_regions'] ?? ''), $aVisitorGeo))
+        continue;
 
     $ownerUser = array(
         'id' => (int)$row['owner_user_id'],

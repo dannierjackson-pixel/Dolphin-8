@@ -79,6 +79,16 @@ div.mbp-level-description {
     padding: 10px 0px 0px 0px;
 }
 
+/*--- Brand Pro page block ---*/
+div.mbp-brand-pro-block {
+    text-align: center;
+}
+div.mbp-brand-pro-block img {
+    display: inline-block;
+    max-width: 100%;
+    height: auto;
+}
+
 /*--- Profile status block ---*/
 div.mbp-profile-status {
     text-align: center;

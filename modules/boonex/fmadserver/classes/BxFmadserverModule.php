@@ -177,10 +177,21 @@ class BxFmadserverModule extends BxDolModule
         $sFormName = $adminRow ? (string)$adminRow['display_name'] : '';
         $sFormEmail = $adminRow ? (string)$adminRow['email'] : '';
 
+        $sGeoSource = fmads_setting_get($pdo, 'geo_source', 'traffic') === 'local' ? 'local' : 'traffic';
+        $sGeoFile = fmads_setting_get($pdo, 'geo_file', '');
+
         if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $sFormName = trim((string)($_POST['admin_name'] ?? ''));
             $sFormEmail = strtolower(trim((string)($_POST['admin_email'] ?? '')));
             $sPassword = (string)($_POST['admin_password'] ?? '');
+
+            $sPostGeoSource = (($_POST['geo_source'] ?? 'traffic') === 'local') ? 'local' : 'traffic';
+            $sPostGeoFile = trim((string)($_POST['geo_file'] ?? ''));
+            $sGeoSource = $sPostGeoSource;
+            $sGeoFile = $sPostGeoFile;
+            $aGeoCheck = $sPostGeoSource === 'local'
+                ? fmads_geo_local_validate($sPostGeoFile)
+                : array('ok' => true, 'error' => '');
 
             if (!fmads_verify_csrf($_POST['csrf'] ?? null)) {
                 $sError = _t('_bx_fmadserver_admin_err_csrf');
@@ -192,6 +203,8 @@ class BxFmadserverModule extends BxDolModule
                 $sError = _t('_bx_fmadserver_admin_err_password');
             } elseif (!$adminRow && $sPassword === '') {
                 $sError = _t('_bx_fmadserver_admin_err_password');
+            } elseif ($sPostGeoSource === 'local' && empty($aGeoCheck['ok'])) {
+                $sError = _t('_bx_fmadserver_geo_err_file', (string)($aGeoCheck['error'] ?? ''));
             } else {
                 try {
                     $checkId = $adminRow ? (int)$adminRow['id'] : 0;
@@ -249,6 +262,8 @@ class BxFmadserverModule extends BxDolModule
                         }
 
                         fmads_setting_set($pdo, 'articles_iframe_enabled', !empty($_POST['articles_iframe_enabled']) ? '1' : '0');
+                        fmads_setting_set($pdo, 'geo_source', $sPostGeoSource);
+                        fmads_setting_set($pdo, 'geo_file', $sPostGeoFile);
 
                         header('Location: ' . fmads_url('administration', array('saved' => 1)));
                         exit;
@@ -272,6 +287,9 @@ class BxFmadserverModule extends BxDolModule
             'stripe_webhook_set' => fmads_stripe_webhook_secret($pdo) !== '',
             'articles_iframe_enabled' => fmads_articles_iframe_enabled($pdo),
             'webhook_url' => fmads_url('stripeWebhook'),
+            'geo_source' => $sGeoSource,
+            'geo_file' => $sGeoFile,
+            'geo_status' => fmads_geo_admin_status($pdo, $sGeoSource, $sGeoFile),
         );
 
         $this->_oTemplate->showAdminPage(

@@ -323,17 +323,25 @@
     div.cmt-post-reply-text {
         margin-bottom: 10px;
     }
-    /*--- The "Add Photo" button stands to the right of the Post button. ---*/
-    div.cmt-post-reply-post .cmt-image-add {
-        display: inline-block;
+    /*--- The Post and "Add Photo" buttons sit inline in one row with a gap. ---*/
+    div.cmt-post-reply-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px;
+    }
+    div.cmt-post-reply-actions .cmt-image-add {
+        display: inline-flex;
+        align-items: center;
         float: none;
         width: auto;
-        margin-left: 10px;
+        margin-left: 0;
         cursor: pointer;
     }
-    /*--- The address of the chosen picture. ---*/
+    /*--- The address of the chosen picture shows beneath the buttons. ---*/
     span.cmt-image-name {
-        margin-left: 8px;
+        display: block;
+        margin: 8px 0 0 0;
         font-size: 11px;
         color: #888888;
         word-break: break-all;
@@ -342,7 +350,7 @@
         display: block;
         max-width: 160px;
         height: auto;
-        margin-top: 10px;
+        margin-top: 8px;
     }
     div.cmt-post-reply-video {
         margin-bottom: 10px;

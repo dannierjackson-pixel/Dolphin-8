@@ -535,8 +535,8 @@ function bx_mod_profile_staff_block($iProfileId)
     $s = '<div class="bx-mod-staff-box" style="margin:10px 0;padding:10px;border:1px solid #ddd;border-radius:6px;background:#fafafa;">';
     $sTargetStatus = bx_mod_profile_status($iProfileId);
     if ($sTargetStatus !== '') {
-        $s .= '<div class="bx-mod-staff-status" style="margin-bottom:6px;"><b>Staff status:</b> '
-            . '<span class="bx-staff-badge bx-btn bx-btn-small" style="display:inline-block;">' . bx_mod_esc($sTargetStatus) . '</span></div>';
+        $s .= '<div class="bx-mod-staff-status" style="margin-bottom:6px;"><b>Staff status:</b><br />'
+            . '<span class="bx-staff-badge bx-btn bx-btn-small" style="display:inline-block;margin-top:6px;">' . bx_mod_esc($sTargetStatus) . '</span></div>';
     }
 
     $aNotes = bx_mod_get_notes($iProfileId);

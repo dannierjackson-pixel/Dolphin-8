@@ -435,7 +435,7 @@ fmads_page_start();
                     <input type="hidden" name="csrf" value="<?= fmads_h(fmads_csrf_token()) ?>">
                     <input type="hidden" name="amount_cents" value="<?= (int)$autoReloadDefault ?>">
                     <button type="submit">Replace saved card</button>
-                    <span class="note">Uses the same top-up amount.</span>
+                    <span class="note" style="display:block;margin-top:6px;">Uses the same top-up amount.</span>
                 </form>
             <?php endif; ?>
         <?php else: ?>

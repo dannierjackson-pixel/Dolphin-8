@@ -12,6 +12,8 @@ $user = fmads_require_login($pdo);
 
 $allowedZones = fmads_zones();
 $imageZones = array_values(array_filter($allowedZones, function ($z) { return $z !== 'video'; }));
+$countries = fmads_countries();
+$regions = fmads_region_options();
 $pricing = fmads_pricing($pdo);
 $isBrandPro = fmads_is_brand_pro_user($pdo, $user);
 $brandProText = fmads_brand_pro_benefit_text($pricing, $isBrandPro);
@@ -25,6 +27,8 @@ $altText = '';
 $dailyBudgetText = '';
 $totalBudgetText = '';
 $expiresText = '';
+$targetCountries = '';
+$targetRegions = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $name = trim((string)($_POST['name'] ?? ''));
@@ -32,6 +36,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $zone = (string)($_POST['zone'] ?? '');
     $destinationUrl = trim((string)($_POST['destination_url'] ?? ''));
     $altText = trim((string)($_POST['alt_text'] ?? ''));
+    $targetCountries = fmads_normalize_target_list($_POST['target_countries'] ?? array(), $countries, 500);
+    $targetRegions = fmads_normalize_target_list($_POST['target_regions'] ?? array(), $regions, 1000);
     $dailyBudgetText = trim((string)($_POST['daily_budget'] ?? ''));
     $totalBudgetText = trim((string)($_POST['total_budget'] ?? ''));
     $expiresText = trim((string)($_POST['expires_at'] ?? ''));
@@ -73,10 +79,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         "INSERT INTO `bx_fmadserver_ads`
                             (owner_user_id, zone, name, ad_type, destination_url,
                              image_path, video_path, duration_seconds, alt_text,
+                             target_countries, target_regions,
                              daily_budget_cents, total_budget_cents, expires_at, status)
                          VALUES
                             (:owner_id, :zone, :name, 'video', :destination_url,
                              '', :video_path, :duration_seconds, :alt_text,
+                             :target_countries, :target_regions,
                              :daily_budget, :total_budget, :expires_at, 'pending')"
                     );
                     $stmt->execute(array(
@@ -87,6 +95,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         'video_path' => $dbVideoPath,
                         'duration_seconds' => (int)$duration,
                         'alt_text' => $altText,
+                        'target_countries' => $targetCountries,
+                        'target_regions' => $targetRegions,
                         'daily_budget' => $dailyBudgetCents,
                         'total_budget' => $totalBudgetCents,
                         'expires_at' => $expiresAt === '' ? null : $expiresAt,
@@ -110,10 +120,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     "INSERT INTO `bx_fmadserver_ads`
                         (owner_user_id, zone, name, ad_type, destination_url,
                          image_path, video_path, duration_seconds, alt_text,
+                         target_countries, target_regions,
                          daily_budget_cents, total_budget_cents, expires_at, status)
                      VALUES
                         (:owner_id, :zone, :name, 'image', :destination_url,
                          :image_path, '', 0, :alt_text,
+                         :target_countries, :target_regions,
                          :daily_budget, :total_budget, :expires_at, 'pending')"
                 );
                 $stmt->execute(array(
@@ -123,6 +135,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     'destination_url' => $destinationUrl,
                     'image_path' => $dbImagePath,
                     'alt_text' => $altText,
+                    'target_countries' => $targetCountries,
+                    'target_regions' => $targetRegions,
                     'daily_budget' => $dailyBudgetCents,
                     'total_budget' => $totalBudgetCents,
                     'expires_at' => $expiresAt === '' ? null : $expiresAt,
@@ -138,6 +152,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 }
+
+$aSelectedCountries = $targetCountries === '' ? array() : explode(',', $targetCountries);
+$aSelectedRegions = $targetRegions === '' ? array() : explode(',', $targetRegions);
 
 $pageTitle  = 'Create an ad';
 $activePage = 'create-ad.php';
@@ -187,6 +204,25 @@ fmads_page_start();
         <input id="destination_url" type="url" name="destination_url" maxlength="2048"
                placeholder="https://example.com/" required
                value="<?= fmads_h($destinationUrl) ?>">
+
+        <fieldset>
+            <legend>Location targeting (optional)</legend>
+            <label for="target_countries">Target countries</label>
+            <select id="target_countries" name="target_countries[]" multiple size="8">
+                <?php foreach ($countries as $sCode => $sName): ?>
+                    <option value="<?= fmads_h($sCode) ?>"<?= in_array($sCode, $aSelectedCountries, true) ? ' selected' : '' ?>><?= fmads_h($sName . ' (' . $sCode . ')') ?></option>
+                <?php endforeach; ?>
+            </select>
+            <p class="note">Select one or more countries. Leave this list empty to show the ad in all countries.</p>
+
+            <label for="target_regions">Target regions (optional)</label>
+            <select id="target_regions" name="target_regions[]" multiple size="8">
+                <?php foreach ($regions as $sKey => $sLabel): ?>
+                    <option value="<?= fmads_h($sKey) ?>"<?= in_array($sKey, $aSelectedRegions, true) ? ' selected' : '' ?>><?= fmads_h($sLabel) ?></option>
+                <?php endforeach; ?>
+            </select>
+            <p class="note">Select US states or Canadian provinces. Countries and regions are added together: the ad shows when the visitor matches a selected country or region. Leave both lists empty to show the ad everywhere.</p>
+        </fieldset>
 
         <label for="daily_budget">Daily budget in <?= fmads_h(ADS_CURRENCY) ?> (optional)</label>
         <input id="daily_budget" type="text" name="daily_budget" inputmode="decimal"

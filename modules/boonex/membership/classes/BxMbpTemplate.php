@@ -19,6 +19,18 @@ class BxMbpTemplate extends BxDolModuleTemplate
         parent::__construct($oConfig, $oDb);
     }
 
+    /**
+     * Icon URL for one membership level. Brand Pro uses the Dolphin 8
+     * Brands-Pro.png thumbnail from the template images folder.
+     */
+    function _getLevelIconUrl($aLevelInfo)
+    {
+        if (isset($aLevelInfo['mem_name']) && $aLevelInfo['mem_name'] === 'Brand Pro')
+            return BX_DOL_URL_ROOT . 'templates/dolphin-8/images/Brands-Pro.png';
+
+        return $this->_oConfig->getIconsUrl() . (isset($aLevelInfo['mem_icon']) ? $aLevelInfo['mem_icon'] : '');
+    }
+
     function displayCurrentLevel($aUserLevel)
     {
         $aLevelInfo = $this->_oDb->getMembershipsBy(array('type' => 'level_id', 'id' => $aUserLevel['ID']));
@@ -31,7 +43,7 @@ class BxMbpTemplate extends BxDolModuleTemplate
         $sContent = $this->parseHtmlByName('current.html', array(
             'id' => $aLevelInfo['mem_id'],
             'title' => $aLevelInfo['mem_name'],
-            'icon' =>  $this->_oConfig->getIconsUrl() . $aLevelInfo['mem_icon'],
+            'icon' =>  $this->_getLevelIconUrl($aLevelInfo),
             'description' => str_replace("\$", "&#36;", $aLevelInfo['mem_description']),
             'expires' => $sTxtExpiresIn
             )
@@ -49,9 +61,21 @@ class BxMbpTemplate extends BxDolModuleTemplate
         return $this->parseHtmlByName('profile_status.html', array(
             'id' => (int)$aLevelInfo['mem_id'],
             'title' => htmlspecialchars_adv($aLevelInfo['mem_name']),
-            'icon' => htmlspecialchars_adv($this->_oConfig->getIconsUrl() . $aLevelInfo['mem_icon']),
+            'icon' => htmlspecialchars_adv($this->_getLevelIconUrl($aLevelInfo)),
             'renew_url' => htmlspecialchars_adv($sRenewUrl),
             'renew_text' => _t('_membership_btn_renew_brand_pro'),
+        ));
+    }
+
+    /**
+     * Brand Pro page block content. Only shown on active Brand Pro profiles.
+     */
+    function displayBrandProBlock()
+    {
+        $this->addCss('levels.css');
+        return $this->parseHtmlByName('brand_pro_block.html', array(
+            'title' => htmlspecialchars_adv(_t('_membership_bcaption_brand_pro')),
+            'icon' => htmlspecialchars_adv($this->_getLevelIconUrl(array('mem_name' => 'Brand Pro', 'mem_icon' => ''))),
         ));
     }
 
@@ -72,7 +96,7 @@ class BxMbpTemplate extends BxDolModuleTemplate
 	                'url_root' => BX_DOL_URL_ROOT,
 	                'id' => $aValue['mem_id'],
 	                'title' => $aValue['mem_name'],
-	                'icon' =>  $this->_oConfig->getIconsUrl() . $aValue['mem_icon'],
+	                'icon' =>  $this->_getLevelIconUrl($aValue),
 	        		'bx_if:show_description' => array(
 	        			'condition' => strlen($aValue['mem_description']) > 0,
 	        			'content' => array(
@@ -126,7 +150,7 @@ class BxMbpTemplate extends BxDolModuleTemplate
 	        		'descriptor' => (int)$aLevel['mem_id'] == MEMBERSHIP_ID_STANDARD ? $this->_oConfig->getStandardDescriptor() : $oPayment->getCartItemDescriptor(0, $iModuleId, $aLevel['price_id'], 1),
 	        		'checked' => $iIndex == $iSelectedLevel ? 'checked="checked"' : '',
 	                'title' => $aLevel['mem_name'],
-	                'icon' =>  $this->_oConfig->getIconsUrl() . $aLevel['mem_icon'],
+	                'icon' =>  $this->_getLevelIconUrl($aLevel),
 	        		'bx_if:show_description' => array(
 	        			'condition' => strlen($aLevel['mem_description']) > 0,
 	        			'content' => array(

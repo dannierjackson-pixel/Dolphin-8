@@ -86,9 +86,10 @@ foreach ($aTypes as $sKey => $sLabel) {
     $sHtml .= '<option value="' . bx_mod_esc($sKey) . '">' . bx_mod_esc($sLabel) . '</option>';
 }
 $sHtml .= '</select></div>'
-    . '<button type="submit" class="bx-btn">Submit report</button> '
+    . '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">'
+    . '<button type="submit" class="bx-btn">Submit report</button>'
     . '<a class="bx-btn bx-btn-small" href="' . bx_mod_esc(BX_DOL_URL_ROOT . 'member.php') . '">Cancel</a>'
-    . '</form></div>';
+    . '</div></form></div>';
 
 $_page_cont[81]['page_main_code'] = $sHtml;
 PageCode();

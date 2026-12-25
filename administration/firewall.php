@@ -253,13 +253,13 @@ $sHtml .= '<table style="width:100%;border-collapse:collapse;margin-bottom:14px;
     . '</table>';
 
 if ($bInstalled) {
-    $sHtml .= '<div style="margin-bottom:12px;">'
-        . '<a class="bx-btn" href="' . bx_fw_esc($sRootUrl . 'firewall/') . '" target="_blank" rel="noopener">Open Firewall Console</a> '
-        . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="display:inline;">'
+    $sHtml .= '<div style="margin-bottom:8px;">'
+        . '<a class="bx-btn" href="' . bx_fw_esc($sRootUrl . 'firewall/') . '" target="_blank" rel="noopener">Open Firewall Console</a>'
+        . '</div>'
+        . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="margin-bottom:12px;">'
         . '<input type="hidden" name="fw_action" value="test" />'
         . '<button type="submit" class="bx-btn bx-btn-small">Test Firewall</button></form>'
-        . '</div>'
-        . '<p class="bx-def-font-small bx-def-font-grayed" style="margin-bottom:14px;">The firewall console uses the same nickname and password as this Admin profile. Use Sync Firewall Login after a password change.</p>';
+        . '<p class="bx-def-font-small bx-def-font-grayed" style="margin:8px 0 14px 0;">The firewall console uses the same nickname and password as this Admin profile. Use Sync Firewall Login after a password change.</p>';
 }
 
 if (!$bInstalled) {
@@ -287,7 +287,7 @@ $sHtml .= '</table>'
     . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="margin-bottom:14px;">'
     . '<input type="hidden" name="fw_action" value="harden_permissions" />'
     . '<button type="submit" class="bx-btn bx-btn-small">Restrict File Permissions</button></form>'
-    . '<p class="bx-def-font-small bx-def-font-grayed" style="margin-bottom:14px;">File permission check applies to Unix hosts. On Windows, permissions are controlled by the server account ACLs.</p>';
+    . '<p class="bx-def-font-small bx-def-font-grayed" style="margin:8px 0 14px 0;">File permission check applies to Unix hosts. On Windows, permissions are controlled by the server account ACLs.</p>';
 
 $sHtml .= '<h3 style="margin:18px 0 8px 0;">Administrator IP whitelist</h3>'
     . '<p style="margin-bottom:10px;">Whitelisted IP addresses bypass every firewall check. This keeps the Dashboard reachable. The Admin login page itself is allowed through the firewall so you can sign in again if your IP changes.</p>'
@@ -296,13 +296,13 @@ $sHtml .= '<h3 style="margin:18px 0 8px 0;">Administrator IP whitelist</h3>'
     . '<label for="admin_whitelist">Whitelisted IPs or CIDR ranges (one per line, IPv4 or IPv6)</label><br>'
     . '<textarea id="admin_whitelist" name="admin_whitelist" rows="5" style="width:100%;max-width:520px;margin:6px 0;" spellcheck="false" placeholder="127.0.0.1&#10;::1">' . bx_fw_esc(implode("\n", $aWhitelist)) . '</textarea><br>'
     . '<label style="display:block;margin-bottom:10px;"><input type="checkbox" name="confirm_remove_current" value="1" /> Confirm saving a whitelist that does not include my current IP (<code>' . bx_fw_esc($sCurrentIp) . '</code>). This can lock me out of the firewall-protected admin pages.</label>'
-    . '<button type="submit" class="bx-btn">Save Whitelist</button> '
+    . '<button type="submit" class="bx-btn" style="display:block;margin-bottom:8px;">Save Whitelist</button>'
     . '<button type="submit" name="add_current_ip" value="1" class="bx-btn bx-btn-small">Save and Add My Current IP (' . bx_fw_esc($sCurrentIp) . ')</button>'
     . '</form>'
     . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="margin:10px 0 14px 0;">'
     . '<input type="hidden" name="fw_action" value="whitelist_current" />'
     . '<button type="submit" class="bx-btn bx-btn-small">Whitelist My Current IP Now</button></form>'
-    . '<p class="bx-def-font-small bx-def-font-grayed">An empty whitelist is rejected. If you remove your current IP, tick the confirmation box first.</p>';
+    . '<p class="bx-def-font-small bx-def-font-grayed" style="margin-top:8px;">An empty whitelist is rejected. If you remove your current IP, tick the confirmation box first.</p>';
 
 $sHtml .= '<h3 style="margin:18px 0 8px 0;">Host loader configuration</h3>'
     . '<p style="margin-bottom:8px;">The firewall starts before PHP scripts through <code>auto_prepend_file</code>. Choose the loader that matches your host:</p>'
@@ -315,12 +315,12 @@ $sHtml .= '<h3 style="margin:18px 0 8px 0;">Host loader configuration</h3>'
     . '<table style="width:100%;border-collapse:collapse;margin-bottom:12px;"><tr>'
     . '<td style="vertical-align:top;padding:8px;border:1px solid #eee;width:50%;">'
     . '<strong>.htaccess loader</strong><br>Status: <strong>' . ($aLoader['htaccess'] ? 'Installed' : 'Not installed') . '</strong><br><br>'
-    . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="display:inline;"><input type="hidden" name="fw_action" value="install_htaccess" /><button type="submit" class="bx-btn bx-btn-small"' . ($bInstalled ? '' : ' disabled') . '>Install .htaccess Loader</button></form> '
-    . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="display:inline;"><input type="hidden" name="fw_action" value="remove_htaccess" /><button type="submit" class="bx-btn bx-btn-small">Remove .htaccess Loader</button></form>'
+    . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="display:block;margin-bottom:8px;"><input type="hidden" name="fw_action" value="install_htaccess" /><button type="submit" class="bx-btn bx-btn-small"' . ($bInstalled ? '' : ' disabled') . '>Install .htaccess Loader</button></form>'
+    . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="display:block;margin-bottom:0;"><input type="hidden" name="fw_action" value="remove_htaccess" /><button type="submit" class="bx-btn bx-btn-small">Remove .htaccess Loader</button></form>'
     . '</td><td style="vertical-align:top;padding:8px;border:1px solid #eee;">'
     . '<strong>.user.ini loader</strong><br>Status: <strong>' . ($aLoader['userini'] ? 'Installed' : 'Not installed') . '</strong><br><br>'
-    . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="display:inline;"><input type="hidden" name="fw_action" value="install_userini" /><button type="submit" class="bx-btn bx-btn-small"' . ($bInstalled ? '' : ' disabled') . '>Install .user.ini Loader</button></form> '
-    . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="display:inline;"><input type="hidden" name="fw_action" value="remove_userini" /><button type="submit" class="bx-btn bx-btn-small">Remove .user.ini Loader</button></form>'
+    . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="display:block;margin-bottom:8px;"><input type="hidden" name="fw_action" value="install_userini" /><button type="submit" class="bx-btn bx-btn-small"' . ($bInstalled ? '' : ' disabled') . '>Install .user.ini Loader</button></form>'
+    . '<form method="post" action="' . bx_fw_esc($sFormUrl) . '" style="display:block;margin-bottom:0;"><input type="hidden" name="fw_action" value="remove_userini" /><button type="submit" class="bx-btn bx-btn-small">Remove .user.ini Loader</button></form>'
     . '</td></tr></table>'
     . '<h4 style="margin:12px 0 6px 0;">Loader code that will be added</h4>'
     . '<pre style="background:#f6f6f6;padding:10px;border-radius:4px;overflow:auto;font-size:11px;">' . bx_fw_esc(firewall_htaccess_block()) . "\n\n" . bx_fw_esc(firewall_userini_block()) . '</pre>';

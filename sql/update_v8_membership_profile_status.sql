@@ -22,14 +22,14 @@ WHERE k.`Key` = '_membership_bcaption_profile_status'
     WHERE s.`IDKey` = k.`ID` AND s.`IDLanguage` = l.`ID`
   );
 
--- 2. Add the block to the profile page at the top of the right column.
+-- 2. Add the block to the profile main column.
 SET @iBlockExists = (SELECT COUNT(*) FROM `sys_page_compose` WHERE `Page` = 'profile' AND `Caption` = '_membership_bcaption_profile_status');
 
 UPDATE `sys_page_compose`
 SET `Order` = `Order` + 1
-WHERE `Page` = 'profile' AND `Column` = 3 AND @iBlockExists = 0;
+WHERE `Page` = 'profile' AND `Column` = 2 AND @iBlockExists = 0;
 
 INSERT INTO `sys_page_compose` (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `MinWidth`)
-SELECT 'profile', '1200px', 'Membership status', '_membership_bcaption_profile_status', 3, 0, 'PHP', 'return BxDolService::call(''membership'', ''profile_block'', array($this->oProfileGen->_iProfileID));', 1, 25.1, 'non,memb', 0
+SELECT 'profile', '1200px', 'Membership status', '_membership_bcaption_profile_status', 2, 0, 'PHP', 'return BxDolService::call(''membership'', ''profile_block'', array($this->oProfileGen->_iProfileID));', 1, 71.9, 'non,memb', 0
 FROM DUAL
 WHERE @iBlockExists = 0;

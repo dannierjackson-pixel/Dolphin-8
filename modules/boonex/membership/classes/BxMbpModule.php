@@ -338,6 +338,33 @@ class BxMbpModule extends BxDolModule
     {
         return $this->getProfileStatusBlock($iProfileId);
     }
+
+    /**
+     * Brand Pro page block. The image shows only on profiles with an active
+     * Brand Pro membership.
+     */
+    function getBrandProBlock($iProfileId)
+    {
+        $iProfileId = (int)$iProfileId;
+        if ($iProfileId <= 0)
+            return '';
+
+        if (function_exists('is_brand_account')) {
+            if (!is_brand_account($iProfileId))
+                return '';
+        } else {
+            $aUserLevel = getMemberMembershipInfo($iProfileId);
+            if (empty($aUserLevel['ID']) || $aUserLevel['Name'] != 'Brand Pro')
+                return '';
+        }
+
+        return $this->_oTemplate->displayBrandProBlock();
+    }
+
+    function serviceBrandProBlock($iProfileId)
+    {
+        return $this->getBrandProBlock($iProfileId);
+    }
 	/**
 	 * Integration with Payment module
 	 */

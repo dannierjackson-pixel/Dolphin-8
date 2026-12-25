@@ -72,6 +72,16 @@ $aLangContent = array(
     '_bx_fmadserver_articles_enable' => 'Enable the Articles iframe in blog posts',
     '_bx_fmadserver_articles_note' => 'You can turn this off at any time. Blog posts stop showing the Articles iframe when it is off.',
 
+    //--- Geo targeting (GeoIP)
+    '_bx_fmadserver_geo_section' => 'Geo targeting (GeoIP)',
+    '_bx_fmadserver_geo_desc' => 'Choose where visitor locations come from for geo-targeted ads. Advertisers can target countries and US states or Canadian provinces on each ad.',
+    '_bx_fmadserver_geo_source' => 'Location source',
+    '_bx_fmadserver_geo_source_traffic' => 'Use the Traffic Stats location source (recommended)',
+    '_bx_fmadserver_geo_source_local' => 'Local GeoIP database file (.mmdb)',
+    '_bx_fmadserver_geo_file' => 'GeoIP database file path',
+    '_bx_fmadserver_geo_file_desc' => 'Use a full server path, or a path relative to the site folder, for example cache/geodb/GeoLite2-City.mmdb. In local mode, if the file is missing or invalid, locations show as Unknown and geo-targeted ads are not served. No visitor IP is sent to another server. Cloudflare and server GeoIP headers are still used first when present.',
+    '_bx_fmadserver_geo_err_file' => 'The local GeoIP database file could not be used: {0}',
+
     //--- ad zone help
     '_bx_fmadserver_iframe_section' => 'Ad zone iframe',
     '_bx_fmadserver_iframe_desc' => 'Use this iframe to show ads in a zone. Change the zone value to main, mobile, articles or sidebar.',
