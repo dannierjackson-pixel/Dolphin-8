@@ -152,3 +152,6 @@ function setParam($sParamName, $sParamValue)
 {
     return $GLOBALS['MySQL']->setParam($sParamName, $sParamValue);
 }
+
+require_once(BX_DIRECTORY_PATH_INC . 'traffic.inc.php');
+bx_traffic_track_request();

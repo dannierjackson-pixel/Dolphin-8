@@ -108,6 +108,8 @@ foreach (array('honeypot.php', 'dolphin8-loader.php', 'administration/firewall.p
     'inc/firewall.inc.php', 'inc/path_honeypot.php', 'firewall/firewall.php', 'firewall/dolphin8-loader.php',
     'firewall/license.txt', 'firewall/NOTICE.txt', 'logs/.htaccess', 'sql/update_v8_firewall.sql') as $file)
     check("file exists: $file", is_file($root . '/' . $file));
+foreach (array('inc/traffic.inc.php', 'administration/traffic_stats.php', 'plugins/chart4.min.js', 'sql/update_v8_traffic.sql') as $file)
+    check("file exists: $file", is_file($root . '/' . $file));
 check('folder exists: firewall', is_dir($root . '/firewall'));
 
 // SQL update files for existing sites live in sql/, not in the site root.
@@ -120,6 +122,7 @@ check('no SQL update files in the site root', empty($rootSqlFiles),
 check('SQL update folder has update files', count((array)glob($root . '/sql/*.sql')) > 0);
 check('moderation update SQL exists: sql/update_v8_moderation.sql', is_file($root . '/sql/update_v8_moderation.sql'));
 check('firewall update SQL exists: sql/update_v8_firewall.sql', is_file($root . '/sql/update_v8_firewall.sql'));
+check('traffic update SQL exists: sql/update_v8_traffic.sql', is_file($root . '/sql/update_v8_traffic.sql'));
 
 // ---------------------------------------------------------------------------
 // 2. Install page text and fresh install SQL.
@@ -641,9 +644,56 @@ if (is_file($root . '/install/sql/v74.sql')) {
         $freshInstallSql !== '' &&
         strpos($freshInstallSql, "'firewall', '_adm_mmi_firewall'") !== false &&
         strpos($freshInstallSql, "'honeypot', '_adm_mmi_honeypot'") !== false, $err);
+    check('fresh install SQL includes Traffic Stats tables and menu item',
+        $freshInstallSql !== '' &&
+        strpos($freshInstallSql, 'CREATE TABLE IF NOT EXISTS `sys_traffic_visits`') !== false &&
+        strpos($freshInstallSql, 'sys_traffic_geo_cache') !== false &&
+        strpos($freshInstallSql, "'traffic_stats', '_adm_mmi_traffic_stats'") !== false, $err);
 } else {
     skip('fresh install SQL firewall checks', 'install folder was removed from this site');
 }
+
+$err = '';
+$trafficIncSrc = readSource($root . '/inc/traffic.inc.php', $err);
+check('traffic helper records visits, location and old-data cleanup',
+    $trafficIncSrc !== '' &&
+    strpos($trafficIncSrc, 'function bx_traffic_track_request') !== false &&
+    strpos($trafficIncSrc, 'function bx_traffic_geo_lookup_ip') !== false &&
+    strpos($trafficIncSrc, 'function bx_traffic_purge_old') !== false &&
+    strpos($trafficIncSrc, 'ipwho.is') !== false &&
+    strpos($trafficIncSrc, 'Dolphin8-Test') !== false, $err);
+
+$err = '';
+$dbIncSrc = readSource($root . '/inc/db.inc.php', $err);
+check('traffic tracking runs from the shared database bootstrap',
+    $dbIncSrc !== '' &&
+    strpos($dbIncSrc, 'traffic.inc.php') !== false &&
+    strpos($dbIncSrc, 'bx_traffic_track_request()') !== false, $err);
+
+$err = '';
+$trafficPageSrc = readSource($root . '/administration/traffic_stats.php', $err);
+check('Traffic Stats page has 1-4 week, month, year, location, export and cleanup views',
+    $trafficPageSrc !== '' &&
+    strpos($trafficPageSrc, "7 => '1 Week'") !== false &&
+    strpos($trafficPageSrc, "14 => '2 Weeks'") !== false &&
+    strpos($trafficPageSrc, "28 => '4 Weeks'") !== false &&
+    strpos($trafficPageSrc, "'view' => 'month'") !== false &&
+    strpos($trafficPageSrc, "'view' => 'year'") !== false &&
+    strpos($trafficPageSrc, 'United States (states)') !== false &&
+    strpos($trafficPageSrc, 'Canada (provinces and territories)') !== false &&
+    strpos($trafficPageSrc, "['action'] === 'export'") !== false &&
+    strpos($trafficPageSrc, "'traffic_action'") !== false &&
+    strpos($trafficPageSrc, 'trafficChart') !== false, $err);
+
+$err = '';
+$trafficSql = readSource($root . '/sql/update_v8_traffic.sql', $err);
+check('traffic update SQL creates tables and renames the empty Builders row',
+    $trafficSql !== '' &&
+    strpos($trafficSql, 'CREATE TABLE IF NOT EXISTS `sys_traffic_visits`') !== false &&
+    strpos($trafficSql, 'CREATE TABLE IF NOT EXISTS `sys_traffic_geo_cache`') !== false &&
+    strpos($trafficSql, "SET `name` = 'traffic_stats'") !== false &&
+    strpos($trafficSql, "`title` = '_adm_mmi_builders'") !== false &&
+    strpos($trafficSql, "'_adm_mmi_traffic_stats'") !== false, $err);
 
 // ---------------------------------------------------------------------------
 // 3. Installed site checks.
@@ -730,6 +780,21 @@ if ($pdo instanceof PDO) {
 
     $fwLangCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_localization_keys` WHERE `Key` IN ('_adm_mmi_firewall','_adm_mmi_honeypot')")->fetchColumn();
     check('language keys stored for Firewall and Honeypot Traps menu items', $fwLangCount === 2, "found $fwLangCount of 2");
+
+    $trafficTableCount = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name IN ('sys_traffic_visits','sys_traffic_geo_cache')")->fetchColumn();
+    check('traffic stats tables exist', $trafficTableCount === 2, "found $trafficTableCount of 2");
+
+    $trafficMenuCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_menu_admin` WHERE `parent_id` = 0 AND `name` = 'traffic_stats' AND `title` = '_adm_mmi_traffic_stats' AND `url` LIKE '%traffic_stats.php'")->fetchColumn();
+    check('Traffic Stats menu item exists at top level', $trafficMenuCount === 1, "found $trafficMenuCount");
+
+    $buildersTopCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_menu_admin` WHERE `parent_id` = 0 AND `title` = '_adm_mmi_builders'")->fetchColumn();
+    check('one Builders top-level menu remains', $buildersTopCount === 1, "found $buildersTopCount");
+
+    $emptyBuildersCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_menu_admin` WHERE `title` = '_adm_mmi_builders' AND `name` = '' AND (`url` = '' OR `url` IS NULL)")->fetchColumn();
+    check('no empty duplicate Builders menu row remains', $emptyBuildersCount === 0, "found $emptyBuildersCount");
+
+    $trafficLangCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_localization_keys` WHERE `Key` = '_adm_mmi_traffic_stats'")->fetchColumn();
+    check('language key stored for Traffic Stats menu item', $trafficLangCount === 1, "found $trafficLangCount");
 }
 
 // ---------------------------------------------------------------------------
@@ -759,6 +824,7 @@ if ($baseUrl === '') {
         '/profile_add.php' => array(200, 301, 302),
         '/administration/firewall.php' => array(200, 301, 302),
         '/administration/honeypot.php' => array(200, 301, 302),
+        '/administration/traffic_stats.php' => array(200, 301, 302),
         '/firewall/ping.php' => array(200),
     );
     foreach ($pages as $path => $okCodes) {

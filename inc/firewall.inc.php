@@ -10,6 +10,7 @@ if (isset($GLOBALS['LANG']) && is_array($GLOBALS['LANG'])) {
     $aBxFwLangFallback = array(
         '_adm_mmi_firewall' => 'Firewall',
         '_adm_mmi_honeypot' => 'Honeypot Traps',
+        '_adm_mmi_traffic_stats' => 'Traffic Stats',
     );
     foreach ($aBxFwLangFallback as $sBxFwLangKey => $sBxFwLangValue) {
         if (!isset($GLOBALS['LANG'][$sBxFwLangKey]))

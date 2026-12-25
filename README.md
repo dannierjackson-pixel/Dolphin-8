@@ -67,6 +67,10 @@ Clear the cache after each update. New SQL update files go in `sql/`.
   Fresh installs already include this update.
 - `sql/update_v8_firewall.sql` - Firewall and Honeypot Traps under Admin ->
   Settings. Fresh installs already include this update.
+- `sql/update_v8_traffic.sql` - Traffic Stats under Admin with daily, monthly
+  and yearly charts, visitor locations, CSV export and old-data cleanup. It
+  also renames the empty duplicate Builders menu row. Fresh installs already
+  include this update.
 
 ## Firewall and honeypot
 
@@ -82,6 +86,25 @@ Clear the cache after each update. New SQL update files go in `sql/`.
   as `/.env`, `/.git/config`, `/wp-login.php` and `/phpmyadmin`.
 - Honeypot logs are in `logs/`. Web access to `logs/` is blocked by
   `logs/.htaccess`.
+
+## Traffic Stats
+
+- The page is at Admin -> Traffic Stats. Public HTML page views are recorded
+  on the server as one row per visitor per day. The visitor IP address is not
+  stored; rows use a salted SHA-256 hash kept in `cache/traffic-stats.key`.
+  Keep `cache/` writable.
+- Views: 1 Week, 2 Weeks, 3 Weeks, 4 Weeks, a selectable Month/Year view and a
+  Year at a glance view. Known bots are excluded by default and can be included
+  with the Include bots link.
+- Visitor locations: server GeoIP or Cloudflare headers are used when present.
+  Otherwise the page asks the free ipwho.is lookup once per hashed IP and
+  caches the answer for 30 days. Private and local IPs show as Unknown. US
+  states and Canadian provinces are resolved from the region code. If outbound
+  HTTPS is blocked on the host, the charts still work and locations stay empty.
+- Retention: data stays until deleted. Use Export CSV to save a copy, then the
+  Delete Data Older Than 400 Days button on the page to remove old rows.
+- The update SQL renames the empty duplicate Builders menu link to Traffic
+  Stats and keeps the real Builders menu and its submenu unchanged.
 
 ## Themes
 
