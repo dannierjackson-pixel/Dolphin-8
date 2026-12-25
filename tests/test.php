@@ -556,6 +556,13 @@ check('firewall helper initializes, whitelists and installs loaders',
     strpos($firewallIncSrc, "_adm_mmi_firewall") !== false, $err);
 
 $err = '';
+$adminDesignSrc = readSource($root . '/inc/admin_design.inc.php', $err);
+check('admin pages set the firewall bypass cookie for logged-in admins',
+    $adminDesignSrc !== '' &&
+    strpos($adminDesignSrc, 'firewall_set_admin_bypass_cookie()') !== false &&
+    strpos($adminDesignSrc, "!empty(\$GLOBALS['logged']['admin'])") !== false, $err);
+
+$err = '';
 $firewallPanelSrc = readSource($root . '/administration/firewall.php', $err);
 check('Dashboard firewall page has setup, whitelist, loader and test actions',
     $firewallPanelSrc !== '' &&
