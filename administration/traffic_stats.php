@@ -67,6 +67,48 @@ if ($bTablesExist && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['traf
     $sMessage = 'Deleted ' . (int)$iDeleted . ' old visitor-day record' . ($iDeleted === 1 ? '' : 's') . ' older than 400 days.';
 }
 
+if ($bTablesExist && $_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['traffic_action']) && $_POST['traffic_action'] === 'geo_settings') {
+    $sGeoSource = (isset($_POST['geo_source']) && $_POST['geo_source'] === 'local') ? 'local' : 'online';
+    $sGeoFile = trim((string)($_POST['geo_file'] ?? ''));
+    $sGeoDesc = '';
+    $bSaveGeo = true;
+    if ($sGeoSource === 'local') {
+        $sGeoPath = bx_traffic_geo_local_path($sGeoFile);
+        if ($sGeoFile === '') {
+            $sMessage = 'Enter the server path of the GeoIP database file.';
+            $bError = true;
+            $bSaveGeo = false;
+        } elseif ($sGeoPath === '' || !is_file($sGeoPath) || !is_readable($sGeoPath)) {
+            $sMessage = 'The GeoIP database file was not found or is not readable: ' . $sGeoPath;
+            $bError = true;
+            $bSaveGeo = false;
+        } else {
+            try {
+                require_once BX_DIRECTORY_PATH_INC . 'traffic_geoip.inc.php';
+                $oGeoTest = new BxTrafficGeoIpReader($sGeoPath);
+                $sGeoDesc = $oGeoTest->getDescription();
+            } catch (Throwable $e) {
+                $sMessage = 'The GeoIP database file could not be used: ' . $e->getMessage();
+                $bError = true;
+                $bSaveGeo = false;
+            }
+        }
+    }
+    if ($bSaveGeo) {
+        if (bx_traffic_geo_save_settings($sGeoSource, $sGeoFile)) {
+            if ($sGeoSource === 'local') {
+                $sMessage = 'Saved. Location uses the local GeoIP database file. No visitor IP is sent to another server.'
+                    . ($sGeoDesc !== '' ? ' Database: ' . $sGeoDesc . '.' : '');
+            } else {
+                $sMessage = 'Saved. Location uses the online ipwho.is lookup.';
+            }
+        } else {
+            $sMessage = 'The location settings could not be saved. Check that the cache/ folder is writable.';
+            $bError = true;
+        }
+    }
+}
+
 if (!$bTablesExist) {
     $iNameIndex = 1;
     $_page = array(
@@ -327,7 +369,51 @@ $sHtml .= '<div style="position:relative;height:340px;background:#fff;border:1px
     . '});'
     . '})();</script>';
 
-$sHtml .= '<p class="bx-def-font-small bx-def-font-grayed" style="margin:-8px 0 16px 0;">Location uses server GeoIP or Cloudflare headers when present, otherwise the free ipwho.is lookup. The answer is cached by hashed IP for 30 days. Private and local IPs show as Unknown. US state and Canadian province names come from the location region code.</p>';
+$aGeoSettings = bx_traffic_geo_settings();
+$bGeoLocal = ($aGeoSettings['source'] === 'local');
+$sGeoStatus = '';
+$bGeoLocalUsable = false;
+if ($bGeoLocal) {
+    $sGeoPath = bx_traffic_geo_local_path($aGeoSettings['file']);
+    if ($sGeoPath !== '' && is_file($sGeoPath) && is_readable($sGeoPath)) {
+        try {
+            require_once BX_DIRECTORY_PATH_INC . 'traffic_geoip.inc.php';
+            $oGeoStatus = new BxTrafficGeoIpReader($sGeoPath);
+            $bGeoLocalUsable = true;
+            $aGeoMeta = $oGeoStatus->getMetadata();
+            $iGeoBuild = (int)($aGeoMeta['build_epoch'] ?? 0);
+            $sGeoStatus = 'Current file: ' . $sGeoPath . ' (' . $oGeoStatus->getDescription()
+                . ($iGeoBuild > 0 ? ', built ' . date('Y-m-d', $iGeoBuild) : '') . ')';
+        } catch (Throwable $e) {
+            $sGeoStatus = 'File problem: ' . $e->getMessage() . ' Locations stay Unknown until this is fixed. No online lookup is used.';
+        }
+    } else {
+        $sGeoStatus = 'File problem: the file was not found or is not readable. Locations stay Unknown until this is fixed. No online lookup is used.';
+    }
+}
+
+$sHtml .= '<p class="bx-def-font-small bx-def-font-grayed" style="margin:-8px 0 16px 0;">'
+    . ($bGeoLocal
+        ? 'Location uses server GeoIP or Cloudflare headers when present. Otherwise it uses the local GeoIP database file. No visitor IP leaves this server. Answers are cached by hashed IP. Private and local IPs show as Unknown. US state and Canadian province names come from the location region code.'
+        : 'Location uses server GeoIP or Cloudflare headers when present, otherwise the free ipwho.is lookup. The answer is cached by hashed IP for 30 days. Private and local IPs show as Unknown. US state and Canadian province names come from the location region code.')
+    . '</p>';
+
+$sHtml .= '<div style="border:1px solid #e5e5e5;border-radius:6px;padding:10px 12px;margin:0 0 16px 0;background:#fafafa;">'
+    . '<h3 style="margin:0 0 6px 0;">Location source</h3>'
+    . '<p class="bx-def-font-small bx-def-font-grayed" style="margin-bottom:8px;">Choose where visitor locations come from. The local option reads a MaxMind DB (.mmdb) file on this server, such as GeoLite2 Country/City or DB-IP Lite. No visitor IP is sent to another server. Cloudflare and server GeoIP headers are still used first when present.</p>'
+    . '<form method="post" action="' . bx_ts_esc($sFormUrl) . '">'
+    . '<input type="hidden" name="traffic_action" value="geo_settings" />'
+    . '<p style="margin-bottom:6px;"><label><input type="radio" name="geo_source" value="online"' . (!$bGeoLocal ? ' checked="checked"' : '') . ' /> Online lookup (ipwho.is)</label></p>'
+    . '<p style="margin-bottom:6px;"><label><input type="radio" name="geo_source" value="local"' . ($bGeoLocal ? ' checked="checked"' : '') . ' /> Local GeoIP database file (.mmdb)</label></p>'
+    . '<p style="margin-bottom:6px;"><label for="traffic_geo_file">Database file path</label><br />'
+    . '<input type="text" id="traffic_geo_file" name="geo_file" value="' . bx_ts_esc($aGeoSettings['file']) . '" class="form_input_text bx-def-font-inputs" style="width:100%;max-width:640px;" placeholder="/path/to/GeoLite2-City.mmdb" /></p>'
+    . '<p class="bx-def-font-small bx-def-font-grayed" style="margin-bottom:8px;">Use a full server path, or a path relative to the site folder, for example <code>cache/geodb/GeoLite2-City.mmdb</code>. Keep the database file outside the public site folder when possible, or in a protected folder. In local mode, if the file is missing or invalid, locations show as Unknown and no online lookup is used.</p>'
+    . '<button type="submit" class="bx-btn bx-btn-small">Save location source</button>'
+    . '</form>';
+if ($sGeoStatus !== '') {
+    $sHtml .= '<p class="bx-def-font-small" style="margin-top:8px;' . ($bGeoLocalUsable ? '' : 'color:#9b1c1c;') . '">' . bx_ts_esc($sGeoStatus) . '</p>';
+}
+$sHtml .= '</div>';
 
 $sHtml .= '<h3 style="margin:18px 0 8px 0;">Visitor locations</h3>';
 

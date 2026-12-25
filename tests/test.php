@@ -664,6 +664,19 @@ check('traffic helper records visits, location and old-data cleanup',
     strpos($trafficIncSrc, 'Dolphin8-Test') !== false, $err);
 
 $err = '';
+$trafficGeoipSrc = readSource($root . '/inc/traffic_geoip.inc.php', $err);
+check('traffic helper supports a local MaxMind DB GeoIP file with no online fallback',
+    $trafficIncSrc !== '' &&
+    strpos($trafficIncSrc, 'function bx_traffic_geo_local_lookup') !== false &&
+    strpos($trafficIncSrc, 'function bx_traffic_geo_save_settings') !== false &&
+    strpos($trafficIncSrc, 'function bx_traffic_geo_local_path') !== false &&
+    strpos($trafficIncSrc, "BX_DIRECTORY_PATH_INC . 'traffic_geoip.inc.php'") !== false &&
+    strpos($trafficIncSrc, "bx_traffic_geo_settings()['source'] === 'local'") !== false &&
+    $trafficGeoipSrc !== '' &&
+    strpos($trafficGeoipSrc, 'class BxTrafficGeoIpReader') !== false &&
+    strpos($trafficGeoipSrc, 'METADATA_MARKER') !== false, $err);
+
+$err = '';
 $dbIncSrc = readSource($root . '/inc/db.inc.php', $err);
 check('traffic tracking runs from the shared database bootstrap',
     $dbIncSrc !== '' &&
@@ -684,6 +697,15 @@ check('Traffic Stats page has 1-4 week, month, year, location, export and cleanu
     strpos($trafficPageSrc, "['action'] === 'export'") !== false &&
     strpos($trafficPageSrc, "'traffic_action'") !== false &&
     strpos($trafficPageSrc, 'trafficChart') !== false, $err);
+
+$err = '';
+check('Traffic Stats page has a local GeoIP database location source option',
+    $trafficPageSrc !== '' &&
+    strpos($trafficPageSrc, "['traffic_action'] === 'geo_settings'") !== false &&
+    strpos($trafficPageSrc, 'Location source') !== false &&
+    strpos($trafficPageSrc, 'name="geo_source"') !== false &&
+    strpos($trafficPageSrc, 'name="geo_file"') !== false &&
+    strpos($trafficPageSrc, 'No visitor IP is sent to another server') !== false, $err);
 
 $err = '';
 $trafficSql = readSource($root . '/sql/update_v8_traffic.sql', $err);

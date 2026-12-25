@@ -92,7 +92,8 @@ Clear the cache after each update. New SQL update files go in `sql/`.
 - The page is at Admin -> Traffic Stats. Public HTML page views are recorded
   on the server as one row per visitor per day. The visitor IP address is not
   stored; rows use a salted SHA-256 hash kept in `cache/traffic-stats.key`.
-  Keep `cache/` writable.
+  Keep `cache/` writable (the hash key and the location source setting are
+  stored there).
 - Views: 1 Week, 2 Weeks, 3 Weeks, 4 Weeks, a selectable Month/Year view and a
   Year at a glance view. Known bots are excluded by default and can be included
   with the Include bots link.
@@ -101,6 +102,15 @@ Clear the cache after each update. New SQL update files go in `sql/`.
   caches the answer for 30 days. Private and local IPs show as Unknown. US
   states and Canadian provinces are resolved from the region code. If outbound
   HTTPS is blocked on the host, the charts still work and locations stay empty.
+- Local GeoIP option: open the Location source box on the Traffic Stats page
+  and select Local GeoIP database file. Enter the server path of a MaxMind DB
+  (.mmdb) file, such as GeoLite2 Country/City or DB-IP Lite. You can use a full
+  path or a path relative to the site folder, for example
+  `cache/geodb/GeoLite2-City.mmdb`. Keep the file outside the public site folder
+  when possible. In local mode no visitor IP is sent to another server and the
+  ipwho.is lookup is not used. If the file is missing or invalid, locations
+  show as Unknown and the page shows a warning. The choice is stored in
+  `cache/traffic-geoip.conf.php`. No SQL update is needed for this option.
 - Retention: data stays until deleted. Use Export CSV to save a copy, then the
   Delete Data Older Than 400 Days button on the page to remove old rows.
 - The update SQL renames the empty duplicate Builders menu link to Traffic

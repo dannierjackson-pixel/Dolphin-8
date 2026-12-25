@@ -9,7 +9,9 @@
  *
  * Location uses Cloudflare/GeoIP headers when they are present. Otherwise it
  * asks the free ipwho.is lookup once per hashed IP and caches the answer in
- * sys_traffic_geo_cache. Private and local IPs are shown as Unknown.
+ * sys_traffic_geo_cache. An admin can instead select a local MaxMind DB
+ * (.mmdb) file so no visitor IP leaves the server. Private and local IPs are
+ * shown as Unknown.
  */
 
 function bx_traffic_tables_exist(): bool
@@ -198,6 +200,148 @@ function bx_traffic_geo_lookup_ip(string $sIp): array
     );
 }
 
+function bx_traffic_geo_config_file(): string
+{
+    return BX_DIRECTORY_PATH_CACHE . 'traffic-geoip.conf.php';
+}
+
+function bx_traffic_geo_settings(bool $bReload = false): array
+{
+    static $aSettings = null;
+    if ($aSettings !== null && !$bReload) {
+        return $aSettings;
+    }
+    $aSettings = array('source' => 'online', 'file' => '');
+    $sConfigFile = bx_traffic_geo_config_file();
+    if (is_file($sConfigFile) && is_readable($sConfigFile)) {
+        $mData = @include $sConfigFile;
+        if (is_array($mData)) {
+            $aSettings['source'] = (($mData['source'] ?? '') === 'local') ? 'local' : 'online';
+            $aSettings['file'] = trim((string)($mData['file'] ?? ''));
+        }
+    }
+    return $aSettings;
+}
+
+function bx_traffic_geo_save_settings(string $sSource, string $sFile): bool
+{
+    $sSource = ($sSource === 'local') ? 'local' : 'online';
+    $sFile = trim($sFile);
+    $sCode = "<?php\n// Dolphin 8 Traffic Stats location source.\n// online = ipwho.is lookup; local = MaxMind DB (.mmdb) file, no IP leaves the server.\nreturn "
+        . var_export(array('source' => $sSource, 'file' => $sFile), true) . ";\n";
+    $sConfigFile = bx_traffic_geo_config_file();
+    if (@file_put_contents($sConfigFile, $sCode, LOCK_EX) === false) {
+        return false;
+    }
+    @chmod($sConfigFile, 0600);
+    bx_traffic_geo_settings(true);
+    return true;
+}
+
+function bx_traffic_geo_local_path(string $sFile): string
+{
+    $sFile = trim($sFile);
+    if ($sFile === '') {
+        return '';
+    }
+    if ($sFile[0] === '/' || substr($sFile, 0, 2) === '\\' . '\\') {
+        return $sFile;
+    }
+    if (strlen($sFile) > 2 && ctype_alpha($sFile[0]) && $sFile[1] === ':' && ($sFile[2] === '\\' || $sFile[2] === '/')) {
+        return $sFile;
+    }
+    $sRelative = str_replace(array('/', '\\'), DIRECTORY_SEPARATOR, $sFile);
+    return rtrim(BX_DIRECTORY_PATH_ROOT, '/\\') . DIRECTORY_SEPARATOR . ltrim($sRelative, '/\\');
+}
+
+function bx_traffic_geo_source_signature(): string
+{
+    $aSettings = bx_traffic_geo_settings();
+    if ($aSettings['source'] === 'local') {
+        $sPath = bx_traffic_geo_local_path($aSettings['file']);
+        return 'local|' . $sPath . '|' . (string)@filemtime($sPath);
+    }
+    return 'online';
+}
+
+function bx_traffic_geo_pick_name($mNames): string
+{
+    if (is_string($mNames)) {
+        return substr($mNames, 0, 100);
+    }
+    if (is_array($mNames)) {
+        foreach (array('en', 'en-US') as $sKey) {
+            if (!empty($mNames[$sKey]) && is_string($mNames[$sKey])) {
+                return substr($mNames[$sKey], 0, 100);
+            }
+        }
+        foreach ($mNames as $sValue) {
+            if (is_string($sValue) && $sValue !== '') {
+                return substr($sValue, 0, 100);
+            }
+        }
+    }
+    return '';
+}
+
+function bx_traffic_geo_from_mmdb_record(array $aRecord): array
+{
+    $aGeo = bx_traffic_geo_empty();
+    $sCountryCode = '';
+    $sCountryName = '';
+    foreach (array('country', 'registered_country') as $sKey) {
+        if (!empty($aRecord[$sKey]['iso_code'])) {
+            $sCountryCode = strtoupper(substr((string)$aRecord[$sKey]['iso_code'], 0, 2));
+            $sCountryName = bx_traffic_geo_pick_name($aRecord[$sKey]['names'] ?? '');
+            break;
+        }
+    }
+    if ($sCountryCode === '') {
+        return $aGeo;
+    }
+    $sRegionCode = '';
+    $sRegionName = '';
+    if (!empty($aRecord['subdivisions'][0]) && is_array($aRecord['subdivisions'][0])) {
+        $aSub = $aRecord['subdivisions'][0];
+        $sRegionCode = strtoupper(substr((string)($aSub['iso_code'] ?? ''), 0, 16));
+        $sRegionName = bx_traffic_geo_pick_name($aSub['names'] ?? '');
+    }
+    $sRegionName = bx_traffic_region_name($sCountryCode, $sRegionCode, $sRegionName);
+    return array(
+        'country_code' => $sCountryCode,
+        'country_name' => $sCountryName,
+        'region_code' => $sRegionCode,
+        'region_name' => $sRegionName,
+    );
+}
+
+function bx_traffic_geo_local_lookup(string $sIp): array
+{
+    $aGeo = bx_traffic_geo_empty();
+    $aSettings = bx_traffic_geo_settings();
+    if ($aSettings['source'] !== 'local') {
+        return $aGeo;
+    }
+    $sPath = bx_traffic_geo_local_path($aSettings['file']);
+    if ($sPath === '' || !is_file($sPath) || !is_readable($sPath)) {
+        return $aGeo;
+    }
+    require_once BX_DIRECTORY_PATH_INC . 'traffic_geoip.inc.php';
+    if (!class_exists('BxTrafficGeoIpReader')) {
+        return $aGeo;
+    }
+    try {
+        $oReader = new BxTrafficGeoIpReader($sPath);
+        $aRecord = $oReader->lookup($sIp);
+    } catch (Throwable $e) {
+        return $aGeo;
+    }
+    if (!is_array($aRecord)) {
+        return $aGeo;
+    }
+    return bx_traffic_geo_from_mmdb_record($aRecord);
+}
+
 function bx_traffic_geo_resolve(string $sIp): array
 {
     if (!bx_traffic_is_public_ip($sIp)) {
@@ -217,6 +361,11 @@ function bx_traffic_geo_resolve(string $sIp): array
         }
     }
 
+    if (bx_traffic_geo_settings()['source'] === 'local') {
+        // Local mode never sends the IP to another server.
+        return bx_traffic_geo_local_lookup($sIp);
+    }
+
     return bx_traffic_geo_lookup_ip($sIp);
 }
 
@@ -227,7 +376,7 @@ function bx_traffic_geo_for_visitor(string $sIp): array
         return $aGeo;
     }
 
-    $sIpHashed = hash('sha256', $sIp . '|geo|' . bx_traffic_salt());
+    $sIpHashed = hash('sha256', $sIp . '|geo|' . bx_traffic_geo_source_signature() . '|' . bx_traffic_salt());
     $aRow = null;
     try {
         $aRow = $GLOBALS['MySQL']->getRow("SELECT * FROM `sys_traffic_geo_cache` WHERE `ip_hash` = ?", array($sIpHashed));
