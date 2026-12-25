@@ -591,11 +591,20 @@ check('firewall keeps the GPL license and derivative notice',
     strpos($firewallNoticeSrc, 'NinjaFirewall 4.3.2') !== false &&
     strpos($firewallNoticeSrc, 'Changes made for Dolphin 8') !== false &&
     strpos($firewallNoticeSrc, 'license.txt') !== false, $err);
-check('firewall engine is rebranded for Dolphin 8',
+check('firewall engine is rebranded for Dolphin 8 and has no public installer',
     $firewallEngineSrc !== '' &&
     strpos($firewallEngineSrc, 'Dolphin 8 Firewall') !== false &&
     strpos($firewallEngineSrc, 'X-Dolphin8-Firewall') !== false &&
-    strpos($firewallEngineSrc, '/administration/') !== false, $err);
+    strpos($firewallEngineSrc, '/administration/') !== false &&
+    strpos($firewallEngineSrc, 'install.php') === false, $err);
+
+check('public firewall installer is removed', !file_exists($root . '/firewall/install.php'));
+$err = '';
+$firewallLoginSrc = readSource($root . '/firewall/login.php', $err);
+check('firewall login points to Admin -> Settings -> Firewall, not a public installer',
+    $firewallLoginSrc !== '' &&
+    strpos($firewallLoginSrc, 'install.php') === false &&
+    strpos($firewallLoginSrc, 'Settings -> Firewall') !== false, $err);
 
 $err = '';
 $htaccessSrc = readSource($root . '/.htaccess', $err);
@@ -604,6 +613,9 @@ check('root .htaccess routes decoy probes to honeypot.php',
     strpos($htaccessSrc, 'RewriteRule ^\\.env([./-]|$) honeypot.php') !== false &&
     strpos($htaccessSrc, 'wp-login\\.php') !== false &&
     strpos($htaccessSrc, 'phpmyadmin') !== false, $err);
+check('root .htaccess blocks the old public firewall installer',
+    $htaccessSrc !== '' &&
+    strpos($htaccessSrc, 'RewriteRule ^firewall/install\\.php$ - [F,L,NC]') !== false, $err);
 
 $err = '';
 $honeypotSrc = readSource($root . '/honeypot.php', $err);
@@ -754,6 +766,9 @@ if ($baseUrl === '') {
         $ok = in_array($res['status'], $okCodes, true) && !hasPhpError($res['body']);
         check("HTTP $path loads (status {$res['status']})", $ok, $res['status'] === 0 ? 'no response' : 'status ' . $res['status']);
     }
+    $res = httpGet($baseUrl . '/firewall/install.php');
+    check('HTTP /firewall/install.php is blocked or missing',
+        in_array($res['status'], array(403, 404), true), 'status ' . $res['status']);
 }
 
 echo "\nResult: $passed passed, $failed failed, $skipped skipped\n";

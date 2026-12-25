@@ -32,15 +32,11 @@ $warning = '<div class="alert alert-warning text-center"><a href="" '.
 	'class="close" data-dismiss="alert" aria-label="close">&times;</a>%s</div>';
 
 if (! file_exists( __DIR__ . '/conf/options.php' ) ) {
-	// Probably a fresh install; redirect it to the installer :
-	if ( file_exists('install.php') ) {
-		header('Location: install.php');
-	} else {
-		$msg = 'Error: Cannot find  the "./conf/options.php" configuration file.';
-		html_header();
-		html_body( 1, sprintf( $danger, $msg ) );
-		html_footer();
-	}
+	// Firewall setup runs from the Dolphin 8 Dashboard; there is no public installer.
+	header('HTTP/1.1 503 Service Unavailable');
+	header('Content-Type: text/html; charset=utf-8');
+	header('Cache-Control: no-store');
+	echo '<!DOCTYPE html><html><head><meta charset="utf-8"><title>Dolphin 8 Firewall</title></head><body style="font-family:Arial,sans-serif;margin:40px;"><h1>Dolphin 8 Firewall</h1><p>The firewall is not initialized. Sign in to the Dolphin 8 Admin Panel and open Admin -> Settings -> Firewall to initialize it.</p></body></html>';
 	exit;
 }
 
@@ -80,14 +76,11 @@ if ( is_dir( 'install/' ) ) {
 
 // Make sure there is an admin name + pass:
 if ( empty( $nfw_options['admin_name'] ) || empty( $nfw_options['admin_pass'] ) ) {
-   if ( file_exists('install.php') ) {
-      header('Location: install.php');
-   } else {
-		// Stop here:
-		html_header();
-		html_body( 1, sprintf( $danger, _('Error : cannot find the "install.php" file.') ) );
-		html_footer();
-   }
+	// Firewall setup runs from the Dolphin 8 Dashboard; there is no public installer.
+	$msg = 'The firewall admin login is not configured. Sign in to the Dolphin 8 Admin Panel and open Admin -> Settings -> Firewall to initialize it.';
+	html_header();
+	html_body( 1, sprintf( $danger, $msg ) );
+	html_footer();
 	exit;
 }
 

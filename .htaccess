@@ -11,6 +11,9 @@ Options -MultiViews -Indexes
 <IfModule mod_rewrite.c>
 RewriteEngine on
 
+# Block the old public firewall installer; setup runs from Admin -> Settings -> Firewall
+RewriteRule ^firewall/install\.php$ - [F,L,NC]
+
 # Honeypot trap paths: route probes to the decoy handler
 RewriteRule ^\.env([./-]|$) honeypot.php [L,QSA,NC]
 RewriteRule ^\.git(/|$) honeypot.php [L,QSA,NC]

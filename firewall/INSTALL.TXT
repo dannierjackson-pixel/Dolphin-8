@@ -1,18 +1,21 @@
+========================================================================
+
+Dolphin 8 Firewall setup
+
+The Dolphin 8 Firewall is initialized from the Dolphin 8 Dashboard.
+The old NinjaFirewall public installer (install.php) is not included.
+
+1. Sign in to the Dolphin 8 Admin Panel.
+2. Open Admin -> Settings -> Firewall.
+3. Press "Initialize Firewall".
+4. Install the .htaccess or .user.ini loader for your host.
+5. Press "Test Firewall".
 
 ========================================================================
 
-To install a new copy of NinjaFirewall:
+To remove Dolphin 8 Firewall:
 
-1. Create a new directory and upload all files from this package.
-2. Goto http://YOUR_SITE/NEW_DIRECTORY/install.php
-3. Follow the setup assistant.
-
-========================================================================
-
-To uninstall NinjaFirewall:
-
-1. Remove any instructions added to your PHP INI and/or .htaccess
-   files during the installation process.
-2. Delete all files from the NinjaFirewall folder.
+1. Open Admin -> Settings -> Firewall and remove the loader.
+2. Delete the firewall folder.
 
 ========================================================================

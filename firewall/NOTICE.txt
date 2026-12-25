@@ -22,6 +22,8 @@ Changes made for Dolphin 8
   .htaccess / .user.ini loader, and test whether the firewall is active.
 - Rebranded the interface as Dolphin 8 Firewall while keeping the original
   copyright and GPL notices in the source files.
+- Removed the public firewall/install.php page. Firewall setup runs from
+  Admin -> Settings -> Firewall in the Dolphin 8 Dashboard.
 
 The modified files keep their original copyright and GPL v3 notices and
 carry a "Modified for Dolphin 8" note.

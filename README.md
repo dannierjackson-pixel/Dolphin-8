@@ -73,6 +73,8 @@ Clear the cache after each update. New SQL update files go in `sql/`.
 - The firewall is in `firewall/`. It is a GPL derivative of NinjaFirewall.
   Its GPL license is in `firewall/license.txt` and the changes are listed in
   `firewall/NOTICE.txt`.
+- The old public installer (`firewall/install.php`) is removed and blocked in
+  `.htaccess`. Firewall setup runs from Admin -> Settings -> Firewall.
 - Open Admin -> Settings -> Firewall to initialize it, set the administrator
   IP whitelist, and install the `.htaccess` or `.user.ini` loader. Test the
   firewall after installing or removing a loader.
