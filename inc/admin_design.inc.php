@@ -49,6 +49,8 @@ function PageCodeAdmin($oTemplate = null)
        $oTemplate = $GLOBALS['oAdmTemplate'];
 
     $iNameIndex = $GLOBALS['_page']['name_index'];
+    if (function_exists('firewall_set_admin_bypass_cookie') && !empty($GLOBALS['logged']['admin']))
+        firewall_set_admin_bypass_cookie();
     header( 'Content-type: text/html; charset=utf-8' );
     echo $oTemplate->parsePageByName('page_' . $iNameIndex . '.html', $GLOBALS['_page_cont'][$iNameIndex]);
 }

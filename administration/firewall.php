@@ -28,9 +28,6 @@ $aFwAdmin = array(
     'salt' => isset($aAdminProfile['Salt']) ? (string)$aAdminProfile['Salt'] : '',
 );
 
-if (function_exists('firewall_set_admin_bypass_cookie'))
-    firewall_set_admin_bypass_cookie();
-
 $sMessage = '';
 $bError = false;
 
@@ -248,7 +245,7 @@ $sHtml .= '<table style="width:100%;border-collapse:collapse;margin-bottom:14px;
     . '<tr><th style="text-align:left;padding:6px;border-bottom:1px solid #eee;">License</th><td style="padding:6px;border-bottom:1px solid #eee;">GNU GPL v3 or later. <code>firewall/license.txt</code> and <code>firewall/NOTICE.txt</code> are kept in the firewall folder.</td></tr>'
     . '<tr><th style="text-align:left;padding:6px;border-bottom:1px solid #eee;">Firewall protection enabled</th><td style="padding:6px;border-bottom:1px solid #eee;">' . ($bInstalled && !empty($aOptions['enabled']) ? 'Yes' : 'No') . '</td></tr>'
     . '<tr><th style="text-align:left;padding:6px;border-bottom:1px solid #eee;">Current visitor IP</th><td style="padding:6px;border-bottom:1px solid #eee;"><code>' . bx_fw_esc($sCurrentIp) . '</code> &mdash; ' . ($bWhitelisted ? 'whitelisted' : 'not whitelisted') . '</td></tr>'
-    . '<tr><th style="text-align:left;padding:6px;border-bottom:1px solid #eee;">Admin session bypass</th><td style="padding:6px;border-bottom:1px solid #eee;">' . ($bBypassValid ? 'Valid for this browser session' : 'Not set (it is created when you open this page)') . '</td></tr>'
+    . '<tr><th style="text-align:left;padding:6px;border-bottom:1px solid #eee;">Admin session bypass</th><td style="padding:6px;border-bottom:1px solid #eee;">' . ($bBypassValid ? 'Valid for this browser session' : 'Not set (it is created when you open any Dashboard page)') . '</td></tr>'
     . '<tr><th style="text-align:left;padding:6px;border-bottom:1px solid #eee;">Loader files</th><td style="padding:6px;border-bottom:1px solid #eee;">.htaccess: ' . ($aLoader['htaccess'] ? 'installed' : 'not installed') . ' &middot; .user.ini: ' . ($aLoader['userini'] ? 'installed' : 'not installed') . '</td></tr>'
     . '<tr><th style="text-align:left;padding:6px;border-bottom:1px solid #eee;">Runtime loader guard</th><td style="padding:6px;border-bottom:1px solid #eee;"><code>.dolphin8-firewall-loader.php</code> in the host document root: ' . ($aLoader['guard'] ? 'present' : 'missing (generated when a loader is installed)') . '</td></tr>'
     . '<tr><th style="text-align:left;padding:6px;border-bottom:1px solid #eee;">.user.ini loader target</th><td style="padding:6px;border-bottom:1px solid #eee;"><code>dolphin8-loader.php</code> (shipped in the Dolphin 8 root and in <code>firewall/</code> as an include-path fallback): ' . ($aLoader['userini_target'] ? 'present' : 'missing') . '</td></tr>'
