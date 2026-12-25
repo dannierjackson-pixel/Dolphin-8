@@ -104,6 +104,12 @@ foreach (array('inc', 'administration', 'modules/boonex', 'templates', 'plugins'
 foreach (array('index.php', 'member.php', 'profile.php', 'join.php', 'administration/profiles.php', 'report.php', 'reports.php', 'profile_add.php', 'inc/moderation.inc.php') as $file)
     check("file exists: $file", is_file($root . '/' . $file));
 
+foreach (array('honeypot.php', 'dolphin8-loader.php', 'administration/firewall.php', 'administration/honeypot.php',
+    'inc/firewall.inc.php', 'inc/path_honeypot.php', 'firewall/firewall.php', 'firewall/dolphin8-loader.php',
+    'firewall/license.txt', 'firewall/NOTICE.txt', 'logs/.htaccess', 'sql/update_v8_firewall.sql') as $file)
+    check("file exists: $file", is_file($root . '/' . $file));
+check('folder exists: firewall', is_dir($root . '/firewall'));
+
 // SQL update files for existing sites live in sql/, not in the site root.
 // Put each new SQL update file in sql/ and add a setup note here when the
 // update needs one. Run the update on a test site and clear the cache.
@@ -113,6 +119,7 @@ check('no SQL update files in the site root', empty($rootSqlFiles),
     implode(', ', array_map('basename', (array)$rootSqlFiles)));
 check('SQL update folder has update files', count((array)glob($root . '/sql/*.sql')) > 0);
 check('moderation update SQL exists: sql/update_v8_moderation.sql', is_file($root . '/sql/update_v8_moderation.sql'));
+check('firewall update SQL exists: sql/update_v8_firewall.sql', is_file($root . '/sql/update_v8_firewall.sql'));
 
 // ---------------------------------------------------------------------------
 // 2. Install page text and fresh install SQL.
@@ -491,6 +498,135 @@ $loginJs = readSource($root . '/inc/js/login.js', $err);
 check('member login error key is set in script', strpos($loginJs, '_MEMBER_LOGIN_ERR') !== false, $err);
 
 // ---------------------------------------------------------------------------
+// Firewall, honeypot, Modules note, labels and profile URL slugs.
+// ---------------------------------------------------------------------------
+
+// Test setup for the firewall and honeypot:
+// Existing site: upload the new files, run sql/update_v8_firewall.sql, then
+// clear the cache. Fresh installs already include the update.
+// 1. Admin -> Settings shows Firewall and Honeypot Traps.
+// 2. Open Admin -> Settings -> Firewall and press Initialize Firewall.
+//    The firewall console link opens firewall/ with the Admin login.
+// 3. Install the loader that matches the server (.htaccess on XAMPP, .user.ini
+//    on PHP-FPM or CGI). Press Test Firewall. The site must still load.
+// 4. Open a decoy path such as /.env or /wp-login.php. It must return the
+//    decoy page, not the real site. Admin -> Settings -> Honeypot Traps must
+//    show the new event. logs/ must not be readable from the web.
+// 5. Run: php tests/test.php --url=http://localhost/dolph8/
+$err = '';
+$modulesPage = readSource($root . '/administration/templates/base/page_7.html', $err);
+check('Modules page has the install note in smaller text',
+    $modulesPage !== '' &&
+    strpos($modulesPage, 'Installing multiple modules at once does not always work in which case, add one at a time. And Recompile Languages to refresh the list of installed modules.') !== false &&
+    strpos($modulesPage, 'font-size:12px') !== false, $err);
+
+$err = '';
+$moderationSrc = readSource($root . '/inc/moderation.inc.php', $err);
+check('moderation labels have a language fallback for existing sites',
+    $moderationSrc !== '' &&
+    strpos($moderationSrc, "'_mma_report_content' => 'report content'") !== false &&
+    strpos($moderationSrc, "'_mma_comments_remove_any' => 'delete any comment'") !== false, $err);
+
+$err = '';
+$profilesSrc = readSource($root . '/inc/profiles.inc.php', $err);
+check('profile links use dashes between words',
+    $profilesSrc !== '' &&
+    strpos($profilesSrc, 'function getProfileUrlSlug(') !== false &&
+    strpos($profilesSrc, 'preg_replace(\'/[\\s_]+/u\', \'-\', $s)') !== false &&
+    strpos($profilesSrc, 'getProfileUrlSlug($sName)') !== false, $err);
+check('profile lookup accepts a slug',
+    $profilesSrc !== '' && strpos($profilesSrc, 'function getProfileIdBySlug(') !== false, $err);
+
+$err = '';
+$adminIncSrc = readSource($root . '/inc/admin.inc.php', $err);
+check('profile ID lookup decodes URLs and uses the slug fallback',
+    $adminIncSrc !== '' &&
+    strpos($adminIncSrc, "rawurldecode((string)\$str)") !== false &&
+    strpos($adminIncSrc, 'getProfileIdBySlug($str)') !== false, $err);
+
+$err = '';
+$firewallIncSrc = readSource($root . '/inc/firewall.inc.php', $err);
+check('firewall helper initializes, whitelists and installs loaders',
+    $firewallIncSrc !== '' &&
+    strpos($firewallIncSrc, 'function firewall_initialize_from_cms(') !== false &&
+    strpos($firewallIncSrc, 'function firewall_install_htaccess(') !== false &&
+    strpos($firewallIncSrc, 'function firewall_install_userini(') !== false &&
+    strpos($firewallIncSrc, 'dolphin8-firewall-loader.php') !== false &&
+    strpos($firewallIncSrc, 'dolphin8-loader.php') !== false &&
+    strpos($firewallIncSrc, "_adm_mmi_firewall") !== false, $err);
+
+$err = '';
+$firewallPanelSrc = readSource($root . '/administration/firewall.php', $err);
+check('Dashboard firewall page has setup, whitelist, loader and test actions',
+    $firewallPanelSrc !== '' &&
+    strpos($firewallPanelSrc, "'initialize'") !== false &&
+    strpos($firewallPanelSrc, "'whitelist_save'") !== false &&
+    strpos($firewallPanelSrc, "'install_htaccess'") !== false &&
+    strpos($firewallPanelSrc, "'install_userini'") !== false &&
+    strpos($firewallPanelSrc, "'test'") !== false, $err);
+
+$err = '';
+$honeypotPanelSrc = readSource($root . '/administration/honeypot.php', $err);
+check('Dashboard honeypot page reads the trap log and canary records',
+    $honeypotPanelSrc !== '' &&
+    strpos($honeypotPanelSrc, 'PathHoneypot::readEvents') !== false &&
+    strpos($honeypotPanelSrc, 'PathHoneypot::readCanaries') !== false &&
+    strpos($honeypotPanelSrc, 'PathHoneypot::stats') !== false, $err);
+
+$err = '';
+$firewallEngineSrc = readSource($root . '/firewall/firewall.php', $err);
+$firewallLicenseSrc = readSource($root . '/firewall/license.txt', $err);
+$firewallNoticeSrc = readSource($root . '/firewall/NOTICE.txt', $err);
+check('firewall keeps the GPL license and derivative notice',
+    $firewallLicenseSrc !== '' && strlen($firewallLicenseSrc) > 30000 &&
+    strpos($firewallLicenseSrc, 'GNU GENERAL PUBLIC LICENSE') !== false &&
+    $firewallNoticeSrc !== '' &&
+    strpos($firewallNoticeSrc, 'NinjaFirewall 4.3.2') !== false &&
+    strpos($firewallNoticeSrc, 'Changes made for Dolphin 8') !== false &&
+    strpos($firewallNoticeSrc, 'license.txt') !== false, $err);
+check('firewall engine is rebranded for Dolphin 8',
+    $firewallEngineSrc !== '' &&
+    strpos($firewallEngineSrc, 'Dolphin 8 Firewall') !== false &&
+    strpos($firewallEngineSrc, 'X-Dolphin8-Firewall') !== false &&
+    strpos($firewallEngineSrc, '/administration/') !== false, $err);
+
+$err = '';
+$htaccessSrc = readSource($root . '/.htaccess', $err);
+check('root .htaccess routes decoy probes to honeypot.php',
+    $htaccessSrc !== '' &&
+    strpos($htaccessSrc, 'RewriteRule ^\\.env([./-]|$) honeypot.php') !== false &&
+    strpos($htaccessSrc, 'wp-login\\.php') !== false &&
+    strpos($htaccessSrc, 'phpmyadmin') !== false, $err);
+
+$err = '';
+$honeypotSrc = readSource($root . '/honeypot.php', $err);
+$pathHoneypotSrc = readSource($root . '/inc/path_honeypot.php', $err);
+check('honeypot handler logs probe events to logs/',
+    $honeypotSrc !== '' && strpos($honeypotSrc, 'PathHoneypot::handle()') !== false &&
+    $pathHoneypotSrc !== '' &&
+    strpos($pathHoneypotSrc, 'path-honeypot.log') !== false &&
+    strpos($pathHoneypotSrc, "'logs'") !== false, $err);
+
+$err = '';
+$firewallSql = readSource($root . '/sql/update_v8_firewall.sql', $err);
+check('firewall update SQL adds Firewall and Honeypot Traps under Settings',
+    $firewallSql !== '' &&
+    strpos($firewallSql, "'firewall', '_adm_mmi_firewall'") !== false &&
+    strpos($firewallSql, "'honeypot', '_adm_mmi_honeypot'") !== false &&
+    strpos($firewallSql, "WHERE s.`name` = 'settings'") !== false &&
+    strpos($firewallSql, "'_adm_mmi_firewall'") !== false, $err);
+if (is_file($root . '/install/sql/v74.sql')) {
+    $err = '';
+    $freshInstallSql = readSource($root . '/install/sql/v74.sql', $err);
+    check('fresh install SQL includes Firewall and Honeypot Traps under Settings',
+        $freshInstallSql !== '' &&
+        strpos($freshInstallSql, "'firewall', '_adm_mmi_firewall'") !== false &&
+        strpos($freshInstallSql, "'honeypot', '_adm_mmi_honeypot'") !== false, $err);
+} else {
+    skip('fresh install SQL firewall checks', 'install folder was removed from this site');
+}
+
+// ---------------------------------------------------------------------------
 // 3. Installed site checks.
 // ---------------------------------------------------------------------------
 
@@ -569,6 +705,12 @@ if ($pdo instanceof PDO) {
         $missing = array_values(array_diff(array_unique($mm[1]), $columns));
     }
     check('member.php login columns exist in Profiles', empty($missing), $err !== '' ? $err : 'missing ' . implode(', ', $missing));
+
+    $fwMenuCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_menu_admin` WHERE `name` IN ('firewall','honeypot') AND `parent_id` IN (SELECT `id` FROM `sys_menu_admin` WHERE `name` = 'settings')")->fetchColumn();
+    check('Firewall and Honeypot Traps are under the Settings menu', $fwMenuCount === 2, "found $fwMenuCount of 2");
+
+    $fwLangCount = (int)$pdo->query("SELECT COUNT(*) FROM `sys_localization_keys` WHERE `Key` IN ('_adm_mmi_firewall','_adm_mmi_honeypot')")->fetchColumn();
+    check('language keys stored for Firewall and Honeypot Traps menu items', $fwLangCount === 2, "found $fwLangCount of 2");
 }
 
 // ---------------------------------------------------------------------------
@@ -596,6 +738,9 @@ if ($baseUrl === '') {
         '/reports.php' => array(200),
         '/report.php' => array(200, 301, 302),
         '/profile_add.php' => array(200, 301, 302),
+        '/administration/firewall.php' => array(200, 301, 302),
+        '/administration/honeypot.php' => array(200, 301, 302),
+        '/firewall/ping.php' => array(200),
     );
     foreach ($pages as $path => $okCodes) {
         $res = httpGet($baseUrl . $path);
