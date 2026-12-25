@@ -129,7 +129,14 @@ class BxBaseFunctions
         
         $aMain = array_merge($aProfileInfo, $aConfig, $aMain);
 
-        return $sAddon . $this->genObjectsActions($aMain, 'Profile');
+        $sActions = $sAddon . $this->genObjectsActions($aMain, 'Profile');
+        if (function_exists('bx_mod_report_link')) {
+            $sReport = bx_mod_report_link('profile', $iProfileId, array('url' => getProfileLink($iProfileId)));
+            if ($sReport !== '')
+                $sActions .= '<div class="bx-mod-report-action" style="display:inline-block;">' . $sReport . '</div>';
+        }
+
+        return $sActions;
     }
 
     function TemplPageAddComponent($sKey)

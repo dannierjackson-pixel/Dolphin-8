@@ -94,7 +94,8 @@ $_ni = $_page['name_index'];
 // this is dynamic page -  send headers to do not cache this page
 send_headers_page_changed();
 $oAccountView = new BxTemplAccountView($member['ID'], $site, $dir);
-$_page_cont[$_ni]['page_main_code'] = $oAccountView->getCode();
+$sStaffPanel = function_exists('bx_mod_member_panel') ? bx_mod_member_panel($member['ID']) : '';
+$_page_cont[$_ni]['page_main_code'] = $sStaffPanel . $oAccountView->getCode();
 
 // Submenu actions
 $aVars = array(

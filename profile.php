@@ -37,6 +37,22 @@ if(isset($_GET[$sCodeLang]) || isset($_GET[$sCodeTempl])) {
 // check profile membership, status, privacy and if it is exists
 bx_check_profile_visibility($profileID, $memberID);
 
+// moderator and admin actions on this profile
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['mod_action']) && bx_mod_is_staff()) {
+    $sModAction = isset($_POST['mod_action']) ? $_POST['mod_action'] : '';
+    if ($sModAction == 'add_note') {
+        bx_mod_add_note($profileID, getLoggedId(), isset($_POST['mod_note']) ? $_POST['mod_note'] : '');
+    } elseif ($sModAction == 'suspend') {
+        $iDays = !empty($_POST['custom_days']) ? (int)$_POST['custom_days'] : (int)(isset($_POST['days']) ? $_POST['days'] : 0);
+        $sReason = isset($_POST['reason']) ? $_POST['reason'] : '';
+        bx_mod_suspend($profileID, $iDays, $sReason, getLoggedId(), !empty($_POST['send_email']));
+    } elseif ($sModAction == 'unsuspend') {
+        bx_mod_unsuspend($profileID);
+    }
+    header('Location: ' . getProfileLink($profileID) . '&mod_done=1');
+    exit;
+}
+
 // make profile view alert and record profile view event
 if ($profileID != $memberID) {
     require_once(BX_DIRECTORY_PATH_CLASSES . 'BxDolAlerts.php');
@@ -69,7 +85,8 @@ if(!empty($sUserInfo))
 $_page['header'] = process_line_output(getNickName($p_arr['ID'])) . $sUserInfo;
 
 $oPPV = new BxTemplProfileView($oProfile, $site, $dir);
-$_page_cont[$_ni]['page_main_code'] = $oPPV->getCode();
+$sModDone = isset($_GET['mod_done']) ? MsgBox('Moderation action saved.') : '';
+$_page_cont[$_ni]['page_main_code'] = $sModDone . $oPPV->getCode();
 $_page_cont[$_ni]['custom_block'] = '';
 $_page_cont[$_ni]['page_main_css'] = '';
 

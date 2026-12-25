@@ -220,6 +220,60 @@ class BxDolInstaller extends BxDolInstallerUtils
             WHERE m.`IDLevel` = (SELECT `ID` FROM `sys_acl_levels` WHERE `Name` = 'Promotion' LIMIT 1)
               AND a.`Name` IN ('forum private read', 'forum private post')
         ");
+
+        // Moderator system level: Standard permissions plus all moderation actions.
+        $iModerator = (int)$GLOBALS['MySQL']->getOne("SELECT `ID` FROM `sys_acl_levels` WHERE `Name` = 'Moderator' LIMIT 1");
+        if(!$iModerator)
+            return;
+
+        $GLOBALS['MySQL']->query("
+            INSERT IGNORE INTO `sys_acl_matrix`
+            (`IDLevel`, `IDAction`, `AllowedCount`, `AllowedPeriodLen`, `AllowedPeriodStart`, `AllowedPeriodEnd`, `AdditionalParamValue`)
+            SELECT " . $iModerator . ", m.`IDAction`, m.`AllowedCount`, m.`AllowedPeriodLen`, m.`AllowedPeriodStart`, m.`AllowedPeriodEnd`, m.`AdditionalParamValue`
+            FROM `sys_acl_matrix` m
+            WHERE m.`IDLevel` = " . $iStandard . "
+        ");
+
+        $GLOBALS['MySQL']->query("
+            INSERT IGNORE INTO `sys_acl_matrix`
+            (`IDLevel`, `IDAction`, `AllowedCount`, `AllowedPeriodLen`, `AllowedPeriodStart`, `AllowedPeriodEnd`, `AdditionalParamValue`)
+            SELECT " . $iModerator . ", a.`ID`, NULL, NULL, NULL, NULL, NULL
+            FROM `sys_acl_actions` a
+            WHERE a.`Name` IN (
+                'report content', 'moderator access', 'moderator notes',
+                'edit any profile', 'create additional profile',
+                'suspend members', 'suspend send email',
+                'comments edit any', 'comments remove any',
+                'ads edit any ad', 'ads delete any ad', 'ads approving',
+                'Articles Delete',
+                'blog posts edit any post', 'blog posts delete any post', 'blog posts approving',
+                'blog posts comments delete and edit',
+                'events comments delete and edit', 'events edit any event', 'events delete any event',
+                'events approve', 'events broadcast message',
+                'files delete', 'files approve', 'files edit',
+                'forum edit all', 'forum delete all', 'forum make sticky', 'forum del topics',
+                'forum move topics', 'forum hide topics', 'forum unhide topics',
+                'forum hide posts', 'forum unhide posts',
+                'groups comments delete and edit', 'groups edit any group', 'groups delete any group',
+                'groups approve groups', 'groups broadcast message',
+                'photos delete', 'photos approve', 'photos edit',
+                'sites edit any site', 'sites delete any site', 'sites approve',
+                'store product comments delete and edit', 'store edit any product',
+                'store delete any product', 'store approve product',
+                'videos delete', 'videos approve', 'videos edit',
+                'timeline repost', 'timeline post comment', 'timeline delete comment'
+            )
+        ");
+
+        // All normal member levels can report content.
+        $GLOBALS['MySQL']->query("
+            INSERT IGNORE INTO `sys_acl_matrix`
+            (`IDLevel`, `IDAction`, `AllowedCount`, `AllowedPeriodLen`, `AllowedPeriodStart`, `AllowedPeriodEnd`, `AdditionalParamValue`)
+            SELECT l.`ID`, a.`ID`, NULL, NULL, NULL, NULL, NULL
+            FROM `sys_acl_levels` l
+            JOIN `sys_acl_actions` a ON a.`Name` = 'report content'
+            WHERE l.`Name` IN ('Standard', 'Promotion', 'Brand Pro', 'Moderator')
+        ");
     }
     function uninstall($aParams)
     {

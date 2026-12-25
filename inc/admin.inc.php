@@ -268,6 +268,12 @@ function check_logged()
 		$GLOBALS['oSysTemplate']->addCssStyle('.bx-hide-when-logged-in', array(
 			'display' => 'none'
 		));
+
+	if($bLogged && function_exists('isModerator') && isModerator())
+		$GLOBALS['logged']['moderator'] = true;
+
+	if(function_exists('bx_mod_expire_suspensions'))
+		bx_mod_expire_suspensions();
 }
 
 // 0 - member, 1 - admin

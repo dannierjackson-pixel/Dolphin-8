@@ -48,6 +48,14 @@ class BxWallTemplate extends BxDolModuleTemplate
         else if(!$bResult || ($bResult && empty($aResult['content'])))
             return '';
 
+        if ($sDisplayType == BX_WALL_VIEW_TIMELINE && function_exists('bx_mod_report_link')) {
+            $sReportLink = bx_mod_report_link('wall_post', $aEvent['id'], array(
+                'url' => function_exists('bx_mod_wall_post_url') ? bx_mod_wall_post_url($aEvent['id'], (int)$aEvent['object_id']) : '',
+            ));
+            if ($sReportLink !== '')
+                $aResult['content'] .= '<div class="wall-report-link">' . $sReportLink . '</div>';
+        }
+
         $sResult = "";
         switch($sDisplayType) {
 			case BX_WALL_VIEW_TIMELINE:
@@ -131,6 +139,14 @@ class BxWallTemplate extends BxDolModuleTemplate
         	default:
 				$aResult['comments'] = $this->getDefaultComments($aEvent['id']);
 		}
+
+        if (function_exists('bx_mod_report_link')) {
+            $sReportLink = bx_mod_report_link('wall_post', $aEvent['id'], array(
+                'url' => function_exists('bx_mod_wall_post_url') ? bx_mod_wall_post_url($aEvent['id'], (int)$aEvent['object_id']) : '',
+            ));
+            if ($sReportLink !== '')
+                $aResult['content'] .= '<div class="wall-report-link">' . $sReportLink . '</div>';
+        }
 
         return $this->parseHtmlByTemplateName('balloon', array(
             'post_type' => bx_ltrim_str($aEvent['type'], $sPrefix, ''),

@@ -452,6 +452,9 @@ class BxBaseProfileGenerator extends BxDolProfile
             'bx_repeat:menu_items' => $aTmplVarsMenu,
         ));
 
+        if (function_exists('bx_mod_profile_staff_block'))
+            $sContent .= bx_mod_profile_staff_block((int)$p_arr['ID']);
+
     	return array($sContent, array(), array(), true);
     }
     

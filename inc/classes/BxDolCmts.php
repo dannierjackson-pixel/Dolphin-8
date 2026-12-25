@@ -403,12 +403,16 @@ class BxDolCmts
     // is edit any comment allowed
     function isEditAllowedAll ()
     {
+        if (function_exists('bx_mod_can'))
+            return bx_mod_can(getLoggedId(), 'comments edit any');
         return isAdmin() ? true : false;
     }
 
     // is removing any comment allowed
     function isRemoveAllowedAll ()
     {
+        if (function_exists('bx_mod_can'))
+            return bx_mod_can(getLoggedId(), 'comments remove any');
         return isAdmin() ? true : false;
     }
 

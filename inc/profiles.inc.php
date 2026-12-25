@@ -12,6 +12,7 @@ require_once( BX_DIRECTORY_PATH_INC . 'design.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'images.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'params.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'tags.inc.php' );
+require_once( BX_DIRECTORY_PATH_INC . 'moderation.inc.php' );
 
 // user roles
 define('BX_DOL_ROLE_GUEST',     0);
@@ -59,7 +60,11 @@ function isAffiliate($iId = 0)
 }
 function isModerator($iId = 0)
 {
-    return isRole(BX_DOL_ROLE_MODERATOR, $iId);
+    if (isRole(BX_DOL_ROLE_MODERATOR, $iId))
+        return true;
+
+    $iId = $iId ? (int)$iId : (int)getLoggedId();
+    return function_exists('bx_mod_is_moderator_level') ? bx_mod_is_moderator_level($iId) : false;
 }
 function isRole($iRole, $iId = 0)
 {
@@ -552,6 +557,7 @@ function isLoggedBanned($iCurUserID = 0)
             SELECT *
             FROM `sys_admin_ban_list`
             WHERE `ProfID`='{$iCCurUserID}'
+              AND (`Time`='0' OR DATE_ADD(`DateTime`, INTERVAL `Time` SECOND) > NOW())
         ";
         $res = db_res($CheckSQL);
         if (db_affected_rows($res)>0) {

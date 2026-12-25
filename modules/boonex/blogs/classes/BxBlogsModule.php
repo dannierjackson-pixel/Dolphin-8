@@ -1358,6 +1358,14 @@ EOF;
         $oTmpBlogSearch->aCurrent['paginate']['perPage'] = 1;
         $sPostStringVal = $oTmpBlogSearch->displayResultBlock();
 
+        if (function_exists('bx_mod_report_link')) {
+            $sReportLink = bx_mod_report_link('blog_post', $this->iViewingPostID, array(
+                'url' => $this->genUrl($this->iViewingPostID, $this->aViewingPostInfo['PostUri']),
+            ));
+            if ($sReportLink !== '')
+                $sPostStringVal .= '<div style="padding:0 10px 10px;">' . $sReportLink . '</div>';
+        }
+
         // back - forward func
         $iOwnerID = (int)$this->aViewingPostInfo['OwnerID'];
 

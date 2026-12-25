@@ -64,6 +64,8 @@ class BxDolPEditProcessor extends BxDolPageView
                 // check if this member is owner
                 if( $this -> iProfileID == $iMemberID )
                     $this -> iArea = 2;
+                elseif( function_exists('bx_mod_can') && bx_mod_can($iMemberID, 'edit any profile') )
+                    $this -> iArea = 4;
             }
         } elseif( $logged['admin'] )
             $this -> iArea = 3;
@@ -389,7 +391,7 @@ class BxDolPEditProcessor extends BxDolPageView
         if( !getParam('autoApproval_ifProfile') && $this -> iArea == 2 )
             $aUpd['Status'] = 'Approval';
 
-        if( ( $this -> iArea == 3 or $this -> iArea == 4 ) and isset( $_POST['doSetMembership'] ) and $_POST['doSetMembership'] == 'yes' )
+        if( $this -> iArea == 3 and isset( $_POST['doSetMembership'] ) and $_POST['doSetMembership'] == 'yes' )
             $this -> setMembership();
 
 		$bResult = $this -> oPC -> updateProfile( $this -> iProfileID, $aUpd );
@@ -457,7 +459,7 @@ $_page['extra_js']  .= '<script type="text/javascript" language="JavaScript" src
 
 check_logged();
 
-if (!(isAdmin() || isModerator() || (isLogged() && getLoggedId() == bx_get('ID')))) {
+if (!(isAdmin() || (isLogged() && getLoggedId() == bx_get('ID')) || (isModerator() && bx_mod_can(getLoggedId(), 'edit any profile')))) {
     $GLOBALS['oSysTemplate']->displayAccessDenied ();
     exit;
 }

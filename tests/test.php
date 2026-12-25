@@ -101,7 +101,7 @@ check('PHP 8.0 or newer', version_compare(PHP_VERSION, '8.0.0', '>='), PHP_VERSI
 foreach (array('inc', 'administration', 'modules/boonex', 'templates', 'plugins') as $dir)
     check("folder exists: $dir", is_dir($root . '/' . $dir));
 
-foreach (array('index.php', 'member.php', 'profile.php', 'join.php', 'administration/profiles.php') as $file)
+foreach (array('index.php', 'member.php', 'profile.php', 'join.php', 'administration/profiles.php', 'report.php', 'reports.php', 'profile_add.php', 'inc/moderation.inc.php') as $file)
     check("file exists: $file", is_file($root . '/' . $file));
 
 // SQL update files for existing sites live in sql/, not in the site root.
@@ -112,6 +112,7 @@ $rootSqlFiles = glob($root . '/*.sql');
 check('no SQL update files in the site root', empty($rootSqlFiles),
     implode(', ', array_map('basename', (array)$rootSqlFiles)));
 check('SQL update folder has update files', count((array)glob($root . '/sql/*.sql')) > 0);
+check('moderation update SQL exists: sql/update_v8_moderation.sql', is_file($root . '/sql/update_v8_moderation.sql'));
 
 // ---------------------------------------------------------------------------
 // 2. Install page text and fresh install SQL.
@@ -277,6 +278,189 @@ if (is_file($root . '/install/sql/v74.sql')) {
 }
 
 // ---------------------------------------------------------------------------
+// Moderation: Moderator level, reports, notes and suspensions.
+// ---------------------------------------------------------------------------
+
+$err = '';
+$moderationSql = readSource($root . '/sql/update_v8_moderation.sql', $err);
+check('moderation update SQL exists and is readable', $moderationSql !== '', $err);
+foreach (array('sys_reports', 'sys_mod_notes', 'sys_mod_suspensions', 'sys_profile_links') as $table)
+    check("moderation update SQL creates $table", strpos($moderationSql, 'CREATE TABLE IF NOT EXISTS `' . $table . '`') !== false);
+check('moderation update SQL creates Moderator as a system level',
+    strpos($moderationSql, "'Moderator', 'member.png', 'Moderator membership level.', 'yes', 'no', 'no', 5") !== false &&
+    strpos($moderationSql, "SET `Active` = 'yes', `Purchasable` = 'no', `Removable` = 'no'") !== false, $err);
+check('moderation update SQL grants permissions by action name',
+    strpos($moderationSql, "'blog posts edit any post'") !== false &&
+    strpos($moderationSql, "'forum edit all'") !== false &&
+    strpos($moderationSql, "'groups edit any group'") !== false &&
+    strpos($moderationSql, "'comments edit any'") !== false &&
+    strpos($moderationSql, "'suspend members'") !== false &&
+    strpos($moderationSql, "'moderator access'") !== false, $err);
+check('moderation update SQL lets normal member levels report content',
+    strpos($moderationSql, "WHERE l.`Name` IN ('Standard', 'Promotion', 'Brand Pro', 'Moderator')") !== false, $err);
+check('membership install SQL includes the moderation tables and level',
+    $membershipSql !== '' &&
+    strpos($membershipSql, 'CREATE TABLE IF NOT EXISTS `sys_reports`') !== false &&
+    strpos($membershipSql, "'Moderator', 'member.png', 'Moderator membership level.', 'yes', 'no', 'no', 5") !== false, $err);
+if (is_file($root . '/install/sql/v74.sql')) {
+    $err = '';
+    $freshInstallSql = readSource($root . '/install/sql/v74.sql', $err);
+    check('fresh install SQL includes moderation tables and Moderator level',
+        $freshInstallSql !== '' &&
+        strpos($freshInstallSql, 'CREATE TABLE IF NOT EXISTS `sys_reports`') !== false &&
+        strpos($freshInstallSql, 'CREATE TABLE IF NOT EXISTS `sys_mod_notes`') !== false &&
+        strpos($freshInstallSql, "'Moderator', 'member.png', 'Moderator membership level.', 'yes', 'no', 'no', 5") !== false, $err);
+} else {
+    skip('fresh install SQL moderation checks', 'install folder was removed from this site');
+}
+check('installer syncs Moderator permissions after a module install',
+    strpos($installerSrc, 'Moderator system level: Standard permissions plus all moderation actions.') !== false &&
+    strpos($installerSrc, 'moderator access') !== false &&
+    strpos($installerSrc, 'comments edit any') !== false, $err);
+
+// Test setup for moderation features:
+// Existing site: run sql/update_v8_moderation.sql in phpMyAdmin or MySQL, then
+// clear the cache from Admin -> Tools -> Cache (or clear the cache folder).
+// Fresh install: install/sql/v74.sql and the Membership module install SQL
+// include the same preset. Reinstalling the Membership module also runs the
+// installer sync and adds missing moderation actions to Moderator.
+// 1. Admin -> Settings -> Membership Levels: Moderator is under System, active,
+//    not purchasable and not removable. Standard shows "report content".
+// 2. As a member, open a profile, a blog post, a wall post and a comment.
+//    Each shows a Report link. Open Report, choose one of the 7 kinds, submit.
+// 3. As Admin or Moderator, member.php shows Report links for all 7 kinds and
+//    "Create another profile". reports.php?kind=<kind> lists only that kind
+//    with the reported profile, content link, reported profile IP, reporter
+//    thumbnail and name.
+// 4. Open the reported profile as staff. Under the cover is Staff status,
+//    Notes (add note; list shows author thumbnail, name, date) and the
+//    suspension form. Normal members must not see this block.
+// 5. Suspend a normal member for 3 days with Send email checked. The profile
+//    status becomes Suspended, the member cannot log in, and one email is sent.
+//    Lift suspension or let it expire: status returns to Active.
+// 6. Create another profile from member.php -> Create another profile.
+//    It keeps the Admin or Moderator status and active memberships. Switch
+//    profiles from member.php and confirm staff controls stay available.
+// 7. As a moderator, edit another member's profile, comment, post, group or
+//    forum as allowed by Moderator permissions. Remove "edit any profile" from
+//    Moderator in Admin -> Membership Levels and confirm the edit is blocked.
+// 8. Run: php tests/test.php --url=http://localhost/dolph8/
+$err = '';
+$moderationSrc = readSource($root . '/inc/moderation.inc.php', $err);
+check('moderation helper has all seven report kinds',
+    $moderationSrc !== '' &&
+    strpos($moderationSrc, "'adult_content'") !== false &&
+    strpos($moderationSrc, "'bullying'") !== false &&
+    strpos($moderationSrc, "'scam'") !== false &&
+    strpos($moderationSrc, "'spam'") !== false &&
+    strpos($moderationSrc, "'stalking'") !== false &&
+    strpos($moderationSrc, "'troll'") !== false &&
+    strpos($moderationSrc, "'terroristic_threat'") !== false, $err);
+check('moderation helper emails the suspended member without exposing the address',
+    $moderationSrc !== '' &&
+    strpos($moderationSrc, 'function bx_mod_send_suspension_email') !== false &&
+    strpos($moderationSrc, 'sendMail($aProfile[\'Email\']') !== false &&
+    strpos($moderationSrc, 'function bx_mod_suspend(') !== false &&
+    strpos($moderationSrc, '`EmailSent`') !== false, $err);
+check('moderation helper checks permissions and suspension expiry',
+    $moderationSrc !== '' &&
+    strpos($moderationSrc, 'function bx_mod_can(') !== false &&
+    strpos($moderationSrc, 'function bx_mod_can_suspend(') !== false &&
+    strpos($moderationSrc, 'function bx_mod_expire_suspensions(') !== false &&
+    strpos($moderationSrc, "'suspend members'") !== false, $err);
+
+$err = '';
+$reportsSrc = readSource($root . '/reports.php', $err);
+check('report pages are staff-only and filter by kind',
+    $reportsSrc !== '' &&
+    strpos($reportsSrc, "bx_mod_can(getLoggedId(), 'moderator access')") !== false &&
+    strpos($reportsSrc, 'bx_mod_get_reports($sKind)') !== false &&
+    strpos($reportsSrc, 'SignupIP') !== false && strpos($reportsSrc, 'LastLoginIP') !== false, $err);
+check('report pages show reporter, profile notes and suspension controls',
+    $reportsSrc !== '' &&
+    strpos($reportsSrc, 'get_member_thumbnail($iReporter') !== false &&
+    strpos($reportsSrc, 'bx_mod_get_notes($iReported)') !== false &&
+    strpos($reportsSrc, 'Profile notes') !== false &&
+    strpos($reportsSrc, "mod_action\" value=\"suspend\"") !== false &&
+    strpos($reportsSrc, "mod_action\" value=\"unsuspend\"") !== false, $err);
+
+$err = '';
+$reportSrc = readSource($root . '/report.php', $err);
+check('report form requires a report kind and shows the reported profile',
+    $reportSrc !== '' &&
+    strpos($reportSrc, 'name="kind"') !== false &&
+    strpos($reportSrc, 'bx_mod_report_types()') !== false &&
+    strpos($reportSrc, 'bx_mod_submit_report') !== false &&
+    strpos($reportSrc, 'get_member_thumbnail') !== false, $err);
+
+$err = '';
+$profileAddSrc = readSource($root . '/profile_add.php', $err);
+check('extra profile page creates and switches staff profiles',
+    $profileAddSrc !== '' &&
+    strpos($profileAddSrc, 'bx_mod_create_extra_profile') !== false &&
+    strpos($profileAddSrc, 'bx_mod_switch_profile') !== false &&
+    strpos($profileAddSrc, 'switch_failed') !== false, $err);
+
+$err = '';
+$profileSrc = readSource($root . '/profile.php', $err);
+check('profile page handles note, suspend and unsuspend actions for staff',
+    $profileSrc !== '' &&
+    strpos($profileSrc, "\$sModAction == 'add_note'") !== false &&
+    strpos($profileSrc, "\$sModAction == 'suspend'") !== false &&
+    strpos($profileSrc, "\$sModAction == 'unsuspend'") !== false, $err);
+
+$err = '';
+$profileGenSrc = readSource($root . '/templates/base/scripts/BxBaseProfileGenerator.php', $err);
+check('profile cover adds the staff-only notes block',
+    $profileGenSrc !== '' && strpos($profileGenSrc, 'bx_mod_profile_staff_block') !== false, $err);
+
+$err = '';
+$functionsSrc = readSource($root . '/templates/base/scripts/BxBaseFunctions.php', $err);
+check('profile actions include the report link',
+    $functionsSrc !== '' && strpos($functionsSrc, "bx_mod_report_link('profile'") !== false, $err);
+
+$err = '';
+$blogsSrc = readSource($root . '/modules/boonex/blogs/classes/BxBlogsModule.php', $err);
+check('blog posts include the report link',
+    $blogsSrc !== '' && strpos($blogsSrc, "bx_mod_report_link('blog_post'") !== false, $err);
+
+$err = '';
+$wallSrc = readSource($root . '/modules/boonex/wall/classes/BxWallTemplate.php', $err);
+check('wall posts include the report link',
+    $wallSrc !== '' && substr_count($wallSrc, "bx_mod_report_link('wall_post'") >= 2, $err);
+
+$err = '';
+$cmtsViewSrc = readSource($root . '/templates/base/scripts/BxBaseCmtsView.php', $err);
+check('comments include the report link',
+    $cmtsViewSrc !== '' && strpos($cmtsViewSrc, "bx_mod_report_link('comment'") !== false, $err);
+
+$err = '';
+$cmtsSrc = readSource($root . '/inc/classes/BxDolCmts.php', $err);
+check('moderator comment edit and delete use permissions',
+    $cmtsSrc !== '' &&
+    strpos($cmtsSrc, "bx_mod_can(getLoggedId(), 'comments edit any')") !== false &&
+    strpos($cmtsSrc, "bx_mod_can(getLoggedId(), 'comments remove any')") !== false, $err);
+
+$err = '';
+$peditSrc = readSource($root . '/pedit.php', $err);
+check('profile edit for moderators is controlled by edit any profile permission',
+    $peditSrc !== '' &&
+    strpos($peditSrc, "bx_mod_can(\$iMemberID, 'edit any profile')") !== false &&
+    strpos($peditSrc, "bx_mod_can(getLoggedId(), 'edit any profile')") !== false, $err);
+
+$err = '';
+$modProfilesSrc = readSource($root . '/inc/profiles.inc.php', $err);
+$modAdminInc = readSource($root . '/inc/admin.inc.php', $err);
+check('profiles helper loads moderation code and checks Moderator level',
+    $modProfilesSrc !== '' &&
+    strpos($modProfilesSrc, "'moderation.inc.php'") !== false &&
+    strpos($modProfilesSrc, 'bx_mod_is_moderator_level($iId)') !== false &&
+    strpos($modProfilesSrc, 'DATE_ADD(`DateTime`, INTERVAL `Time` SECOND) > NOW()') !== false, $err);
+check('login checks run moderation suspension expiry',
+    $modAdminInc !== '' && strpos($modAdminInc, 'bx_mod_expire_suspensions()') !== false &&
+    strpos($modAdminInc, "\$GLOBALS['logged']['moderator'] = true") !== false, $err);
+
+// ---------------------------------------------------------------------------
 // Member login by email, username still required at join.
 // ---------------------------------------------------------------------------
 
@@ -330,6 +514,22 @@ if ($pdo instanceof PDO) {
     $tables = array_map('strtolower', $pdo->query('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN, 0));
     foreach (array('Profiles', 'sys_options', 'sys_profile_fields', 'sys_modules', 'sys_localization_keys', 'sys_page_compose') as $table)
         check("table exists: $table", in_array(strtolower($table), $tables, true));
+
+    foreach (array('sys_reports', 'sys_mod_notes', 'sys_mod_suspensions', 'sys_profile_links') as $table)
+        check("moderation table exists: $table", in_array(strtolower($table), $tables, true));
+
+    $modLevel = $pdo->query("SELECT `ID`, `Active`, `Purchasable`, `Removable` FROM `sys_acl_levels` WHERE `Name` = 'Moderator' LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    check('Moderator system level is active and not removable',
+        !empty($modLevel) && $modLevel['Active'] === 'yes' && $modLevel['Purchasable'] === 'no' && $modLevel['Removable'] === 'no');
+
+    $reportStandard = (int)$pdo->query("SELECT COUNT(*) FROM `sys_acl_matrix` m JOIN `sys_acl_levels` l ON l.`ID` = m.`IDLevel` JOIN `sys_acl_actions` a ON a.`ID` = m.`IDAction` WHERE l.`Name` = 'Standard' AND a.`Name` = 'report content'")->fetchColumn();
+    check('Standard members can report content', $reportStandard > 0);
+
+    $modPermissionCount = (int)$pdo->query("SELECT COUNT(DISTINCT a.`Name`) FROM `sys_acl_matrix` m JOIN `sys_acl_levels` l ON l.`ID` = m.`IDLevel` JOIN `sys_acl_actions` a ON a.`ID` = m.`IDAction` WHERE l.`Name` = 'Moderator' AND a.`Name` IN ('report content','moderator access','moderator notes','edit any profile','create additional profile','suspend members','suspend send email','comments edit any','comments remove any')")->fetchColumn();
+    check('Moderator level has the new moderation permissions', $modPermissionCount === 9, "found $modPermissionCount of 9");
+
+    $modModulePermissions = (int)$pdo->query("SELECT COUNT(DISTINCT a.`Name`) FROM `sys_acl_matrix` m JOIN `sys_acl_levels` l ON l.`ID` = m.`IDLevel` JOIN `sys_acl_actions` a ON a.`ID` = m.`IDAction` WHERE l.`Name` = 'Moderator' AND a.`Name` IN ('forum edit all','blog posts edit any post','groups edit any group')")->fetchColumn();
+    check('Moderator level has module edit permissions when modules are installed', $modModulePermissions === 3, "found $modModulePermissions of 3");
 
     $columns = $pdo->query('SHOW COLUMNS FROM `Profiles`')->fetchAll(PDO::FETCH_COLUMN, 0);
     foreach (array('SignupIP', 'LastLoginIP', 'AccountType', 'BrandName', 'BrandCategory', 'BrandWebsite', 'BrandAbout') as $col)
@@ -393,6 +593,9 @@ if ($baseUrl === '') {
         '/' => array(200),
         '/member.php' => array(200),
         '/administration/profiles.php' => array(200, 301, 302),
+        '/reports.php' => array(200),
+        '/report.php' => array(200, 301, 302),
+        '/profile_add.php' => array(200, 301, 302),
     );
     foreach ($pages as $path => $okCodes) {
         $res = httpGet($baseUrl . $path);

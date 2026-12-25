@@ -62,6 +62,10 @@ SQL update files for existing sites are in `sql/`. Run them in phpMyAdmin or
 the MySQL command line, one file at a time, in the order in the file notes.
 Clear the cache after each update. New SQL update files go in `sql/`.
 
+- `sql/update_v8_moderation.sql` - Moderator system membership, reports,
+  private profile notes, temporary suspensions and additional staff profiles.
+  Fresh installs already include this update.
+
 ## Themes
 
 - `templates/tmpl_evo` - the default theme

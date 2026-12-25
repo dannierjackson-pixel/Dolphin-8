@@ -322,6 +322,16 @@ class BxBaseCmtsView extends BxDolCmts
         if ($isJustPosted && $n && !$isEditAllowedPermanently)
             $sRet .= '<span class="sys-bullet"></span>' . _t('_edit_available_for_N_seconds', $n);
 
+        if (function_exists('bx_mod_report_link') && (int)$a['cmt_author_id'] !== (int)$this->_getAuthorId()) {
+            $sReport = bx_mod_report_link('comment', $a['cmt_id'], array(
+                'system' => $this->_sSystem,
+                'object' => $this->getId(),
+                'url'    => $this->getBaseUrl(),
+            ));
+            if ($sReport !== '')
+                $sRet .= '<span class="sys-bullet"></span>' . $sReport;
+        }
+
         $sRet .= '</td><td class="' . $this->_sStylePrefix . '-cont-r">&nbsp;</td></tr>';
         return $sRet;
     }
