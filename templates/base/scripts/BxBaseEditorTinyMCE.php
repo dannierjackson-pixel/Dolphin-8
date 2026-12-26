@@ -46,6 +46,8 @@ class BxBaseEditorTinyMCE extends BxDolEditor
                             {bx_var_custom_init}
                             {bx_var_custom_conf}
                             license_key: 'gpl',
+                            promotion: false,
+                            branding: false,
                             base_url: '{bx_url_tinymce_base}',
                             suffix: '.min',
                             cache_suffix: '?v=8.12.0',
