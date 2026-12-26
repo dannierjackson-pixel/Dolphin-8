@@ -46,7 +46,11 @@ $iOwnerGiven = (int)bx_get('owner');
 if ($iOwnerGiven && isAdmin() && getUsername($iOwnerGiven))
     $iOwner = $iOwnerGiven;
 
-$aResult = BxDolPostPhotos::add($_FILES['file']['tmp_name'], $iOwner);
+try {
+    $aResult = BxDolPostPhotos::add($_FILES['file']['tmp_name'], $iOwner);
+} catch (Throwable $e) {
+    bxPostPhotoAnswer(array('error' => strip_tags(_t('_sys_txt_upload_failed'))), 400);
+}
 
 if (!empty($aResult['error']))
     bxPostPhotoAnswer(array('error' => strip_tags($aResult['error'])), 400);

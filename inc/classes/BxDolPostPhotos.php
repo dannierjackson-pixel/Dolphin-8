@@ -49,6 +49,10 @@ class BxDolPostPhotos
                 return array('error' => _t('_sys_txt_wrong_file_extension'));
         }
 
+        //--- A file can have a correct header and still be broken inside.
+        if (!self::_isReadableImage($sTmpFile))
+            return array('error' => _t('_sys_txt_wrong_file_extension'));
+
         $sPath = BX_DIRECTORY_PATH_ROOT . 'modules/boonex/photos/data/files/';
         if (!is_dir($sPath) || !is_writable($sPath))
             return array('error' => _t('_sys_txt_upload_failed'));
@@ -84,28 +88,72 @@ class BxDolPostPhotos
 
         $sOriginal = $sPath . $iId . '.' . $sExt;
         if (!move_uploaded_file($sTmpFile, $sOriginal)) {
-            db_res("DELETE FROM `bx_photos_main` WHERE `ID` = " . $iId);
+            self::_removePhoto($iId, $sExt, $sPath);
             return array('error' => _t('_sys_txt_upload_failed'));
         }
         @chmod($sOriginal, 0644);
 
         //--- The same sizes that the Photos module makes.
-        imageResize($sOriginal, $sPath . $iId . '_m.jpg', 600, 600, true);
-        imageResize($sOriginal, $sPath . $iId . '_t.jpg', 240, 240, true, true);
-        imageResize($sOriginal, $sPath . $iId . '_t_2x.jpg', 480, 480, true, true);
-        imageResize($sOriginal, $sPath . $iId . '_rt.jpg', 64, 64, true, true);
-        imageResize($sOriginal, $sPath . $iId . '_ri.jpg', 32, 32, true, true);
+        $aResize = array(
+            '_m'    => array(600, 600, false),
+            '_t'    => array(240, 240, true),
+            '_t_2x' => array(480, 480, true),
+            '_rt'   => array(64, 64, true),
+            '_ri'   => array(32, 32, true),
+        );
+        $bResizeOk = true;
+        try {
+            foreach ($aResize as $sSuffix => $aSizeSpec) {
+                $sDst = $sPath . $iId . $sSuffix . '.jpg';
+                $iRes = @imageResize($sOriginal, $sDst, $aSizeSpec[0], $aSizeSpec[1], true, $aSizeSpec[2]);
+                if (0 !== (int)$iRes || !is_file($sDst) || !@getimagesize($sDst)) {
+                    $bResizeOk = false;
+                    break;
+                }
+            }
+        } catch (Throwable $e) {
+            $bResizeOk = false;
+        }
 
-        //--- The medium picture is the one that the text shows.
-        if (!is_file($sPath . $iId . '_m.jpg')) {
-            self::_removeFiles($iId, $sExt, $sPath);
-            db_res("DELETE FROM `bx_photos_main` WHERE `ID` = " . $iId);
+        //--- Remove the picture and its database row if any size failed.
+        if (!$bResizeOk) {
+            self::_removePhoto($iId, $sExt, $sPath);
             return array('error' => _t('_sys_txt_upload_failed'));
         }
 
         self::_addToAlbum($iId, $iOwner);
 
         return array('id' => $iId, 'url' => self::getUrl($iId), 'name' => $sTitle);
+    }
+
+    /**
+     * Check that the picture data can be decoded, not just that its header is valid.
+     */
+    protected static function _isReadableImage ($sFile)
+    {
+        if (!function_exists('imagecreatefromstring'))
+            return true;
+
+        $sData = @file_get_contents($sFile);
+        if (false === $sData || '' === $sData)
+            return false;
+
+        try {
+            $rImage = @imagecreatefromstring($sData);
+        } catch (Throwable $e) {
+            return false;
+        }
+
+        return false !== $rImage;
+    }
+
+    /**
+     * Remove a picture that was not saved: its files and its database row.
+     */
+    protected static function _removePhoto ($iId, $sExt, $sPath)
+    {
+        self::_removeFiles($iId, $sExt, $sPath);
+        db_res("DELETE FROM `bx_photos_main` WHERE `ID` = " . (int)$iId);
     }
 
     /**
