@@ -1365,10 +1365,6 @@ For any further information please <a href="{1}contact.php">contact us</a>
         <a href="{0}modules.php">here</a>
     </li>
     <li>
-        If using Facebook Connect, Generate your own Facebook keys and fill them in
-        <a href="{1}modules/?r=facebook_connect/administration/">here</a>
-    </li>
-    <li>
         Build your site homepage blocks
         <a href="{0}pageBuilder.php?Page=index">here</a>
     </li>

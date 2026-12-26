@@ -1323,10 +1323,6 @@ $LANG= array(
         <a href="{0}modules.php">здесь</a>
     </li>
     <li>
-        Как при использовании Facebook Connect сгенерировать свои Facebook ключи и ввести их
-        <a href="{1}modules/?r=facebook_connect/administration/">здесь</a>
-    </li>
-    <li>
         Как создать блоки для домашней страницы сайта
         <a href="{0}pageBuilder.php?Page=index">здесь</a>
     </li>

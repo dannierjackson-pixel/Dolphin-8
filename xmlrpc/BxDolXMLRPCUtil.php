@@ -271,10 +271,7 @@ class BxDolXMLRPCUtil
 
     static function service ($sModuleUri, $sMethod, $aParams = array(), $sClass = 'Module')
     {
-        $a =  array (
-            'facebook_connect|login' => 1,
-            'facebook_connect|supported' => 1,
-        );
+        $a = array();
         if (!isset($a[$sModuleUri . '|' . $sMethod]))
             return self::_xmlrpcval_auto('');
         $mixed = BxDolService::call($sModuleUri, $sMethod, $aParams, $sClass);
