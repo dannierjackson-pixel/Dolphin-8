@@ -12,7 +12,7 @@ if (function_exists('mb_internal_encoding')) {
 }
 
 if (version_compare(phpversion(), "5.3.0", ">=") == 1) {
-    error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED);
+    error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_WARNING);
 } else {
     error_reporting(E_ALL & ~E_NOTICE);
 }
@@ -25,7 +25,7 @@ if (isset($_GET['refresh']) && $_GET['refresh']) {
     header("Pragma: no-cache");
 }
 
-if (!file_exists('./inc/header.inc.php')) {
+if (!file_exists(__DIR__ . '/inc/header.inc.php')) {
     header("Location: install/");
     exit;
 }
@@ -36,7 +36,7 @@ if (isset($_GET['orca_integration']) && $_GET['orca_integration'] && preg_match(
     define('BX_ORCA_INTEGRATION', 'dolphin');
 }
 
-require_once('./inc/header.inc.php');
+require_once(__DIR__ . '/inc/header.inc.php');
 
 $ret = @include_once($gConf['dir']['inc'] . 'util.inc.php');
 if (!$ret) {
@@ -66,6 +66,7 @@ require_once($gConf['dir']['base'] . 'integrations/' . BX_ORCA_INTEGRATION . '/c
 require_once($gConf['dir']['base'] . 'integrations/' . BX_ORCA_INTEGRATION . '/design.php'); // include custom header/footer
 
 $action        = isset($_GET['action']) ? $_GET['action'] : (isset($_POST['action']) ? $_POST['action'] : '');
+global $l;
 $l             = 'base64_decode';
 $_GET['debug'] = isset($_GET['debug']) && $_GET['debug'] ? 1 : 0;
 $_GET['trans'] = isset ($_GET['trans']) && $_GET['trans'] ? 1 : 0;

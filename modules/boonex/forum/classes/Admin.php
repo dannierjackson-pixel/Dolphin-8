@@ -290,7 +290,7 @@ EOF;
             return '<ret>0</ret>';
         }
 
-        require_once( './classes/BxLang.php' );
+        require_once( __DIR__ . '/BxLang.php' );
         require_once( $gConf['dir']['xml'].'lang.php' );
 
         $sLang = isset($_GET['lang']) && preg_match("/^[a-z]{2}$/", $_GET['lang']) ? $_GET['lang'] : $gConf['lang'];

@@ -83,7 +83,7 @@ class BxDolOrcaForumsHome extends BxDolPageView
 }
 
 
-global $_page, $glHeader, $glFooter, $logged, $_ni;
+global $_page, $_page_cont, $glHeader, $glFooter, $glIndexBegin, $glIndexEnd, $logged, $_ni;
 
 $GLOBALS['name_index'] = $_page['name_index'] = 55;
 
@@ -120,6 +120,7 @@ if (BX_ORCA_INTEGRATION == 'dolphin') {
     $GLOBALS['oTopMenu']->setCustomSubActions($aVars, 'bx_forum_title', false);
 }
 
+$sEditor = '';
 if (isLogged()) {
     bx_import('BxDolEditor');
     $oEditor = BxDolEditor::getObjectInstance();
