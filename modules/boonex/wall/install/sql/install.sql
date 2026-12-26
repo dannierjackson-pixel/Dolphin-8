@@ -223,3 +223,18 @@ INSERT INTO `sys_objects_charts` (`object`, `title`, `table`, `field_date_ts`, `
 SET @iMaxOrderExports = (SELECT MAX(`order`)+1 FROM `sys_objects_exports`);
 INSERT INTO `sys_objects_exports` (`object`, `title`, `class_name`, `class_file`, `order`, `active`) VALUES
 ('bx_wall', '_wall', 'BxWallExport', 'modules/boonex/wall/classes/BxWallExport.php', @iMaxOrderExports, 1);
+
+-- BEGIN Dolphin 8 page layout defaults
+-- Saved from the XAMPP site on 2026-12-26. These updates keep the current
+-- page columns, right sidebars, block order, visibility and settings as defaults.
+SET SESSION sql_mode = '';
+
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 11, `ColWidth` = 75, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'wall\', \'view_block_index_outline\');' WHERE `Page` = 'index' AND `Func` = 'PHP' AND `Caption` = '_wall_pc_view_index_ol' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 12, `ColWidth` = 75, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'wall\', \'post_block_index_timeline\');' WHERE `Page` = 'index' AND `Func` = 'PHP' AND `Caption` = '_wall_pc_post_index_tl' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 13, `ColWidth` = 75, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'wall\', \'view_block_index_timeline\');' WHERE `Page` = 'index' AND `Func` = 'PHP' AND `Caption` = '_wall_pc_view_index_tl' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 2, `ColWidth` = 75, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'wall\', \'view_block_account_timeline\', array($this->iMember));' WHERE `Page` = 'member' AND `Func` = 'PHP' AND `Caption` = '_wall_pc_view_account_tl' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 2, `ColWidth` = 75, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'wall\', \'post_block_profile_timeline\', array($this->oProfileGen->_iProfileID));' WHERE `Page` = 'profile' AND `Func` = 'PHP' AND `Caption` = '_wall_pc_post_profile_tl' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 3, `ColWidth` = 75, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'wall\', \'view_block_profile_timeline\', array($this->oProfileGen->_iProfileID));' WHERE `Page` = 'profile' AND `Func` = 'PHP' AND `Caption` = '_wall_pc_view_profile_tl' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 0, `ColWidth` = 100, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'wall' AND `Func` = 'Post' AND `Caption` = '_wall_pc_post' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 1, `ColWidth` = 100, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'wall' AND `Func` = 'View' AND `Caption` = '_wall_pc_view' LIMIT 1;
+-- END Dolphin 8 page layout defaults

@@ -295,6 +295,17 @@
         max-width:500px;
         height:auto;
     }
+    div.cmt-body div.cmt-image-wrap {
+        margin-top: 8px;
+    }
+    div.cmt-body div.cmt-image-wrap img.cmt-image {
+        display: block;
+        margin-top: 0px;
+    }
+    div.cmt-body > img.cmt-image {
+        display: block;
+        margin-top: 8px;
+    }
 
 	div.cmt-post-reply-expanded	{		
         margin: 10px 0px 10px 38px;

@@ -73,7 +73,7 @@ class BxDolTemplateAdmin extends BxDolTemplate
                 if(!empty($GLOBALS['_page']['header_note'])) {
                     $sNote = process_line_output($GLOBALS['_page']['header_note']);
                     if($sNote !== '')
-                        $sRet = '<div class="adm-page-header-note">' . $sNote . '</div>';
+                        $sRet = '<div class="adm-page-header-note" style="font-size:12px;font-weight:normal;line-height:1.45;color:#555555;">' . $sNote . '</div>';
                 }
                 break;
             case 'page_header_text':

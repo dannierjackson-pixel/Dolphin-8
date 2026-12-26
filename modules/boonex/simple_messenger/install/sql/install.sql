@@ -198,3 +198,10 @@
     INSERT INTO `sys_objects_exports` (`object`, `title`, `class_name`, `class_file`, `order`, `active`) VALUES
     ('bx_simple_messenger', '_sys_module_simple_messenger', 'BxSimpleMessengerExport', 'modules/boonex/simple_messenger/classes/BxSimpleMessengerExport.php', @iMaxOrderExports, 1);
 
+-- BEGIN Dolphin 8 page layout defaults
+-- Saved from the XAMPP site on 2026-12-26. These updates keep the current
+-- page columns, right sidebars, block order, visibility and settings as defaults.
+SET SESSION sql_mode = '';
+
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 3, `ColWidth` = 25, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'simple_messenger\', \'get_settings\');' WHERE `Page` = 'pedit' AND `Func` = 'PHP' AND `Caption` = '_simple_messenger_bcaption_settings' LIMIT 1;
+-- END Dolphin 8 page layout defaults

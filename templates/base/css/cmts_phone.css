@@ -51,6 +51,9 @@
 		width: 100%;
 		max-width: 100%;
 		height: auto;
-		margin-top: 6px;
+		margin-top: 8px;
+	}
+	div.cmt-body div.cmt-image-wrap img.cmt-image {
+		margin-top: 0px;
 	}
 }

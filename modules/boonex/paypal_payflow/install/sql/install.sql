@@ -218,3 +218,15 @@ INSERT INTO `[db_prefix]providers_options`(`provider_id`, `name`, `type`, `capti
 (@iProviderId, 'rb_vendor', 'text', '_bx_pfw_po_vendor_cpt', '_bx_pfw_po_vendor_dsc', '', '', '', '', 4),
 (@iProviderId, 'rb_user', 'text', '_bx_pfw_po_user_cpt', '_bx_pfw_po_user_dsc', '', '', '', '', 5),
 (@iProviderId, 'rb_password', 'text', '_bx_pfw_po_password_cpt', '_bx_pfw_po_password_dsc', '', '', '', '', 6);
+
+-- BEGIN Dolphin 8 page layout defaults
+-- Saved from the XAMPP site on 2026-12-26. These updates keep the current
+-- page columns, right sidebars, block order, visibility and settings as defaults.
+SET SESSION sql_mode = '';
+
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 0, `ColWidth` = 50, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_pfw_cart' AND `Func` = 'Featured' AND `Caption` = '_bx_pfw_bcpt_cart_featured' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 0, `ColWidth` = 50, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_pfw_cart' AND `Func` = 'Common' AND `Caption` = '_bx_pfw_bcpt_cart_common' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 0, `ColWidth` = 100, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_pfw_details' AND `Func` = 'Details' AND `Caption` = '_bx_pfw_bcpt_details' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 0, `ColWidth` = 100, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_pfw_history' AND `Func` = 'History' AND `Caption` = '_bx_pfw_bcpt_cart_history' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 0, `ColWidth` = 100, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_pfw_orders' AND `Func` = 'Orders' AND `Caption` = '_bx_pfw_bcpt_processed_orders' LIMIT 1;
+-- END Dolphin 8 page layout defaults

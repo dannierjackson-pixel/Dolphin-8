@@ -271,3 +271,16 @@ SET @iMaxOrderExports = (SELECT MAX(`order`)+1 FROM `sys_objects_exports`);
 INSERT INTO `sys_objects_exports` (`object`, `title`, `class_name`, `class_file`, `order`, `active`) VALUES
 ('bx_forum', '_sys_module_forum', 'BxForumExport', 'modules/boonex/forum/classes/BxForumExport.php', @iMaxOrderExports, 1);
 
+-- BEGIN Dolphin 8 page layout defaults
+-- Saved from the XAMPP site on 2026-12-26. These updates keep the current
+-- page columns, right sidebars, block order, visibility and settings as defaults.
+SET SESSION sql_mode = '';
+
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 0, `ColWidth` = 75, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 0, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'forums_home' AND `Func` = 'RecentTopics' AND `Caption` = '_bx_forums_recent_topics' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 0, `ColWidth` = 25, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'forums_home' AND `Func` = 'Search' AND `Caption` = '_bx_forums_quick_search' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 1, `ColWidth` = 25, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'forums_home' AND `Func` = 'ShortIndex' AND `Caption` = '_bx_forums_index' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 0, `ColWidth` = 100, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 0, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'forums_index' AND `Func` = 'FullIndex' AND `Caption` = '_bx_forums_index' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 0, `Order` = 0, `ColWidth` = 71.9, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '{SiteUrl}forum/?action=rss_all#4' WHERE `Page` = 'index' AND `Func` = 'RSS' AND `Caption` = '_bx_forum_forum_posts' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 0, `Order` = 0, `ColWidth` = 71.9, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '{SiteUrl}forum/?action=rss_user&user={NickName}#4' WHERE `Page` = 'member' AND `Func` = 'RSS' AND `Caption` = '_bx_forum_forum_posts' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 0, `Order` = 0, `ColWidth` = 71.9, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '{SiteUrl}forum/?action=rss_user&user={NickName}#4' WHERE `Page` = 'profile' AND `Func` = 'RSS' AND `Caption` = '_bx_forum_forum_posts' LIMIT 1;
+-- END Dolphin 8 page layout defaults

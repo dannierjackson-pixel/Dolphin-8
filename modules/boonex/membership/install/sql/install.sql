@@ -451,3 +451,15 @@ WHERE k.`Key` IN (
   '_mma_suspend_members', '_mma_suspend_send_email',
   '_mma_comments_edit_any', '_mma_comments_remove_any'
 );
+
+-- BEGIN Dolphin 8 page layout defaults
+-- Saved from the XAMPP site on 2026-12-26. These updates keep the current
+-- page columns, right sidebars, block order, visibility and settings as defaults.
+SET SESSION sql_mode = '';
+
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 1, `ColWidth` = 100, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_mbp_join' AND `Func` = 'Select' AND `Caption` = '_membership_bcaption_purchase_level' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 0, `ColWidth` = 75, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_mbp_my_membership' AND `Func` = 'Available' AND `Caption` = '_membership_bcaption_select_level' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 0, `ColWidth` = 25, `Visible` = 'memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_mbp_my_membership' AND `Func` = 'Current' AND `Caption` = '_membership_bcaption_my_status' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 0, `ColWidth` = 75, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'membership\', \'profile_block\', array($this->oProfileGen->_iProfileID));' WHERE `Page` = 'profile' AND `Func` = 'PHP' AND `Caption` = '_membership_bcaption_profile_status' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 3, `Order` = 0, `ColWidth` = 25, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 11, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'membership\', \'brand_pro_block\', array($this->oProfileGen->_iProfileID));' WHERE `Page` = 'profile' AND `Func` = 'PHP' AND `Caption` = '_membership_bcaption_brand_pro' LIMIT 1;
+-- END Dolphin 8 page layout defaults

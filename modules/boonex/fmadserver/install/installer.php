@@ -51,21 +51,21 @@ class BxFmadserverInstaller extends BxDolInstaller
         $sSidebarTall = '<iframe src="' . $sBase . 'modules/?r=fmadserver/serveAd&zone=sidebar" title="Advertisement" loading="lazy" style="border:0;width:100%;height:400px;"></iframe>';
 
         $aBlocks = array(
-            array('index', 'Sponsored Ad', 1, '100', $sMain),
-            array('index', 'Ads', 3, '25', $sSidebarTall),
-            array('ads_home', 'Sponsored Ad', 1, '100', $sMain),
-            array('ads_home', 'Ads', 3, '28.1', $sSidebar),
-            array('articles_home', 'Sponsored Ad', 1, '100', $sMain),
-            array('articles_home', 'Ads', 3, '28.1', $sSidebar),
-            array('bx_pages_band_view', 'Sponsored Ad', 1, '100', $sMain),
-            array('bx_pages_band_view', 'Ads', 3, '26.3', $sSidebar),
-            array('bx_pages_business_view', 'Sponsored Ad', 1, '100', $sMain),
-            array('bx_pages_business_view', 'Ads', 3, '26.3', $sSidebar),
+            array('index', 'Sponsored Ad', 1, 0, '100', $sMain),
+            array('index', 'Ads', 3, 0, '25', $sSidebarTall),
+            array('ads_home', 'Sponsored Ad', 1, 0, '100', $sMain),
+            array('ads_home', 'Ads', 3, 1, '25', $sSidebar),
+            array('articles_home', 'Sponsored Ad', 1, 0, '100', $sMain),
+            array('articles_home', 'Ads', 3, 2, '25', $sSidebar),
+            array('bx_pages_band_view', 'Sponsored Ad', 1, 0, '100', $sMain),
+            array('bx_pages_band_view', 'Ads', 3, 1, '25', $sSidebar),
+            array('bx_pages_business_view', 'Sponsored Ad', 1, 0, '100', $sMain),
+            array('bx_pages_business_view', 'Ads', 3, 1, '25', $sSidebar),
         );
 
         $oDb = $GLOBALS['MySQL'];
         foreach ($aBlocks as $aBlock) {
-            list($sPage, $sCaption, $iColumn, $sWidth, $sContent) = $aBlock;
+            list($sPage, $sCaption, $iColumn, $iOrder, $sWidth, $sContent) = $aBlock;
 
             $iExists = (int)$oDb->getOne(
                 "SELECT COUNT(*) FROM `sys_page_compose`
@@ -80,11 +80,12 @@ class BxFmadserverInstaller extends BxDolInstaller
                 "INSERT INTO `sys_page_compose`
                     (`Page`, `PageWidth`, `Desc`, `Caption`, `Column`, `Order`, `Func`, `Content`, `DesignBox`, `ColWidth`, `Visible`, `VisibleDevices`, `MinWidth`, `Cache`)
                  VALUES
-                    (:page, '1200px', 'Simple Text Block', :caption, :col, 0, 'Text', :content, 11, :width, 'non,memb', 'pc,phone', 0, 0)",
+                    (:page, '1200px', 'Simple Text Block', :caption, :col, :order, 'Text', :content, 11, :width, 'non,memb', 'pc,phone', 0, 0)",
                 array(
                     'page' => $sPage,
                     'caption' => $sCaption,
                     'col' => $iColumn,
+                    'order' => $iOrder,
                     'content' => $sContent,
                     'width' => $sWidth,
                 )

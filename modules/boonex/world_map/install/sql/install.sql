@@ -132,3 +132,13 @@ SET @iMaxOrderExports = (SELECT MAX(`order`)+1 FROM `sys_objects_exports`);
 INSERT INTO `sys_objects_exports` (`object`, `title`, `class_name`, `class_file`, `order`, `active`) VALUES
 ('bx_wmap', '_sys_module_wmap', 'BxWmapExport', 'modules/boonex/world_map/classes/BxWmapExport.php', @iMaxOrderExports, 1);
 
+-- BEGIN Dolphin 8 page layout defaults
+-- Saved from the XAMPP site on 2026-12-26. These updates keep the current
+-- page columns, right sidebars, block order, visibility and settings as defaults.
+SET SESSION sql_mode = '';
+
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 0, `ColWidth` = 100, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_wmap' AND `Func` = 'Map' AND `Caption` = '_bx_wmap_block_title_block_map' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 1, `Order` = 0, `ColWidth` = 100, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_wmap_edit' AND `Func` = 'MapEdit' AND `Caption` = '_bx_wmap_block_title_block_map_edit' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 0, `Order` = 0, `ColWidth` = 71.9, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'wmap\', \'homepage_block\');' WHERE `Page` = 'index' AND `Func` = 'PHP' AND `Caption` = '_bx_wmap_block_title_block_map_homepage' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 3, `Order` = 7, `ColWidth` = 25, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 1, `Cache` = 0, `MinWidth` = 0, `Content` = 'return BxDolService::call(\'wmap\', \'location_block\', array(\'profiles\', $this->oProfileGen->_iProfileID));' WHERE `Page` = 'profile' AND `Func` = 'PHP' AND `Caption` = '_Location' LIMIT 1;
+-- END Dolphin 8 page layout defaults

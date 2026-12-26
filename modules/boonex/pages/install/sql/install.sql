@@ -87,3 +87,14 @@ INSERT INTO `sys_email_templates` (`Name`, `Subject`, `Body`, `Desc`, `LangID`) 
 ('bx_pages_lead_notify', 'New lead for your business page', '<bx_include_auto:_email_header.html />\r\n\r\n<p>Hello <OwnerName>,</p>\r\n\r\n<p>You have a new lead from your business page <b><PageTitle></b>.</p>\r\n<p><b>Name:</b> <SenderName><br><b>Email:</b> <SenderEmail></p>\r\n<p><b>Message:</b></p>\r\n<p><Message></p>\r\n<p><a href="<PageLink>">Open your page</a></p>\r\n<p><a href="<AnalyticsLink>">Open Brand Analytics</a></p>\r\n\r\n<bx_include_auto:_email_footer.html />', 'Pages business page lead notification', 0);
 INSERT INTO `sys_sbs_types` (`unit`, `action`, `template`, `params`) VALUES
 ('bx_pages', '', 'bx_pages_sbs', 'return BxDolService::call(''pages'', ''get_subscription_params'', array($arg2, $arg3));');
+
+-- BEGIN Dolphin 8 page layout defaults
+-- Saved from the XAMPP site on 2026-12-26. These updates keep the current
+-- page columns, right sidebars, block order, visibility and settings as defaults.
+SET SESSION sql_mode = '';
+
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 0, `ColWidth` = 75, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 0, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_pages_band_view' AND `Func` = 'Content' AND `Caption` = '_bx_pages_page_block' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 3, `Order` = 0, `ColWidth` = 25, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 11, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_pages_band_view' AND `Func` = 'Echo' AND `Caption` = '_HTML Block' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 2, `Order` = 0, `ColWidth` = 75, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 0, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_pages_business_view' AND `Func` = 'Content' AND `Caption` = '_bx_pages_page_block' LIMIT 1;
+UPDATE `sys_page_compose` SET `PageWidth` = '1200px', `Column` = 3, `Order` = 0, `ColWidth` = 25, `Visible` = 'non,memb', `VisibleDevices` = 'pc,phone', `DesignBox` = 11, `Cache` = 0, `MinWidth` = 0, `Content` = '' WHERE `Page` = 'bx_pages_business_view' AND `Func` = 'Echo' AND `Caption` = '_HTML Block' LIMIT 1;
+-- END Dolphin 8 page layout defaults
