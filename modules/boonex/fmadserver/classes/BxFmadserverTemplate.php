@@ -268,7 +268,7 @@ class BxFmadserverTemplate extends BxDolModuleTemplate
             . ($sGeoStatus !== '' ? '<p class="bx-fmadm-note">' . fmads_h($sGeoStatus) . '</p>' : '')
             . '</div>'
 
-            . '<button type="submit" class="bx-btn bx-btn-primary bx-fmadm-btn">' . fmads_h(_t('_bx_fmadserver_admin_save')) . '</button>'
+            . '<button type="submit" class="bx-btn bx-btn-primary bx-fmadm-btn" style="float:none;display:inline-block;">' . fmads_h(_t('_bx_fmadserver_admin_save')) . '</button>'
             . '</form>'
 
             . '<div class="bx-fmadm-section">'

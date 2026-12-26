@@ -536,7 +536,7 @@ function bx_mod_profile_staff_block($iProfileId)
     $sTargetStatus = bx_mod_profile_status($iProfileId);
     if ($sTargetStatus !== '') {
         $s .= '<div class="bx-mod-staff-status" style="margin-bottom:6px;"><b>Staff status:</b><br />'
-            . '<span class="bx-staff-badge bx-btn bx-btn-small" style="display:inline-block;margin-top:6px;">' . bx_mod_esc($sTargetStatus) . '</span></div>';
+            . '<span class="bx-staff-badge bx-btn bx-btn-small" style="display:inline-block;float:none;margin-top:6px;">' . bx_mod_esc($sTargetStatus) . '</span></div>';
     }
 
     $aNotes = bx_mod_get_notes($iProfileId);
@@ -704,7 +704,7 @@ function bx_mod_member_panel($iMemberId)
     if (bx_mod_can_create_extra($iMemberId)) {
         $s .= '<div style="margin-bottom:8px;">Your membership status allows you to create another profile. The new profile keeps your '
             . bx_mod_esc($sStatus) . ' status, so you can moderate under an assumed name.</div>'
-            . '<div style="margin-bottom:8px;"><a class="bx-btn bx-btn-small" href="' . bx_mod_esc(BX_DOL_URL_ROOT . 'profile_add.php') . '">Create another profile</a></div>';
+            . '<div style="margin-bottom:8px;overflow:hidden;"><a class="bx-btn bx-btn-small" style="float:none;display:inline-block;" href="' . bx_mod_esc(BX_DOL_URL_ROOT . 'profile_add.php') . '">Create another profile</a></div>';
     }
 
     $aGroup = bx_mod_linked_profile_ids($iMemberId);

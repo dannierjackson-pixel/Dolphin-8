@@ -408,7 +408,7 @@ $sHtml .= '<div style="border:1px solid #e5e5e5;border-radius:6px;padding:10px 1
     . '<p style="margin-bottom:6px;"><label for="traffic_geo_file">Database file path</label><br />'
     . '<input type="text" id="traffic_geo_file" name="geo_file" value="' . bx_ts_esc($aGeoSettings['file']) . '" class="form_input_text bx-def-font-inputs" style="width:100%;max-width:640px;" placeholder="/path/to/GeoLite2-City.mmdb" /></p>'
     . '<p class="bx-def-font-small bx-def-font-grayed" style="margin-bottom:8px;">Use a full server path, or a path relative to the site folder, for example <code>cache/geodb/GeoLite2-City.mmdb</code>. Keep the database file outside the public site folder when possible, or in a protected folder. In local mode, if the file is missing or invalid, locations show as Unknown and no online lookup is used.</p>'
-    . '<button type="submit" class="bx-btn bx-btn-small">Save location source</button>'
+    . '<button type="submit" class="bx-btn bx-btn-small" style="float:none;display:inline-block;">Save location source</button>'
     . '</form>';
 if ($sGeoStatus !== '') {
     $sHtml .= '<p class="bx-def-font-small" style="margin-top:8px;' . ($bGeoLocalUsable ? '' : 'color:#9b1c1c;') . '">' . bx_ts_esc($sGeoStatus) . '</p>';
@@ -471,7 +471,7 @@ $sHtml .= '<h3 style="margin:20px 0 8px 0;">Data retention and export</h3>'
     . '<a class="bx-btn bx-btn-small" href="' . bx_ts_esc($sFormUrl . '?action=export') . '">Export CSV</a>'
     . '<form method="post" action="' . bx_ts_esc($sFormUrl) . '" style="display:inline;" onsubmit="return confirm(\'Delete traffic records older than 400 days? Export first if you need them.\');">'
     . '<input type="hidden" name="traffic_action" value="purge" />'
-    . '<button type="submit" class="bx-btn bx-btn-small">Delete Data Older Than 400 Days</button></form>'
+    . '<button type="submit" class="bx-btn bx-btn-small" style="float:none;display:inline-block;">Delete Data Older Than 400 Days</button></form>'
     . '</p>'
     . '<p class="bx-def-font-small bx-def-font-grayed" style="margin-bottom:10px;">The CSV export has one row per day, location and bot flag. Visitor IP addresses and visitor hashes are not included in the export. The delete button removes visitor-day rows older than 400 days from the database and clears old location cache entries.</p>';
 
