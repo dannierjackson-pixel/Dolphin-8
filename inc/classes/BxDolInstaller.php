@@ -729,18 +729,20 @@ class BxDolInstaller extends BxDolInstallerUtils
     }
     function actionRecompilePermalinks($bInstall = true)
     {
-        $bResult = true;
+        // Cache refresh is best effort. A strict host must not roll back a good module install.
         ob_start();
         $oPermalinks = new BxDolPermalinks();
-        $bResult = $bResult && $oPermalinks->cache();
+        if (!$oPermalinks->cache())
+            $GLOBALS['MySQL']->cleanCache ('sys_permalinks');
 
         $oMenu = new BxDolMenu();
-        $bResult = $bResult && $oMenu->compile();
+        if (!$oMenu->compile())
+            $GLOBALS['MySQL']->cleanCache ('sys_menu_top');
 
-        $bResult = $bResult && $GLOBALS['MySQL']->cleanCache ('sys_menu_member');
+        $GLOBALS['MySQL']->cleanCache ('sys_menu_member');
         ob_get_clean();
 
-        return $bResult ? BX_DOL_INSTALLER_SUCCESS : BX_DOL_INSTALLER_FAILED;
+        return BX_DOL_INSTALLER_SUCCESS;
     }
     function actionRecompileAlerts($bInstall = true)
     {

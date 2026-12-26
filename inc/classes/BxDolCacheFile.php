@@ -51,17 +51,21 @@ class BxDolCacheFile extends BxDolCache
      */
     function setData($sKey, $mixedData, $iTTL = false)
     {
-        if(file_exists($this->sPath . $sKey) && !is_writable($this->sPath . $sKey))
-           return false;
+        $sFile = $this->sPath . $sKey;
+        $sContent = '<?php $mixedData=' . var_export($mixedData, true) . '; ?>';
 
-        if(!($rHandler = fopen($this->sPath . $sKey, 'w')))
-           return false;
+        // Some hosts report is_writable() false for files that PHP can still write.
+        // Try the write first, and fall back to file_put_contents().
+        $rHandler = @fopen($sFile, 'w');
+        if($rHandler) {
+            $iWritten = @fwrite($rHandler, $sContent);
+            fclose($rHandler);
+            @chmod($sFile, 0666);
 
-        fwrite($rHandler, '<?php $mixedData=' . var_export($mixedData, true) . '; ?>');
-        fclose($rHandler);
-        @chmod($this->sPath . $sKey, 0666);
+            return $iWritten === strlen($sContent);
+        }
 
-        return true;
+        return @file_put_contents($sFile, $sContent) !== false;
     }
 
     /**
@@ -77,7 +81,17 @@ class BxDolCacheFile extends BxDolCache
             return true;
 
         // Some hosts disable unlink(). Mark the cache file as empty instead.
-        return @file_put_contents($sFile, '<?php $mixedData=null; ?>') !== false;
+        if (@file_put_contents($sFile, '<?php $mixedData=null; ?>') !== false)
+            return true;
+
+        $rHandler = @fopen($sFile, 'w');
+        if (!$rHandler)
+            return false;
+
+        $bResult = @fwrite($rHandler, '<?php $mixedData=null; ?>') !== false;
+        fclose($rHandler);
+
+        return $bResult;
     }
 
     /**
@@ -92,7 +106,7 @@ class BxDolCacheFile extends BxDolCache
         $l = strlen($s);
         while (($sFile = readdir($rHandler)) !== false)
             if (0 === strncmp($sFile, $s, $l))
-                @unlink ($this->sPath . $sFile);
+                $this->delData($sFile);
 
         closedir($rHandler);
 

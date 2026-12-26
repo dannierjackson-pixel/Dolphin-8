@@ -310,14 +310,14 @@ class BxDolMenu
 
     function compile()
     {
-        $sEval =  "return array(\n";
         $aFields = array( 'Type','Caption','Link','Visible','Target','Onclick','Check','Parent','Picture','Icon','BQuickLink', 'Statistics', 'Name' );
+        $sFields = '`' . implode('`,`', $aFields) . '`';
+        $aResult = array();
 
         $sQuery = "
             SELECT
                 `ID`,
-                `" . implode('`,
-                `', $aFields ) . "`
+                $sFields
             FROM `sys_menu_top`
             WHERE
                 `Active` = 1 AND
@@ -326,77 +326,51 @@ class BxDolMenu
         ";
 
         $rMenu = db_res( $sQuery );
-        while( $aMenuItem =  $rMenu ->fetch() ) {
-            $sEval .= "  " . str_pad( $aMenuItem['ID'], 2 ) . " => array(\n";
-
-            foreach( $aFields as $sKey => $sField ) {
-                $sCont = $aMenuItem[$sField];
-
+        while( $aMenuItem = $rMenu->fetch() ) {
+            $aItem = array();
+            foreach( $aFields as $sField ) {
+                $sCont = isset($aMenuItem[$sField]) ? $aMenuItem[$sField] : '';
                 if( $sField == 'Link' )
                     $sCont = $this->getCurrLink($sCont);
-
-                $sCont = str_replace( '\\', '\\\\', $sCont );
-                $sCont = str_replace( '"', '\\"',   $sCont );
-                $sCont = str_replace( '$', '\\$',   $sCont );
-
-                $sCont = str_replace( "\n", '',     $sCont );
-                $sCont = str_replace( "\r", '',     $sCont );
-                $sCont = str_replace( "\t", '',     $sCont );
-
-                $sEval .= "    " . str_pad( "'$sField'", 11 ) . " => \"$sCont\",\n";
+                $aItem[$sField] = $sCont;
             }
-
-            $sEval .= "  ),\n";
+            $aResult[$aMenuItem['ID']] = $aItem;
 
             // write it's children
             $sQuery = "
                 SELECT
                     `ID`,
-                    `" . implode('`,
-                    `', $aFields ) . "`
+                    $sFields
                 FROM `sys_menu_top`
                 WHERE
                     `Active` = 1 AND
                     `Type` = 'custom' AND
-                    `Parent` = {$aMenuItem['ID']}
+                    `Parent` = " . (int)$aMenuItem['ID'] . "
                 ORDER BY `Order`
             ";
 
             $rCMenu = db_res( $sQuery );
-            while( $aMenuItem =  $rCMenu ->fetch() ) {
-                $sEval .= "  " . str_pad( $aMenuItem['ID'], 2 ) . " => array(\n";
-
-                foreach( $aFields as $sKey => $sField ) {
-                    $sCont = $aMenuItem[$sField];
-
+            while( $aCMenuItem = $rCMenu->fetch() ) {
+                $aCItem = array();
+                foreach( $aFields as $sField ) {
+                    $sCont = isset($aCMenuItem[$sField]) ? $aCMenuItem[$sField] : '';
                     if( $sField == 'Link' )
                         $sCont = $this->getCurrLink($sCont);
-
-                    $sCont = str_replace( '\\', '\\\\', $sCont );
-                    $sCont = str_replace( '"', '\\"',   $sCont );
-                    $sCont = str_replace( '$', '\\$',   $sCont );
-
-                    $sCont = str_replace( "\n", '',     $sCont );
-                    $sCont = str_replace( "\r", '',     $sCont );
-                    $sCont = str_replace( "\t", '',     $sCont );
-
-                    $sEval .= "    " . str_pad( "'$sField'", 11 ) . " => \"$sCont\",\n";
+                    $aCItem[$sField] = $sCont;
                 }
-
-                $sEval .= "  ),\n";
+                $aResult[$aCMenuItem['ID']] = $aCItem;
             }
         }
 
-        $sEval .= ");\n";
-        $aResult = eval($sEval);
-
         // view my profile and view other member's profile must be in particular order
-        $aMenuProfileView = $aResult[9];
-        $aMenuMyProfile = $aResult[4];        
-        unset($aResult[9]);
-        unset($aResult[4]);                
-        $aResult[9] = $aMenuProfileView;
-        $aResult[4] = $aMenuMyProfile;
+        if (isset($aResult[9]) && isset($aResult[4])) {
+            $aMenuProfileView = $aResult[9];
+            $aMenuMyProfile = $aResult[4];
+            unset($aResult[9]);
+            unset($aResult[4]);
+            $aResult[9] = $aMenuProfileView;
+            $aResult[4] = $aMenuMyProfile;
+        }
 
         $oCache = $GLOBALS['MySQL']->getDbCacheObject();
         return $oCache->setData ($GLOBALS['MySQL']->genDbCacheKey('sys_menu_top'), $aResult);
