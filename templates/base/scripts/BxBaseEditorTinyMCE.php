@@ -18,44 +18,75 @@ class BxBaseEditorTinyMCE extends BxDolEditor
      * Common initialization params
      */
     protected static $CONF_COMMON = <<<'BXCONF'
-                    jQuery('{bx_var_selector}').tinymce({
-                        {bx_var_custom_init}
-                        {bx_var_custom_conf}
-                        document_base_url: '{bx_url_root}',
-                        skin_url: '{bx_url_tinymce}skins/{bx_var_skin}/',
-                        language: '{bx_var_lang}',
-                        language_url: '{bx_url_tinymce}langs/{bx_var_lang}.js',
-                        content_css: '{bx_var_css_path}',
-                        entity_encoding: 'raw',
-                        browser_spellcheck: true,
-                        image_title: true,
-                        image_advtab: true,
-                        content_style: 'img{max-width:100%;height:auto}',
-                        file_picker_callback: function (cb, value, meta) {
-                            var oEditor = this;
+                    (function () {
+                        if (!window.bxTinymceReinit) {
+                            window.bxTinymceReinit = function (sId) {
+                                if (!window.tinymce)
+                                    return;
+                                var el = document.getElementById(sId);
+                                var oOld = tinymce.get(sId);
+                                if (oOld)
+                                    oOld.remove();
+                                if (!el)
+                                    return;
+                                var oConf = el.bxTinymceConf || window.bxTinymceLastConf;
+                                if (!oConf)
+                                    return;
+                                var oNew = {};
+                                for (var sKey in oConf) {
+                                    if (Object.prototype.hasOwnProperty.call(oConf, sKey))
+                                        oNew[sKey] = oConf[sKey];
+                                }
+                                oNew.selector = '#' + sId;
+                                tinymce.init(oNew);
+                            };
+                        }
+                        var oConf = {
+                            selector: '{bx_var_selector}',
+                            {bx_var_custom_init}
+                            {bx_var_custom_conf}
+                            license_key: 'gpl',
+                            base_url: '{bx_url_tinymce_base}',
+                            suffix: '.min',
+                            cache_suffix: '?v=8.12.0',
+                            document_base_url: '{bx_url_root}',
+                            skin: 'oxide',
+                            {bx_var_lang_conf}
+                            content_css: '{bx_var_css_path}',
+                            entity_encoding: 'raw',
+                            browser_spellcheck: true,
+                            content_style: 'img{max-width:100%;height:auto}',
+                            sandbox_iframes_exclusions: ['youtube.com', 'youtu.be', 'vimeo.com', 'player.vimeo.com'],
+                            file_picker_callback: function (cb, value, meta) {
+                                var oEditor = window.tinymce ? (tinymce.activeEditor || this) : this;
 
-                            //--- A picture is uploaded from the computer, not only linked.
-                            if (meta.filetype != 'image') {
-                                var sUrl = window.prompt('Enter the web address (URL) of the file:', value || '');
-                                if (sUrl)
-                                    cb(sUrl, {});
-                                return;
-                            }
+                                //--- A picture is uploaded from the computer, not only linked.
+                                if (meta.filetype != 'image') {
+                                    var sUrl = window.prompt('Enter the web address (URL) of the file:', value || '');
+                                    if (sUrl)
+                                        cb(sUrl, {});
+                                    return;
+                                }
 
-                            var sStamp = new Date().getTime();
-                            var sInputId = 'bx-photo-file-' + sStamp;
-                            var sMsgId = 'bx-photo-msg-' + sStamp;
+                                var sStamp = new Date().getTime();
+                                var sInputId = 'bx-photo-file-' + sStamp;
+                                var sMsgId = 'bx-photo-msg-' + sStamp;
 
-                            var oDialog = oEditor.windowManager.open({
-                                title: 'Upload a picture',
-                                body: [{
-                                    type: 'container',
-                                    html: '<input type="file" id="' + sInputId + '" accept="image/*" style="margin-bottom:8px" />'
-                                        + '<div id="' + sMsgId + '" style="color:#c00"></div>'
-                                }],
-                                buttons: [
-                                    {text: 'Cancel', onclick: function () { try { oDialog.close(); } catch (e) {} }},
-                                    {text: 'Upload', subtype: 'primary', onclick: function () {
+                                oEditor.windowManager.open({
+                                    title: 'Upload a picture',
+                                    body: {
+                                        type: 'panel',
+                                        items: [{
+                                            type: 'htmlpanel',
+                                            html: '<input type="file" id="' + sInputId + '" accept="image/*" style="margin-bottom:8px" />'
+                                                + '<div id="' + sMsgId + '" style="color:#c00"></div>'
+                                        }]
+                                    },
+                                    buttons: [
+                                        {type: 'cancel', text: 'Cancel'},
+                                        {type: 'submit', text: 'Upload', buttonType: 'primary'}
+                                    ],
+                                    onSubmit: function (api) {
                                         var elInput = document.getElementById(sInputId);
                                         var elMsg = document.getElementById(sMsgId);
                                         if (!elInput || !elInput.files || !elInput.files.length) {
@@ -80,7 +111,7 @@ class BxBaseEditorTinyMCE extends BxDolEditor
                                             try { aAnswer = JSON.parse(oXhr.responseText); } catch (e) { aAnswer = null; }
 
                                             if (aAnswer && aAnswer.location) {
-                                                try { oDialog.close(); } catch (e) {}
+                                                try { api.close(); } catch (e) {}
                                                 var sName = aAnswer.title || oFile.name;
                                                 cb(aAnswer.location, {alt: sName, title: sName});
                                             } else if (elMsg) {
@@ -93,11 +124,15 @@ class BxBaseEditorTinyMCE extends BxDolEditor
                                         };
 
                                         oXhr.send(oData);
-                                    }}
-                                ]
-                            });
-                        }
-                    });
+                                    }
+                                });
+                            }
+                        };
+                        window.bxTinymceLastConf = oConf;
+                        if (window.jQuery)
+                            jQuery('{bx_var_selector}').each(function () { this.bxTinymceConf = oConf; });
+                        tinymce.init(oConf);
+                    })();
 BXCONF;
 
     /**
@@ -109,7 +144,6 @@ BXCONF;
                             "autolink: '{bx_url_tinymce}plugins/autolink/plugin.min.js'",
                             "autosave: '{bx_url_tinymce}plugins/autosave/plugin.min.js'",
                             "code: '{bx_url_tinymce}plugins/code/plugin.min.js'",
-                            "hr: '{bx_url_tinymce}plugins/hr/plugin.min.js'",
                             "image: '{bx_url_tinymce}plugins/image/plugin.min.js'",
                             "link: '{bx_url_tinymce}plugins/link/plugin.min.js'",
                             "lists: '{bx_url_tinymce}plugins/lists/plugin.min.js'",
@@ -122,10 +156,8 @@ BXCONF;
                         },
                         width: '100%',
                         height: '270',
-                        theme_url: '{bx_url_tinymce}themes/modern/theme.min.js',
-                        toolbar: 'undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image',
+                        toolbar: 'undo redo | styles fontfamily fontsize | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image',
                         statusbar: true,
-                        resize: true,
     ";
 
     /**
@@ -145,7 +177,6 @@ BXCONF;
                         },
                         width: '100%',
                         height: '150',
-                        theme_url: '{bx_url_tinymce}themes/modern/theme.min.js',
                         toolbar: 'bold italic underline removeformat | bullist numlist | alignleft aligncenter alignright | blockquote | link unlink image',
                         statusbar: false,
     ";
@@ -163,7 +194,6 @@ BXCONF;
                             "charmap: '{bx_url_tinymce}plugins/charmap/plugin.min.js'",
                             "code: '{bx_url_tinymce}plugins/code/plugin.min.js'",
                             "emoticons: '{bx_url_tinymce}plugins/emoticons/plugin.min.js'",
-                            "hr: '{bx_url_tinymce}plugins/hr/plugin.min.js'",
                             "image: '{bx_url_tinymce}plugins/image/plugin.min.js'",
                             "link: '{bx_url_tinymce}plugins/link/plugin.min.js'",
                             "lists: '{bx_url_tinymce}plugins/lists/plugin.min.js'",
@@ -171,11 +201,9 @@ BXCONF;
                             "nonbreaking: '{bx_url_tinymce}plugins/nonbreaking/plugin.min.js'",
                             "pagebreak: '{bx_url_tinymce}plugins/pagebreak/plugin.min.js'",
                             "preview: '{bx_url_tinymce}plugins/preview/plugin.min.js'",
-                            "print: '{bx_url_tinymce}plugins/print/plugin.min.js'",
                             "save: '{bx_url_tinymce}plugins/save/plugin.min.js'",
                             "searchreplace: '{bx_url_tinymce}plugins/searchreplace/plugin.min.js'",
                             "table: '{bx_url_tinymce}plugins/table/plugin.min.js'",
-                            "textcolor: '{bx_url_tinymce}plugins/textcolor/plugin.min.js'",
                             "visualblocks: '{bx_url_tinymce}plugins/visualblocks/plugin.min.js'",
                             "fullscreen: '{bx_url_tinymce}plugins/fullscreen/plugin.min.js'",
     );
@@ -185,14 +213,11 @@ BXCONF;
                         },
                         width: '100%',
                         height: '320',
-                        theme_url: '{bx_url_tinymce}themes/modern/theme.min.js',
                         toolbar: [
-                            'undo redo | styleselect | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image',
-                            'print preview media | forecolor emoticons'
+                            'undo redo | styles fontfamily fontsize | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image',
+                            'forecolor backcolor | preview media | emoticons'
                         ],
                         statusbar: true,
-                        resize: true,
-                        image_advtab: true,
     ";
 
     protected $_sConfCustom = '';
@@ -200,7 +225,16 @@ BXCONF;
     /**
      * Available editor languages
      */
-    protected static $CONF_LANGS = array('ar' => 1, 'ar_SA' => 1, 'az' => 1, 'be' => 1, 'bg_BG' => 1, 'bn_BD' => 1, 'bs' => 1, 'ca' => 1, 'cs' => 1, 'cs_CZ' => 1, 'cy' => 1, 'da' => 1, 'de' => 1, 'de_AT' => 1, 'dv' => 1, 'el' => 1, 'en_CA' => 1, 'en_GB' => 1, 'eo' => 1, 'es' => 1, 'es_MX' => 1, 'et' => 1, 'eu' => 1, 'fa' => 1, 'fa_IR' => 1, 'fi' => 1, 'fo' => 1, 'fr_CH' => 1, 'fr_FR' => 1, 'ga' => 1, 'gd' => 1, 'gl' => 1, 'he_IL' => 1, 'hi_IN' => 1, 'hr' => 1, 'hu_HU' => 1, 'hy' => 1, 'id' => 1, 'is_IS' => 1, 'it' => 1, 'ja' => 1, 'ka_GE' => 1, 'kab' => 1, 'kk' => 1, 'km_KH' => 1, 'ko' => 1, 'ko_KR' => 1, 'ku' => 1, 'ku_IQ' => 1, 'lb' => 1, 'lt' => 1, 'lv' => 1, 'ml' => 1, 'ml_IN' => 1, 'mn_MN' => 1, 'nb_NO' => 1, 'nl' => 1, 'pl' => 1, 'pt_BR' => 1, 'pt_PT' => 1, 'ro' => 1, 'ru' => 1, 'si_LK' => 1, 'sk' => 1, 'sl_SI' => 1, 'sr' => 1, 'sv_SE' => 1, 'ta' => 1, 'ta_IN' => 1, 'tg' => 1, 'th_TH' => 1, 'tr' => 1, 'tr_TR' => 1, 'tt' => 1, 'ug' => 1, 'uk' => 1, 'uk_UA' => 1, 'vi' => 1, 'vi_VN' => 1, 'zh_CN' => 1, 'zh_TW' => 1);
+    protected static $CONF_LANGS = array(
+        'ar' => 1, 'ar-SA' => 1, 'az' => 1, 'be' => 1, 'bg-BG' => 1, 'bn-BD' => 1, 'bs' => 1, 'ca' => 1,
+        'cs' => 1, 'cy' => 1, 'da' => 1, 'de' => 1, 'el' => 1, 'eo' => 1, 'es' => 1, 'es-MX' => 1,
+        'et' => 1, 'eu' => 1, 'fa' => 1, 'fi' => 1, 'fr-FR' => 1, 'gl' => 1, 'he-IL' => 1, 'hr' => 1,
+        'hu-HU' => 1, 'hy' => 1, 'id' => 1, 'is-IS' => 1, 'it' => 1, 'ja' => 1, 'ka-GE' => 1, 'kab' => 1,
+        'kk' => 1, 'ko-KR' => 1, 'lt' => 1, 'lv' => 1, 'nb-NO' => 1, 'ne' => 1, 'nl' => 1, 'nl-BE' => 1,
+        'oc' => 1, 'pl' => 1, 'pt-BR' => 1, 'pt-PT' => 1, 'ro' => 1, 'ru' => 1, 'sk' => 1, 'sl-SI' => 1,
+        'sr' => 1, 'sv-SE' => 1, 'ta' => 1, 'tg' => 1, 'th-TH' => 1, 'tr' => 1, 'ug' => 1, 'uk' => 1,
+        'vi' => 1, 'zh-CN' => 1, 'zh-HK' => 1, 'zh-MO' => 1, 'zh-TW' => 1,
+    );
 
     protected $_oTemplate;
     protected $_bJsCssAdded = false;
@@ -266,23 +300,48 @@ BXCONF;
 
         // detect language
         $aLang = bx_lang_info();
-        if (isset(self::$CONF_LANGS[$aLang['LanguageLocale']]))
-            $sLang = $aLang['LanguageLocale'];
-        elseif (isset(self::$CONF_LANGS[$aLang['Name']]))
-            $sLang = $aLang['Name'];
-        else 
-            $sLang = 'en_GB';
+        $sLang = 'en';
+        $aFallback = array(
+            'ar' => 'ar', 'bg' => 'bg-BG', 'bn' => 'bn-BD', 'fr' => 'fr-FR', 'he' => 'he-IL',
+            'hu' => 'hu-HU', 'is' => 'is-IS', 'ko' => 'ko-KR', 'nb' => 'nb-NO', 'pt' => 'pt-PT',
+            'sl' => 'sl-SI', 'sv' => 'sv-SE', 'th' => 'th-TH', 'zh' => 'zh-CN',
+        );
+        $aCandidates = array($aLang['LanguageLocale'], $aLang['Name']);
+        foreach ($aCandidates as $sCandidate) {
+            if (!$sCandidate)
+                continue;
+            $sCandidate = str_replace('_', '-', $sCandidate);
+            if (isset(self::$CONF_LANGS[$sCandidate])) {
+                $sLang = $sCandidate;
+                break;
+            }
+            $aParts = explode('-', $sCandidate);
+            if (isset(self::$CONF_LANGS[$aParts[0]])) {
+                $sLang = $aParts[0];
+                break;
+            }
+            if (isset($aFallback[$aParts[0]]) && isset(self::$CONF_LANGS[$aFallback[$aParts[0]]])) {
+                $sLang = $aFallback[$aParts[0]];
+                break;
+            }
+        }
+
+        $sLangConf = "language: '" . bx_js_string($sLang, BX_ESCAPE_STR_APOS) . "',";
+        if ('en' != $sLang) {
+            $sLangUrl = BX_DOL_URL_PLUGINS . 'tinymce/langs/' . $sLang . '.js?v=8.12.0';
+            $sLangConf .= "\n                            language_url: '" . bx_js_string($sLangUrl, BX_ESCAPE_STR_APOS) . "',";
+        }
 
         $aMarkers = array(
             'bx_var_custom_init' => &$sToolsItems,
             'bx_var_custom_conf' => $this->_sConfCustom,
             'bx_var_plugins_path' => bx_js_string(BX_DOL_URL_PLUGINS, BX_ESCAPE_STR_APOS),
             'bx_var_css_path' => bx_js_string($this->_oTemplate->getCssUrl('editor.css'), BX_ESCAPE_STR_APOS),
-            'bx_var_skin' => bx_js_string($this->_aObject['skin'], BX_ESCAPE_STR_APOS),
-            'bx_var_lang' => bx_js_string($sLang, BX_ESCAPE_STR_APOS),
+            'bx_var_lang_conf' => $sLangConf,
             'bx_var_selector' => bx_js_string($sSelector, BX_ESCAPE_STR_APOS),
             'bx_url_root' => bx_js_string(BX_DOL_URL_ROOT, BX_ESCAPE_STR_APOS),
             'bx_url_tinymce' => bx_js_string(BX_DOL_URL_PLUGINS . 'tinymce/', BX_ESCAPE_STR_APOS),
+            'bx_url_tinymce_base' => bx_js_string(rtrim(BX_DOL_URL_PLUGINS . 'tinymce/', '/'), BX_ESCAPE_STR_APOS),
         );
 
         $o = new BxDolAlerts('system', 'attach_editor', 0, 0, array('markers' => &$aMarkers, 'modules' => &$aModules, 'view_mode' => $iViewMode, 'dynamic_mode' => $bDynamicMode, 'selector' => $sSelector, 'editor' => $this));
@@ -296,18 +355,19 @@ BXCONF;
         if ($bDynamicMode) {
 
             $sScript = "<script>
-                if ('undefined' == typeof(jQuery(document).tinymce)) {
-                    window.tinyMCEPreInit = {base : '" . bx_js_string(BX_DOL_URL_PLUGINS . 'tinymce', BX_ESCAPE_STR_APOS) . "', suffix : '.min', query : ''};
-                    $.getScript('" . bx_js_string(BX_DOL_URL_PLUGINS . 'tinymce/tinymce.min.js', BX_ESCAPE_STR_APOS) . "', function(data, textStatus, jqxhr) {
-                        $.getScript('" . bx_js_string(BX_DOL_URL_PLUGINS . 'tinymce/jquery.tinymce.min.js', BX_ESCAPE_STR_APOS) . "', function(data, textStatus, jqxhr) {
-                            $sInitEditor
-                        });
-                    });
-                } else {
-                    setTimeout(function () {
+                (function () {
+                    var bxRun = function () {
+                        window.tinyMCE = window.tinyMCE || window.tinymce;
                         $sInitEditor
-                    }, 10); // wait while html is rendered in case of dynamic adding html with tinymce
-                }
+                    };
+                    if ('undefined' == typeof(tinymce)) {
+                        $.getScript('" . bx_js_string(BX_DOL_URL_PLUGINS . 'tinymce/tinymce.min.js?v=8.12.0', BX_ESCAPE_STR_APOS) . "', function(data, textStatus, jqxhr) {
+                            bxRun();
+                        });
+                    } else {
+                        setTimeout(bxRun, 10);
+                    }
+                })();
             </script>";
 
         } else {
@@ -315,6 +375,7 @@ BXCONF;
             $sScript = "
             <script>
                 $(document).ready(function () {
+                    window.tinyMCE = window.tinyMCE || window.tinymce;
                     $sInitEditor
                 });
             </script>";
@@ -334,9 +395,7 @@ BXCONF;
         if ($this->_bJsCssAdded)
             return '';
 
-        $this->_oTemplate->addInjection ('injection_head_begin', 'text', "<script>window.tinyMCEPreInit = {base : '" . bx_js_string(BX_DOL_URL_PLUGINS . 'tinymce', BX_ESCAPE_STR_APOS) . "', suffix : '.min', query : ''};</script>\n");
-
-        $aJs = array('tinymce/tinymce.min.js', 'tinymce/jquery.tinymce.min.js');
+        $aJs = array('tinymce/tinymce.min.js');
         $this->_oTemplate->addJs($aJs);
 
         if (isset($GLOBALS['oAdmTemplate']))

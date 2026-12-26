@@ -286,9 +286,9 @@
 
         box-sizing: border-box;
 	}
-    div.cmt-post-reply .mce-tinymce,
-	div.cmt-post-reply-to .mce-tinymce,
-	div.cmt-body .mce-tinymce {
+    div.cmt-post-reply .tox-tinymce,
+	div.cmt-post-reply-to .tox-tinymce,
+	div.cmt-body .tox-tinymce {
 		box-sizing: border-box;
 	}	
 	div.cmt-body img {

@@ -8,8 +8,8 @@ function validateEditForm( eForm ) {
     
     $(eForm).ajaxSubmit({
         beforeSerialize: function() {
-            if (window.tinyMCE)
-                tinyMCE.triggerSave();
+            if (window.tinymce)
+                tinymce.triggerSave();
             return true;
         },
         success: function(sResponce) {

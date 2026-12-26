@@ -344,17 +344,20 @@ $(document).ready(function() {
 (function($){
     $.fn.formsToggleHtmlEditor = function() {
 		$(this).each(function() {
-			if(!tinyMCE)
+			if(typeof tinymce == 'undefined')
 				return;
 
 			var sCookieKey = 'bx_mce_editor_disabled';
             if ($(this).is(':hidden')) {
-                tinyMCE.execCommand('mceRemoveEditor', false, this.id);
+                var oEd = tinymce.get(this.id);
+                if (oEd)
+                    oEd.remove();
 
                 $.cookie(sCookieKey, 1, {path: '/', expires: 999});
             }
             else {
-            	jQuery('#' + this.id).tinymce(tinyMCE.activeEditor["settings"]);
+                if (window.bxTinymceReinit)
+                    window.bxTinymceReinit(this.id);
 
                 $.removeCookie(sCookieKey, {path: '/'});
             }

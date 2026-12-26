@@ -690,9 +690,12 @@ BxDolPageBuilder.prototype.openProperties = function(iBlockID) {
 
 		oPopup.prependTo('body').dolPopup({
 			closeOnOuterClick: false,
-			onHide: function() {
-				if('undefined' != typeof(jQuery(document).tinymce))
-					jQuery('#form_input_html' + iBlockID).tinymce().remove();
+						onHide: function() {
+				if (window.tinymce) {
+					var oEd = tinymce.get('form_input_html' + iBlockID);
+					if (oEd)
+						oEd.remove();
+				}
 
 				$('#' + oPopup.attr('id')).remove();
 			}

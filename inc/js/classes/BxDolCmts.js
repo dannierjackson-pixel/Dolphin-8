@@ -785,15 +785,20 @@ BxDolCmts.prototype._getDefaultActions = function() {
 };
 
 BxDolCmts.prototype.editorGetText = function(oTextarea) {
-	if(typeof tinyMCE == 'undefined' || !$(oTextarea).is('textarea'))
+	if(typeof tinymce == 'undefined' || !$(oTextarea).is('textarea'))
 		return;
 
 	return oTextarea.html();
 };
 
 BxDolCmts.prototype.editorDestroy = function(oTextarea) {
-	if(typeof tinyMCE == 'undefined' || !$(oTextarea).is('textarea'))
+	if(typeof tinymce == 'undefined' || !$(oTextarea).is('textarea'))
 		return;
 
-	oTextarea.tinymce().remove();
+	var sId = oTextarea.attr('id');
+	if (!sId)
+		return;
+	var oEd = tinymce.get(sId);
+	if (oEd)
+		oEd.remove();
 };

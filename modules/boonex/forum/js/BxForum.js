@@ -270,8 +270,8 @@ Forum.prototype.newTopic = function (id) {
 	if ($('#tinyEditor').size()) 
         orca_remove_editor('tinyEditor');
 
-    if (tinyMCE.activeEditor) 
-        tinyMCE.activeEditor.remove();
+    if (window.tinymce && tinymce.activeEditor) 
+        tinymce.activeEditor.remove();
 
     var $this = this;
     this._forum = id;
@@ -376,8 +376,8 @@ Forum.prototype.postReply = function (id_f, id_t) {
 	if ($('#tinyEditor').size())
         orca_remove_editor('tinyEditor');
 
-    if ('object' == typeof(tinyMCE) && tinyMCE.activeEditor)
-        tinyMCE.activeEditor.remove();
+    if (window.tinymce && tinymce.activeEditor)
+        tinymce.activeEditor.remove();
 
 	this._forum = id_f;
 	this._topic = id_t;
@@ -421,8 +421,8 @@ Forum.prototype.postReplyWithQuote = function (id_f, id_t, p_id)
 	if ($('#tinyEditor'))
         orca_remove_editor('tinyEditor');
 
-    if (tinyMCE.activeEditor) 
-        tinyMCE.activeEditor.remove();
+    if (window.tinymce && tinymce.activeEditor) 
+        tinymce.activeEditor.remove();
 
 	this._forum = id_f;
 	this._topic = id_t;

@@ -108,19 +108,43 @@ function orca_get_xml_val (tag, s)
 function orca_remove_editor (sId) 
 {
     try {
-        tinyMCE.execCommand('mceRemoveEditor', false, sId); 
+        if (window.tinymce) {
+            var oEd = tinymce.get(sId);
+            if (oEd)
+                oEd.remove();
+        }
     } catch(err) {};
 }
 
 function orca_add_editor (sId, sInitialText) 
 {    
-    if (document.getElementById(sId)) {
-        if ('undefined' !== typeof(sInitialText) && sInitialText) {
-            window.orcaInitInstance = function (inst) {	
-                inst.setContent(sInitialText);
-                window.orcaInitInstance = function (inst) {};
-            }
-        }
-        jQuery('#' + sId).tinymce(glOrcaSettings);
+    if (!window.tinymce || !document.getElementById(sId))
+        return;
+
+    var oEd = tinymce.get(sId);
+    if (oEd)
+        oEd.remove();
+
+    var oSrc = document.getElementById('fakeEditor') || document.getElementById(sId);
+    var oConf = (oSrc && oSrc.bxTinymceConf) || (document.getElementById(sId) && document.getElementById(sId).bxTinymceConf) || window.bxTinymceLastConf;
+    if (!oConf)
+        return;
+
+    var oNew = {};
+    for (var sKey in oConf) {
+        if (Object.prototype.hasOwnProperty.call(oConf, sKey))
+            oNew[sKey] = oConf[sKey];
     }
+    oNew.selector = '#' + sId;
+    var fSetup = oConf.setup;
+    oNew.setup = function (ed) {
+        if ('function' === typeof(fSetup))
+            fSetup(ed);
+        if ('undefined' !== typeof(sInitialText) && sInitialText) {
+            ed.on('init', function () {
+                ed.setContent(sInitialText);
+            });
+        }
+    };
+    tinymce.init(oNew);
 }

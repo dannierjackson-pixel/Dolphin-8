@@ -227,7 +227,7 @@
             var sErrorMessage = '';
 
 			// create link on TinyMCE object ;
-			var ed = tinyMCE.get(htmlSelectors[0]);
+			var ed = window.tinymce ? tinymce.get(htmlSelectors[0]) : null;
 
 			// collect the `post` data ;
 			var sComposeMessage	=  $.trim(ed.getContent());
@@ -277,7 +277,9 @@
 				// send data ;
 				$.post(sPageUrl, { 'subject' : sComposeSubject, 'message' : sComposeMessage }, function(sReceivedData){
 
-                    tinyMCE.execCommand('mceRemoveEditor', false, htmlSelectors[0]);
+                    var oMessageEditor = window.tinymce ? tinymce.get(htmlSelectors[0]) : null;
+                    if (oMessageEditor)
+                        oMessageEditor.remove();
 
 					$("#" + htmlSelectors[7]).html(sReceivedData);
 

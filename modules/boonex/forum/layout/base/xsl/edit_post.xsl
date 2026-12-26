@@ -8,7 +8,7 @@
 
     <xsl:if test="'allow' = access">
 
-	<form action="{/root/urls/base}" enctype="multipart/form-data" name="edit_post_{post_id}" method="post" target="post_actions" onreset="f.editPostCancel({post_id}); return false;" onsubmit="tinyMCE.triggerSave(); var node = document.getElementById({post_id}); if (node.parentNode.style._height) node.parentNode.style.height = node.parentNode.style._height; tinyMCE.execCommand('mceRemoveEditor', false, 'tinyEditor_{post_id}'); this.post_text.style.visible = false; return true;">
+	<form action="{/root/urls/base}" enctype="multipart/form-data" name="edit_post_{post_id}" method="post" target="post_actions" onreset="f.editPostCancel({post_id}); return false;" onsubmit="tinymce.triggerSave(); var node = document.getElementById({post_id}); if (node.parentNode.style._height) node.parentNode.style.height = node.parentNode.style._height; var oEditor = tinymce.get('tinyEditor_{post_id}'); if (oEditor) oEditor.remove(); this.post_text.style.visible = false; return true;">
 		
         <div class="bx-def-padding-sec-top">
 

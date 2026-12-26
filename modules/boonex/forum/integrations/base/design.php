@@ -129,8 +129,6 @@ if (isLogged()) {
             $oEditor->setCustomConf('setup :
 function(ed) {
     ed.on("init", function(e) {
-        if ("undefined" === typeof(glOrcaSettings))
-            glOrcaSettings = tinyMCE.activeEditor["settings"];
         orcaInitInstance(ed);
     });
 },');

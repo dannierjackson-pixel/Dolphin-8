@@ -40,7 +40,7 @@
 
                     <div class="bx-def-margin-top">
 
-                        <input type="submit" name="post_submit" value="[L[Submit]]" onclick="tinyMCE.triggerSave();" class="bx-btn" />
+                        <input type="submit" name="post_submit" value="[L[Submit]]" onclick="tinymce.triggerSave();" class="bx-btn" />
                         <input type="reset" name="cancel" value="[L[Cancel]]" onclick="return f.cancelReply()" class="bx-btn" />
                         <div class="clear_both"></div>
 

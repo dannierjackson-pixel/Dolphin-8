@@ -3,12 +3,16 @@
     <script>
     function splashEnableEditor(oCheckbox) {
         var sEditorId = 'adm-bs-splash-editor';
-        if ('undefined' == typeof(tinyMCE))
+        if ('undefined' == typeof(tinymce))
             return;
-        if($(oCheckbox).is(':checked'))
-        	tinyMCE.execCommand('mceAddEditor', false, sEditorId);
-        else
-        	tinyMCE.execCommand('mceRemoveEditor', false, sEditorId);
+        if($(oCheckbox).is(':checked')) {
+            if (window.bxTinymceReinit)
+                window.bxTinymceReinit(sEditorId);
+        } else {
+            var oEd = tinymce.get(sEditorId);
+            if (oEd)
+                oEd.remove();
+        }
     }
     </script>
 </div>

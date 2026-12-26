@@ -1,8 +1,8 @@
 function doShowHideSecondProfile( sShow, eForm ) {
     if( sShow == 'yes' ) {
         $( '.hidable').show();
-        tinyMCE.execCommand('mceRemoveEditor', false, 'DescriptionMe[1]');
-        tinyMCE.execCommand('mceAddEditor', false, 'DescriptionMe[1]');
+        if (window.bxTinymceReinit)
+            window.bxTinymceReinit('DescriptionMe[1]');
     } else {
         $( '.hidable').hide();
     }
@@ -22,8 +22,8 @@ function validateJoinForm( eForm ) {
         iframe: false, // force no iframe mode
         data: {join_page_validate: 1},
         beforeSerialize: function() {
-            if (window.tinyMCE)
-                tinyMCE.triggerSave();
+            if (window.tinymce)
+                tinymce.triggerSave();
             return true;
         },
         success: function(sResponce) {

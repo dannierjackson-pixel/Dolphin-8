@@ -1648,8 +1648,8 @@ EOS;
 <body>
 <script language="javascript" type="text/javascript">
 
-    if (window.parent.document.getElementById('tinyEditor'))
-        window.parent.tinyMCE.execCommand('mceRemoveEditor', false, 'tinyEditor');
+    if (window.parent.tinymce && window.parent.tinymce.get('tinyEditor'))
+        window.parent.tinymce.get('tinyEditor').remove();
 
     window.parent.document.f.accessDenied();
 
@@ -1692,8 +1692,8 @@ EOF;
     if (!$isUploadSuccess)
         window.parent.alert ('[L[Some or all files upload failed]]');
 
-    if (window.parent.document.getElementById('tinyEditor'))
-        window.parent.tinyMCE.execCommand('mceRemoveEditor', false, 'tinyEditor');
+    if (window.parent.tinymce && window.parent.tinymce.get('tinyEditor'))
+        window.parent.tinymce.get('tinyEditor').remove();
 
     window.parent.document.f.selectTopic('{$topic_uri}');
 
