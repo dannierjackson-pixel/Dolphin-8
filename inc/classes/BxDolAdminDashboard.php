@@ -139,7 +139,12 @@ class BxDolAdminDashboard
         if(empty($aStat[$sPrefix . 'query']))
             return false;
 
-        $iNumber = (int)$GLOBALS['MySQL']->getOne($aStat[$sPrefix . 'query']);
+        try {
+            $iNumber = (int)$GLOBALS['MySQL']->getOne($aStat[$sPrefix . 'query']);
+        } catch (\Throwable $e) {
+            // Skip a stat left behind by a failed or removed module.
+            return false;
+        }
         if(!empty($sPrefix) && $iNumber == 0)
             return false;
 

@@ -435,17 +435,27 @@ class BxDolInstaller extends BxDolInstallerUtils
     }
     function actionShowIntroduction($bInstall = true)
     {
-        $sFile = $this->_aConfig[($bInstall ? 'install_info' : 'uninstall_info')]['introduction'];
-        $sPath = $this->_sHomePath . 'install/info/' . $sFile;
+        $aInfo = $this->_aConfig[($bInstall ? 'install_info' : 'uninstall_info')];
+        $sFile = isset($aInfo['introduction']) ? $aInfo['introduction'] : '';
+        $sPath = $sFile ? $this->_sHomePath . 'install/info/' . $sFile : '';
 
-        return file_exists($sPath) ? array("code" => BX_DOL_INSTALLER_SUCCESS, "content" => "<pre>" . file_get_contents($sPath) . "</pre>") : BX_DOL_INSTALLER_FAILED;
+        // Vendor info files are optional. A missing empty file must not fail a good module install.
+        if (empty($sPath) || !file_exists($sPath))
+            return array("code" => BX_DOL_INSTALLER_SUCCESS, "content" => "");
+
+        return array("code" => BX_DOL_INSTALLER_SUCCESS, "content" => "<pre>" . file_get_contents($sPath) . "</pre>");
     }
     function actionShowConclusion($bInstall = true)
     {
-        $sFile = $this->_aConfig[($bInstall ? 'install_info' : 'uninstall_info')]['conclusion'];
-        $sPath = $this->_sHomePath . 'install/info/' . $sFile;
+        $aInfo = $this->_aConfig[($bInstall ? 'install_info' : 'uninstall_info')];
+        $sFile = isset($aInfo['conclusion']) ? $aInfo['conclusion'] : '';
+        $sPath = $sFile ? $this->_sHomePath . 'install/info/' . $sFile : '';
 
-        return file_exists($sPath) ? array("code" => BX_DOL_INSTALLER_SUCCESS, "content" => "<pre>" . file_get_contents($sPath) . "</pre>") : BX_DOL_INSTALLER_FAILED;
+        // Vendor info files are optional. A missing empty file must not fail a good module install.
+        if (empty($sPath) || !file_exists($sPath))
+            return array("code" => BX_DOL_INSTALLER_SUCCESS, "content" => "");
+
+        return array("code" => BX_DOL_INSTALLER_SUCCESS, "content" => "<pre>" . file_get_contents($sPath) . "</pre>");
     }
     function actionCheckPermissions($bInstall = true)
     {

@@ -31,13 +31,21 @@ class BxDolCacheFile extends BxDolCache
      */
     function getData($sKey, $iTTL = false)
     {
-        if (!file_exists($this->sPath . $sKey))
+        $sFile = $this->sPath . $sKey;
+        if (!file_exists($sFile))
             return null;
 
-        if ($iTTL > 0 && $this->_removeFileIfTtlExpired ($this->sPath . $sKey, $iTTL))
+        if ($iTTL > 0 && $this->_removeFileIfTtlExpired($sFile, $iTTL))
             return null;
 
-        include($this->sPath . $sKey);
+        $mixedData = null;
+        try {
+            @include($sFile);
+        } catch (\Throwable $e) {
+            $this->delData($sKey);
+            return null;
+        }
+
         return $mixedData;
     }
 
@@ -53,19 +61,42 @@ class BxDolCacheFile extends BxDolCache
     {
         $sFile = $this->sPath . $sKey;
         $sContent = '<?php $mixedData=' . var_export($mixedData, true) . '; ?>';
-
-        // Some hosts report is_writable() false for files that PHP can still write.
-        // Try the write first, and fall back to file_put_contents().
-        $rHandler = @fopen($sFile, 'w');
-        if($rHandler) {
-            $iWritten = @fwrite($rHandler, $sContent);
-            fclose($rHandler);
+        $bResult = $this->_writeFile($sFile, $sContent);
+        if ($bResult)
             @chmod($sFile, 0666);
 
-            return $iWritten === strlen($sContent);
+        return $bResult;
+    }
+
+    /**
+     * Write a full file without leaving a half-written cache in place.
+     */
+    protected function _writeFile($sFile, $sContent)
+    {
+        $iLength = strlen($sContent);
+
+        // Try a temporary file first, so a running site never reads a half-written cache.
+        $sTmpFile = $sFile . '.tmp' . getmypid() . mt_rand(1000, 9999);
+        if (@file_put_contents($sTmpFile, $sContent) === $iLength) {
+            if (@rename($sTmpFile, $sFile))
+                return true;
+            @unlink($sTmpFile);
+        } else {
+            @unlink($sTmpFile);
         }
 
-        return @file_put_contents($sFile, $sContent) !== false;
+        // Fallback for hosts where rename() is blocked.
+        if (@file_put_contents($sFile, $sContent) === $iLength)
+            return true;
+
+        $rHandler = @fopen($sFile, 'w');
+        if (!$rHandler)
+            return false;
+
+        $iWritten = @fwrite($rHandler, $sContent);
+        @fclose($rHandler);
+
+        return $iWritten === $iLength;
     }
 
     /**
@@ -80,15 +111,15 @@ class BxDolCacheFile extends BxDolCache
         if (!file_exists($sFile) || @unlink($sFile))
             return true;
 
-        // Some hosts disable unlink(). Mark the cache file as empty instead.
-        if (@file_put_contents($sFile, '<?php $mixedData=null; ?>') !== false)
+        // Some hosts disable unlink(). Mark the cache file as empty instead (25 bytes).
+        if (@file_put_contents($sFile, '<?php $mixedData=null; ?>') === 25)
             return true;
 
         $rHandler = @fopen($sFile, 'w');
         if (!$rHandler)
             return false;
 
-        $bResult = @fwrite($rHandler, '<?php $mixedData=null; ?>') !== false;
+        $bResult = @fwrite($rHandler, '<?php $mixedData=null; ?>') === 25;
         fclose($rHandler);
 
         return $bResult;
@@ -142,7 +173,7 @@ class BxDolCacheFile extends BxDolCache
     {
         $iTimeDiff = time() - filectime($sFile);
         if ($iTimeDiff > $iTTL) {
-            @unlink ($sFile);
+            $this->delData(basename($sFile));
             return true;
         } else {
             return false;

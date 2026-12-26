@@ -1026,6 +1026,9 @@ class BxDolTemplate
     {
         // initialization
 
+        if (!is_array($aVariables))
+            $aVariables = array();
+
         if (!$this->_bCacheEnable)
             return false;
 
@@ -1072,10 +1075,16 @@ class BxDolTemplate
 
             $$sCacheVariableName = &$aVariables;
 
-            if ($isFileBasedEngine)
-                include($sCacheContent);
-            else
-                eval('?'.'>' . $sCacheContent);
+            try {
+                if ($isFileBasedEngine)
+                    include($sCacheContent);
+                else
+                    eval('?'.'>' . $sCacheContent);
+            } catch (\Throwable $e) {
+                ob_end_clean();
+                $oCacheEngine->delData($sCacheKey);
+                return false;
+            }
 
         $sContent = ob_get_clean();
 
@@ -1588,6 +1597,9 @@ class BxDolTemplate
      */
     function _parseContent($sContent, $aVariables, $mixedKeyWrapperHtml = null)
     {
+        if (!is_array($aVariables))
+            $aVariables = array();
+
         $aKeys = array_keys($aVariables);
         $aValues = array_values($aVariables);
 
@@ -1696,6 +1708,9 @@ class BxDolTemplate
      */
     function _compileContent($sContent, $aVarName, $iVarDepth, $aVarValues, $mixedKeyWrapperHtml = null)
     {
+        if (!is_array($aVarValues))
+            $aVarValues = array();
+
         $aKeys = array_keys($aVarValues);
         $aValues = array_values($aVarValues);
 

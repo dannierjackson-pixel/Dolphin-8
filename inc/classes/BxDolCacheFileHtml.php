@@ -27,13 +27,18 @@ class BxDolCacheFileHtml extends BxDolCacheFile
      */
     function getData($sKey, $iTTL = false)
     {
-        if(!file_exists($this->sPath . $sKey))
+        $sFile = $this->sPath . $sKey;
+        if(!file_exists($sFile))
             return null;
 
-        if ($iTTL > 0 && $this->_removeFileIfTtlExpired ($this->sPath . $sKey, $iTTL))
+        if ($iTTL > 0 && $this->_removeFileIfTtlExpired ($sFile, $iTTL))
             return null;
 
-        return file_get_contents($this->sPath . $sKey);
+        $sContent = @file_get_contents($sFile);
+        if ($sContent === false || $sContent === '' || $sContent === '<?php $mixedData=null; ?>')
+            return null;
+
+        return $sContent;
     }
 
     /**
@@ -41,13 +46,20 @@ class BxDolCacheFileHtml extends BxDolCacheFile
      */
     function getDataFilePath($sKey, $iTTL = false)
     {
-        if (!file_exists($this->sPath . $sKey))
+        $sFile = $this->sPath . $sKey;
+        if (!file_exists($sFile))
             return null;
 
-        if ($iTTL > 0 && $this->_removeFileIfTtlExpired ($this->sPath . $sKey, $iTTL))
+        if ($iTTL > 0 && $this->_removeFileIfTtlExpired ($sFile, $iTTL))
             return null;
 
-        return $this->sPath . $sKey;
+        $iSize = @filesize($sFile);
+        if ($iSize === 0)
+            return null;
+        if ($iSize === strlen('<?php $mixedData=null; ?>') && @file_get_contents($sFile) === '<?php $mixedData=null; ?>')
+            return null;
+
+        return $sFile;
     }
 
     /**
@@ -60,16 +72,27 @@ class BxDolCacheFileHtml extends BxDolCacheFile
      */
     function setData($sKey, $mixedData, $iTTL = false)
     {
-        if(file_exists($this->sPath . $sKey) && !is_writable($this->sPath . $sKey))
-           return false;
+        $sFile = $this->sPath . $sKey;
+        if (!is_string($mixedData))
+            $mixedData = (string)$mixedData;
 
-        if(!($rHandler = fopen($this->sPath . $sKey, 'w')))
-           return false;
+        $bResult = $this->_writeFile($sFile, $mixedData);
+        if ($bResult)
+            @chmod($sFile, 0666);
 
-        fwrite($rHandler, $mixedData);
-        fclose($rHandler);
-        @chmod($this->sPath . $sKey, 0666);
+        return $bResult;
+    }
 
-        return true;
+    /**
+     * Delete a template cache file. If unlink() is blocked, empty the file
+     * so getDataFilePath() treats it as missing and rebuilds it.
+     */
+    function delData($sKey)
+    {
+        $sFile = $this->sPath . $sKey;
+        if (!file_exists($sFile) || @unlink($sFile))
+            return true;
+
+        return $this->_writeFile($sFile, '');
     }
 }

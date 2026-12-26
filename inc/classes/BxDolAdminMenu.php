@@ -204,11 +204,16 @@ class BxDolAdminMenu
         global $oAdmTemplate;
 
         if(strlen($aItem['check']) > 0) {
-            $oFunction = function() use($aItem) {
-                return eval($aItem['check']);
-            };
+            try {
+                $oFunction = function() use($aItem) {
+                    return eval($aItem['check']);
+                };
+                $bShowItem = $oFunction();
+            } catch (\Throwable $e) {
+                $bShowItem = false;
+            }
 
-            if(!$oFunction())
+            if(!$bShowItem)
                 return '';
         }
 
