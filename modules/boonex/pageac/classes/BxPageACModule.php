@@ -230,6 +230,8 @@ class BxPageACModule extends BxDolModule
             define('BX_DOL_ROLE_MEMBER', 1);	//this code is required here because at the time of BxDolMenu::load function call profiles.inc.php isn't fully included yet,
         if(!defined('BX_DOL_ROLE_ADMIN'))
             define('BX_DOL_ROLE_ADMIN', 2);	//thus all defines and function calls located in profiles.inc.php aren't executed at this moment
+        if(!defined('BX_DOL_ROLE_MODERATOR'))
+            define('BX_DOL_ROLE_MODERATOR', 8);
 
         check_logged(); //so a call to isLogged or check_logged always would fail here because BX_DOL_ROLE_MEMBER/BX_DOL_ROLE_ADMIN aren't defined yet.
         

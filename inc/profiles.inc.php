@@ -7,6 +7,14 @@
  * Coding assistant: Freebuff AI
  */
 
+// User roles must be defined before design.inc.php loads the menu.
+// Module callbacks can run check_logged() and isModerator() during that load.
+define('BX_DOL_ROLE_GUEST',     0);
+define('BX_DOL_ROLE_MEMBER',    1);
+define('BX_DOL_ROLE_ADMIN',     2);
+define('BX_DOL_ROLE_AFFILIATE', 4);
+define('BX_DOL_ROLE_MODERATOR', 8);
+
 require_once( 'header.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'design.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'images.inc.php' );
@@ -14,13 +22,6 @@ require_once( BX_DIRECTORY_PATH_INC . 'params.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'tags.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'moderation.inc.php' );
 require_once( BX_DIRECTORY_PATH_INC . 'firewall.inc.php' );
-
-// user roles
-define('BX_DOL_ROLE_GUEST',     0);
-define('BX_DOL_ROLE_MEMBER',    1);
-define('BX_DOL_ROLE_ADMIN',     2);
-define('BX_DOL_ROLE_AFFILIATE', 4);
-define('BX_DOL_ROLE_MODERATOR', 8);
 
 /**
  * The following functions are needed to check whether user is logged in or not, active or not and get his ID.
