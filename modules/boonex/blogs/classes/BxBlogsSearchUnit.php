@@ -306,7 +306,7 @@ EOF;
 
             $sPostPicture = $oMain->_oTemplate->parseHtmlByName('picture_preview.html', array(
             	'img_url_big' => $sBlogsImagesUrl . 'orig_' . $aResSQL['PostPhoto'],
-            	'img_url_small' => $sBlogsImagesUrl . 'big_' . $aResSQL['PostPhoto']
+            	'img_url' => $sBlogsImagesUrl . 'orig_' . $aResSQL['PostPhoto']
             ));
         }
 

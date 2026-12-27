@@ -92,6 +92,7 @@ div.hidden {
 
 .bx-blog-post-header img {
     display: block;
+    width: 100%;
     max-width: 100%;
     height: auto;
     margin: 0 auto;
