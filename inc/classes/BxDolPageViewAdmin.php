@@ -682,7 +682,7 @@ class BxDolPageViewAdmin
                 'html' => 2, // $bMceEditor ? 2 : 0,
                 // 'html_toggle' => true,
                 'dynamic' => true,
-                'attrs' => array ('id' => 'form_input_html'.$iBlockID, 'style' => 'height:250px;'),
+                'attrs' => array ('id' => 'form_input_html'.$iBlockID, 'style' => 'height:500px;'),
                 'name' => 'Content',
                 'value' => $sBlockContent,
                 'colspan' => true,

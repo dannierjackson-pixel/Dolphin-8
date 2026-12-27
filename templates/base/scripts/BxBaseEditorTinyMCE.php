@@ -157,7 +157,7 @@ BXCONF;
                             {modules}
                         },
                         width: '100%',
-                        height: '270',
+                        height: '540',
                         toolbar: 'undo redo | styles fontfamily fontsize | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image',
                         statusbar: true,
     ";
@@ -178,7 +178,7 @@ BXCONF;
                             {modules}
                         },
                         width: '100%',
-                        height: '150',
+                        height: '300',
                         toolbar: 'bold italic underline removeformat | bullist numlist | alignleft aligncenter alignright | blockquote | link unlink image',
                         statusbar: false,
     ";
@@ -214,7 +214,7 @@ BXCONF;
                             {modules}
                         },
                         width: '100%',
-                        height: '320',
+                        height: '640',
                         toolbar: [
                             'undo redo | styles fontfamily fontsize | bold italic | alignleft aligncenter alignright alignjustify | bullist numlist outdent indent | link image',
                             'forecolor backcolor | preview media | emoticons'

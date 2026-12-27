@@ -1479,3 +1479,57 @@ div.navPanel .navPanelLinkPrev.sys-icon {
     display: none;
 }
 
+/* TinyMCE toolbar: smaller icons and shorter rows so controls do not wrap. */
+
+body .tox-tinymce,
+body .tox-tinymce-aux {
+    --tox-private-toolbar-row-separator-image: repeating-linear-gradient(#e3e3e3 0 1px, transparent 1px 30px);
+    --tox-private-toolbar-row-separator-image-position: center top 31px;
+    --tox-private-toolbar-row-separator-image-size: calc(100% - 16px) calc(100% - 31px);
+}
+
+body .tox-tinymce .tox-tbtn,
+body .tox-tinymce-aux .tox-tbtn {
+    width: 26px;
+    height: 22px;
+    margin: 4px 1px 4px 0;
+    font-size: 12px;
+}
+
+body .tox-tinymce .tox-tbtn--select,
+body .tox-tinymce-aux .tox-tbtn--select,
+body .tox-tinymce .tox-tbtn--labeled,
+body .tox-tinymce-aux .tox-tbtn--labeled,
+body .tox-tinymce .tox-tbtn.tox-tbtn-more,
+body .tox-tinymce-aux .tox-tbtn.tox-tbtn-more {
+    width: auto;
+}
+
+body .tox-tinymce .tox-tbtn--select,
+body .tox-tinymce-aux .tox-tbtn--select {
+    padding: 0 3px;
+}
+
+body .tox-tinymce .tox-tbtn svg,
+body .tox-tinymce-aux .tox-tbtn svg {
+    transform: scale(0.75);
+    transform-origin: center center;
+}
+
+body .tox-tinymce .tox-tbtn__select-label,
+body .tox-tinymce-aux .tox-tbtn__select-label {
+    margin: 0 3px;
+}
+
+body .tox-tinymce .tox-tbtn__select-chevron,
+body .tox-tinymce-aux .tox-tbtn__select-chevron,
+body .tox-tinymce .tox-split-button__chevron,
+body .tox-tinymce-aux .tox-split-button__chevron {
+    width: 12px;
+}
+
+body .tox-tinymce .tox-toolbar__group,
+body .tox-tinymce-aux .tox-toolbar__group {
+    padding: 0 8px 0 9px;
+}
+
