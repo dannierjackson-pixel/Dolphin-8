@@ -217,6 +217,18 @@ check('cache file delete falls back when unlink fails',
     strpos($cacheFileSrc, "file_put_contents(\$sFile, '<?php \$mixedData=null; ?>')") !== false, $err);
 
 $err = '';
+$profilesSrc = readSource($root . '/inc/profiles.inc.php', $err);
+$posDesign = strpos($profilesSrc, "require_once( BX_DIRECTORY_PATH_INC . 'design.inc.php' );");
+$bRolesBeforeDesign = $profilesSrc !== '' && $posDesign !== false;
+foreach (array('GUEST', 'MEMBER', 'ADMIN', 'AFFILIATE', 'MODERATOR') as $sRole) {
+    $posRole = strpos($profilesSrc, "define('BX_DOL_ROLE_" . $sRole . "',");
+    if ($posRole === false || $posRole > $posDesign)
+        $bRolesBeforeDesign = false;
+}
+check('profile role constants load before design.inc.php', $bRolesBeforeDesign,
+    $err !== '' ? $err : 'define BX_DOL_ROLE_MODERATOR before requiring design.inc.php');
+
+$err = '';
 $memberInfoSrc = readSource($root . '/inc/classes/BxDolMemberInfo.php', $err);
 check('avatar fields use the default profile image when avatar module is missing',
     substr_count($memberInfoSrc, '!@include_once (BX_DIRECTORY_PATH_MODULES . \'boonex/avatar/include.php\'))') === 3 &&
