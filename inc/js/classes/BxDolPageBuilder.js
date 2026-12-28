@@ -718,6 +718,11 @@ BxDolPageBuilder.prototype.openProperties = function(iBlockID) {
 		});
 
 		oForm.ajaxForm({
+			beforeSerialize: function() {
+				if (window.tinymce)
+					tinymce.triggerSave();
+				return true;
+			},
 			success: function(sResponse) {
 				$this.updateBlock(iBlockID, sResponse);
 				oPopup.dolPopupHide({});
