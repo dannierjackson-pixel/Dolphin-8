@@ -1,6 +1,7 @@
 # Generated files and caches
 /cache/*
 !/cache/.htaccess
+!/cache/geodb/
 /cache_public/*
 !/cache_public/.htaccess
 /tmp/*
